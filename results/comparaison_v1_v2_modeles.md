@@ -1,6 +1,6 @@
 # Comparaison V1 / V2 — modèles réels (Ollama)
 
-Générée par `python compare_v1_v2.py --models` le 2026-11-13 14:10. V1 = commit `61b9bf7` (démo du mardi 10 novembre), V2 = branche `main`. Méthode : [docs/COMPARAISON_V1_V2.md](../docs/COMPARAISON_V1_V2.md).
+Générée par `python compare_v1_v2.py --models` le 2026-11-30 15:55. V1 = commit `61b9bf7` (démo du mardi 10 novembre), V2 = branche `main`. Méthode : [docs/COMPARAISON_V1_V2.md](../docs/COMPARAISON_V1_V2.md).
 
 ## Données et ingestion
 
@@ -28,12 +28,12 @@ Un document est « bon » s'il contient toutes les informations attendues par le
 
 | Jeu de cas | Critère | V1 | V2 |
 |---|---|---|---|
-| 30 cas de référence | Réponses exactes | 7,1 % | 96,4 % |
-| 30 cas de référence | Refus corrects (questions pièges) | 50,0 % | 100,0 % |
-| 30 cas de référence | Latence moyenne (CPU) | 18,2 s | 21,6 s |
+| 30 cas de référence | Réponses exactes | 10,7 % | 96,4 % |
+| 30 cas de référence | Refus corrects (questions pièges) | 100,0 % | 100,0 % |
+| 30 cas de référence | Latence moyenne (CPU) | 9,2 s | 21,6 s |
 | 10 cas inédits | Réponses exactes | 0,0 % | 77,8 % |
-| 10 cas inédits | Refus corrects (questions pièges) | 0,0 % | 100,0 % |
-| 10 cas inédits | Latence moyenne (CPU) | 15,7 s | 21,6 s |
+| 10 cas inédits | Refus corrects (questions pièges) | 100,0 % | 100,0 % |
+| 10 cas inédits | Latence moyenne (CPU) | 7,6 s | 21,6 s |
 
 Les colonnes V2 reprennent `results/eval_v22_qwen3_llm3b*.json` (même protocole, CPU GitHub Actions).
 
@@ -57,9 +57,9 @@ Les colonnes V2 reprennent `results/eval_v22_qwen3_llm3b*.json` (même protocole
 | Q14 | suivi_projet | non | — | 1 |
 | Q15 | suivi_projet | non | — | 1 |
 | Q16 | suivi_projet | non | — | 1 |
-| Q17 | suivi_projet | non | — | 1 |
+| Q17 | suivi_projet | non | — | 2 |
 | Q18 | suivi_projet | non | — | 3 |
-| Q19 | suivi_projet | non | — | 2 |
+| Q19 | suivi_projet | non | — | 1 |
 | Q20 | suivi_projet | non | — | 1 |
 | Q21 | commande | non | — | — |
 | Q22 | commande | non | — | 1 |

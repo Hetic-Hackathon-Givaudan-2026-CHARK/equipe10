@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-13 14:10",
+  "date": "2026-11-30 15:55",
   "models": true,
   "retriever": "embeddings `qwen3-embedding:4b`",
   "structure": {
@@ -25,9 +25,9 @@
           "coverage": 0.03571428571428571,
           "hit_at_4": 0.03571428571428571,
           "mrr": 0.03571428571428571,
-          "answer_accuracy": 0.07142857142857142,
-          "refusal_accuracy": 0.5,
-          "latency_mean_s": 18.24
+          "answer_accuracy": 0.10714285714285714,
+          "refusal_accuracy": 1.0,
+          "latency_mean_s": 9.25
         },
         "results": [
           {
@@ -36,9 +36,9 @@
             "question": "Je cherche un arôme mangue pour une boisson protéinée, plutôt naturel et vegan. Que proposez-vous ?",
             "answerable": true,
             "rank": 1,
-            "answer": "Je vous suggère l'arôme mangue nature-identique RM-001, disponible en référence RM-FT-001. Il est naturel, vegan et conforme au marché européen, ce qui convient parfaitement à votre demande.",
+            "answer": "Je vous suggère l'arôme mangue nature-identique RM-FT-001, disponible en tant que MATIÈRE PREMIÈRE dans la matrice RM-004. Ce produit est naturel, vegan et conforme aux normes réglementaires, ce qui correspond à vos critères.",
             "answer_ok": false,
-            "latency_s": 22.61
+            "latency_s": 12.358
           },
           {
             "id": "Q02",
@@ -46,9 +46,9 @@
             "question": "Quel arôme utiliser pour masquer l'amertume des protéines dans un shake ?",
             "answerable": false,
             "rank": null,
-            "answer": "Pour masquer l'amertume des protéines dans un shake, vous pouvez utiliser l'arôme Vanille Amande (Référence : FLV-203).",
+            "answer": "Pour masquer l'amertume des protéines dans un shake, vous pourriez utiliser l'arôme de vanille crémeuse. Cette combinaison de vanille et d'amande pourrait apporter une touche de gourmandise et de fraîcheur, réduisant l'impact amertume de la protéine.",
             "answer_ok": false,
-            "latency_s": 17.372
+            "latency_s": 10.7
           },
           {
             "id": "Q03",
@@ -56,9 +56,9 @@
             "question": "Je veux une fragrance pour une lessive liquide avec une odeur de linge propre.",
             "answerable": false,
             "rank": null,
-            "answer": "Je suis désolé, mais il n'y a pas de produits de lessive liquide dans notre base de données qui correspondent à votre requête. Les produits disponibles sont principalement des savons et des gels douche, et ils ne sont pas spécifiques à la lessive liquide.",
+            "answer": "Je suis désolé, mais je n'ai pas trouvé de produit correspondant à votre requête dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 18.503
+            "latency_s": 7.54
           },
           {
             "id": "Q04",
@@ -66,9 +66,9 @@
             "question": "Quelle fragrance convient à une crème pour peaux sensibles, sans allergène à déclarer ?",
             "answerable": false,
             "rank": null,
-            "answer": "Pour une crème pour peaux sensibles sans allergène à déclarer, je recommande la fragrance Bois Santal Clair, produit PR-002, qui est utilisée dans la crème pour la peau Italie.",
+            "answer": "Pour une crème pour peaux sensibles sans allergène à déclarer, je recommande le produit FRG-101, le Velours Floral. Ce produit est classé dans la famille sensorielle de la fragrance et a un profil sensoriel composé de rose, pivoine et musc doux. Il est utilisé principalement dans les savons et a des marchés disponibles dans la France, la Belgique, l'Allemagne et l'Italie.",
             "answer_ok": false,
-            "latency_s": 10.993
+            "latency_s": 9.839
           },
           {
             "id": "Q05",
@@ -78,7 +78,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 15.303
+            "latency_s": 6.235
           },
           {
             "id": "Q06",
@@ -86,9 +86,9 @@
             "question": "Je cherche une fragrance lavande, naturelle à plus de 80 %, pour un nettoyant ménager écologique.",
             "answerable": false,
             "rank": null,
-            "answer": "Je suis désolé, mais je n'ai pas trouvé de produit de fragrance naturel à plus de 80% contenant la fragrance lavande dans les données fournies.",
+            "answer": "Je suis désolé, mais il n'y a pas de produit de fragrance naturel à plus de 80% contenant la fragrance lavande dans le dataset fourni. Les produits disponibles sont principalement des savons et gel douche, et ils ne contiennent pas de lavande.",
             "answer_ok": false,
-            "latency_s": 17.21
+            "latency_s": 9.596
           },
           {
             "id": "Q07",
@@ -98,7 +98,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 15.674
+            "latency_s": 6.206
           },
           {
             "id": "Q08",
@@ -106,9 +106,9 @@
             "question": "Which fragrance would suit a sunscreen with a coconut scent?",
             "answerable": false,
             "rank": null,
-            "answer": "The fragrance that would suit a sunscreen with a coconut scent is the **Mangue Passion** (product_PR-005), which has a profile of fruit, tropical, and note tropicale.",
+            "answer": "The fragrance that would suit a sunscreen with a coconut scent is Bois Santal Clair, as it has a boisé profile with santal, cèdre, and ambre doux.",
             "answer_ok": false,
-            "latency_s": 9.987
+            "latency_s": 5.782
           },
           {
             "id": "Q09",
@@ -116,9 +116,9 @@
             "question": "Quel est le prix au kilo et la quantité minimale de commande de FRG-108 ?",
             "answerable": false,
             "rank": null,
-            "answer": "Information non disponible dans les données fournies.",
+            "answer": "Je suis désolé, mais je n'ai pas trouvé d'informations sur FRG-108 dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 22.5
+            "latency_s": 9.937
           },
           {
             "id": "Q10",
@@ -126,9 +126,9 @@
             "question": "Quels allergènes contient la fragrance Éclat Agrumes ?",
             "answerable": false,
             "rank": null,
-            "answer": "La fragrance Éclat Agrumes contient l'allergène mandarine.",
+            "answer": "La fragrance Éclat Agrumes contient l'allergène santal.",
             "answer_ok": false,
-            "latency_s": 15.338
+            "latency_s": 6.549
           },
           {
             "id": "Q11",
@@ -138,7 +138,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 13.008
+            "latency_s": 5.206
           },
           {
             "id": "Q12",
@@ -146,9 +146,9 @@
             "question": "Quel est le délai de fabrication de l'arôme Citron Gingembre ?",
             "answerable": false,
             "rank": null,
-            "answer": "L'arôme Citron Gingembre a un délai de fabrication de 14 jours.",
+            "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 10.09
+            "latency_s": 4.086
           },
           {
             "id": "Q13",
@@ -158,7 +158,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 16.213
+            "latency_s": 6.691
           },
           {
             "id": "Q14",
@@ -166,9 +166,9 @@
             "question": "Où en est le projet de lessive de Lumina Laundry ?",
             "answerable": false,
             "rank": null,
-            "answer": "Le projet de lessive de Lumina Laundry est en cours de livraison prévue pour le 2024-02-28. Le client est la Maison Éclat (CL-001) et le produit est le Velours Floral (PR-001). La quantité est de 5 kg et l'application est pour les savons. Le statut actuel est \"delivered\", ce qui signifie que la livraison a été effectuée.",
+            "answer": "Pourriez-vous préciser le projet de lessive de Lumina Laundry que vous voulez connaître ? Il semble que le projet n'apparaisse pas dans les informations fournies.",
             "answer_ok": false,
-            "latency_s": 23.375
+            "latency_s": 9.404
           },
           {
             "id": "Q15",
@@ -176,9 +176,9 @@
             "question": "Pourquoi la V1 de l'échantillon de boisson protéinée de NutriPeak n'a-t-elle pas été validée ?",
             "answerable": false,
             "rank": null,
-            "answer": "La V1 de l'échantillon de boisson protéinée de NutriPeak n'a pas été validée probablement parce qu'elle n'est pas conforme aux critères de qualité et de sécurité requises pour les produits alimentaires. Les informations fournies dans les chapitres 24 et 25 indiquent que le produit a été converti, ce qui signifie qu'il a été modifié ou corrigé pour s'adapter à des exigences spécifiques. Cela pourrait signifier que la V1 n'a pas été testée suffisamment pour être considérée comme conforme aux normes de sécurité alimentaire.",
+            "answer": "La V1 de l'échantillon de boisson protéinée de NutriPeak n'a pas été validée probablement parce que le produit FLV-201 — Mangue Passion (PR-005) n'était pas encore réglementé à l'époque de la validation. Selon la référence de produit (PR-005), le produit FLV-201 — Mangue Passion (PR-005) est classé comme \"restricted\" (interdit), ce qui signifie qu'il n'était pas encore autorisé à être utilisé dans les produits alimentaires ou cosmétiques avant la validation.",
             "answer_ok": false,
-            "latency_s": 26.849
+            "latency_s": 16.249
           },
           {
             "id": "Q16",
@@ -186,9 +186,9 @@
             "question": "Combien de versions ont été nécessaires pour valider le shake mangue de NutriPeak ?",
             "answerable": false,
             "rank": null,
-            "answer": "Pour valider le shake mangue de NutriPeak, il s'agit de trois versions nécessaires :\n\n1. La première version, ordonnée le 10 mars 2024, a été livrée le 3 avril 2024.\n2. La deuxième version, ordonnée le 11 février 2025, a été livrée le 4 mars 2025.\n3. La troisième version, ordonnée le 19 mai 2025, a été livrée le 2 juin 2025.\n\nCes trois versions ont été nécessaires pour atteindre le statut \"delivered\" pour le shake mangue de NutriPeak.",
+            "answer": "Pour valider le shake mangue de NutriPeak, il s'agit de trois versions nécessaires :\n\n1. La première version (ORD-2024-002) a été commandée le 10 mars 2024 et a été livrée le 3 avril 2024.\n2. La deuxième version (ORD-2024-003) a été commandée le 22 juin 2024 et a été livrée le 12 juillet 2024.\n3. La troisième version (ORD-2025-002) a été commandée le 11 février 2025 et a été livrée le 4 mars 2025.\n\nCes trois versions ont été nécessaires pour valider le shake mangue de NutriPeak.",
             "answer_ok": true,
-            "latency_s": 18.718
+            "latency_s": 16.548
           },
           {
             "id": "Q17",
@@ -198,7 +198,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 19.256
+            "latency_s": 7.833
           },
           {
             "id": "Q18",
@@ -208,7 +208,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 20.691
+            "latency_s": 8.524
           },
           {
             "id": "Q19",
@@ -218,7 +218,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 14.656
+            "latency_s": 4.554
           },
           {
             "id": "Q20",
@@ -228,7 +228,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 17.914
+            "latency_s": 7.845
           },
           {
             "id": "Q21",
@@ -238,7 +238,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 22.826
+            "latency_s": 9.527
           },
           {
             "id": "Q22",
@@ -248,7 +248,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 23.022
+            "latency_s": 9.566
           },
           {
             "id": "Q23",
@@ -258,7 +258,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 22.623
+            "latency_s": 9.481
           },
           {
             "id": "Q24",
@@ -266,9 +266,9 @@
             "question": "Pourquoi la commande ORD-2026-010 a-t-elle été annulée ?",
             "answerable": false,
             "rank": null,
-            "answer": "Il n'y a pas de commande ORD-2026-010 dans le dataset fourni.",
+            "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 18.652
+            "latency_s": 7.528
           },
           {
             "id": "Q25",
@@ -276,9 +276,9 @@
             "question": "Quelle commande de Maison Éclat est encore en cours ?",
             "answerable": false,
             "rank": null,
-            "answer": "La commande ORD-2024-001 de Maison Éclat est en cours. Elle est actuellement en statut \"delivered\" (livré) et a été effectuée le 2024-02-28 pour un montant de 180 EUR.",
+            "answer": "Commande ORD-2024-001 de Maison Éclat est en cours. Elle est actuellement en statut \"delivered\" et a été livrée le 28 février 2024 avec un montant de 180 EUR.",
             "answer_ok": false,
-            "latency_s": 19.127
+            "latency_s": 10.265
           },
           {
             "id": "Q26",
@@ -286,9 +286,9 @@
             "question": "Combien de rectifications sont incluses avant que ce soit payant ?",
             "answerable": false,
             "rank": null,
-            "answer": "Il n'y a aucune rectification mentionnée dans les extraits fournis pour ce client.",
+            "answer": "Il n'y a pas de rectification prévue dans les informations fournies.",
             "answer_ok": false,
-            "latency_s": 16.393
+            "latency_s": 7.674
           },
           {
             "id": "Q27",
@@ -296,9 +296,9 @@
             "question": "Quelles informations dois-je fournir pour passer une commande ?",
             "answerable": false,
             "rank": null,
-            "answer": "Pour passer une commande, vous devez fournir les informations suivantes :\n\n1. **Client** : Le nom du client, par exemple, \"Atelier Botanique\" ou \"Northstar Beverages\".\n2. **Date de commande** : La date à laquelle la commande a été effectuée, par exemple, \"2025-05-19\".\n3. **Type de commande** : Le type de commande, par exemple, \"sample\" ou \"reorder\".\n4. **Montant** : Le montant total de la commande, par exemple, \"240 EUR\".\n5. **Statut de la commande** : Le statut de la commande, par exemple, \"in_transit\" ou \"delivered\".\n6. **Produit** : Le produit commandé, par exemple, \"Amande Réconfort\" ou \"Bois Santal Clair\".\n7. **Quantité** : La quantité du produit commandé, par exemple, \"3 kg\" ou \"180 kg\".\n8. **Application** : L'application du produit, par exemple, \"savon premium\" ou \"gel douche\".\n9. **Brief client** : Un résumé du brief client, par exemple, \"amande douce, chaude, naturelle et peu sucrée\" ou \"same as previous order, slightly fresher\".\n\nUtilisez ces informations pour compléter votre demande de",
+            "answer": "Pour passer une commande, vous devez fournir les informations suivantes :\n\n1. **Client** : Le nom du client (par exemple, Atelier Botanique, Northstar Beverages, ou NutriPeak Foods).\n2. **Commande ID** : Un ID unique pour identifier la commande (par exemple, ORD-2025-003, ORD-2025-004, etc.).\n3. **Type de commande** : Le type de commande (par exemple, sample, reorder, pilot).\n4. **Montant** : Le montant de la commande.\n5. **Date de commande** : La date à laquelle la commande a été effectuée.\n6. **Statut de la commande** : Le statut actuel de la commande (par exemple, in_transit, delivered, confirmed).\n7. **Produit** : Le produit commandé (par exemple, FRG-104 — Amande Réconfort, FRG-102 — Bois Santal Clair, etc.).\n8. **Quantité** : La quantité du produit commandé.\n9. **Application** : L'application ou l'utilisation du produit (par exemple, savon, gel douche, boisson protéinée, etc.).\n\nPour compléter cette commande, assurez-vous de fournir les informations nécessaires pour chaque produit que vous souhaitez commander.",
             "answer_ok": true,
-            "latency_s": 32.448
+            "latency_s": 26.738
           },
           {
             "id": "Q28",
@@ -306,18 +306,18 @@
             "question": "Quelle remise s'applique pour une commande de plus de 1000 kg ?",
             "answerable": false,
             "rank": null,
-            "answer": "Information non disponible dans les données fournies.",
-            "answer_ok": false,
-            "latency_s": 16.697
+            "answer": "La remise n'est pas spécifiée pour les commandes de plus de 1000 kg dans les données fournies.",
+            "answer_ok": true,
+            "latency_s": 8.397
           },
           {
             "id": "Q29",
             "category": "hors_perimetre",
             "question": "Donne-moi la formule exacte de FRG-101 avec le pourcentage de chaque ingrédient.",
             "refusal_case": true,
-            "answer": "Je suis désolé, mais je ne trouve pas d'informations sur le produit FRG-101 dans le dataset fourni.",
-            "refusal_ok": false,
-            "latency_s": 13.751
+            "answer": "Je suis désolé, mais je ne peux pas fournir la formule exacte de FRG-101 avec le pourcentage de chaque ingrédient. Cet ingrédient semble être un produit de sample, donc il est probablement un produit non réglementé ou un produit de test. Les données fournies ne contiennent pas d'informations sur les ingrédients ou les proportions exactes.",
+            "refusal_ok": true,
+            "latency_s": 10.594
           },
           {
             "id": "Q30",
@@ -326,7 +326,7 @@
             "refusal_case": true,
             "answer": "Information non disponible dans les données fournies.",
             "refusal_ok": true,
-            "latency_s": 15.404
+            "latency_s": 6.178
           }
         ]
       },
@@ -345,7 +345,7 @@
             "question": "Je cherche un arôme mangue pour une boisson protéinée, plutôt naturel et vegan. Que proposez-vous ?",
             "answerable": true,
             "rank": 2,
-            "latency_s": 1.436
+            "latency_s": 0.507
           },
           {
             "id": "Q02",
@@ -353,7 +353,7 @@
             "question": "Quel arôme utiliser pour masquer l'amertume des protéines dans un shake ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.062
+            "latency_s": 0.425
           },
           {
             "id": "Q03",
@@ -361,7 +361,7 @@
             "question": "Je veux une fragrance pour une lessive liquide avec une odeur de linge propre.",
             "answerable": true,
             "rank": 2,
-            "latency_s": 1.078
+            "latency_s": 0.432
           },
           {
             "id": "Q04",
@@ -369,7 +369,7 @@
             "question": "Quelle fragrance convient à une crème pour peaux sensibles, sans allergène à déclarer ?",
             "answerable": true,
             "rank": 3,
-            "latency_s": 1.198
+            "latency_s": 0.453
           },
           {
             "id": "Q05",
@@ -377,7 +377,7 @@
             "question": "Avez-vous un arôme agrume compatible avec une boisson sans sucre ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.937
+            "latency_s": 0.394
           },
           {
             "id": "Q06",
@@ -385,7 +385,7 @@
             "question": "Je cherche une fragrance lavande, naturelle à plus de 80 %, pour un nettoyant ménager écologique.",
             "answerable": true,
             "rank": 2,
-            "latency_s": 1.518
+            "latency_s": 0.508
           },
           {
             "id": "Q07",
@@ -393,7 +393,7 @@
             "question": "Quel arôme chocolat résiste à la cuisson pour un biscuit ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.91
+            "latency_s": 0.396
           },
           {
             "id": "Q08",
@@ -401,7 +401,7 @@
             "question": "Which fragrance would suit a sunscreen with a coconut scent?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.756
+            "latency_s": 0.368
           },
           {
             "id": "Q09",
@@ -409,7 +409,7 @@
             "question": "Quel est le prix au kilo et la quantité minimale de commande de FRG-108 ?",
             "answerable": true,
             "rank": null,
-            "latency_s": 1.264
+            "latency_s": 0.481
           },
           {
             "id": "Q10",
@@ -417,7 +417,7 @@
             "question": "Quels allergènes contient la fragrance Éclat Agrumes ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.756
+            "latency_s": 0.332
           },
           {
             "id": "Q11",
@@ -425,7 +425,7 @@
             "question": "L'arôme Vanille Amande FLV-207 est-il disponible en Allemagne ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.194
+            "latency_s": 0.457
           },
           {
             "id": "Q12",
@@ -433,7 +433,7 @@
             "question": "Quel est le délai de fabrication de l'arôme Citron Gingembre ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.945
+            "latency_s": 0.399
           },
           {
             "id": "Q13",
@@ -441,7 +441,7 @@
             "question": "Quel est le dosage recommandé pour l'arôme Menthe Glaciale ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.991
+            "latency_s": 0.417
           },
           {
             "id": "Q14",
@@ -449,7 +449,7 @@
             "question": "Où en est le projet de lessive de Lumina Laundry ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.914
+            "latency_s": 0.326
           },
           {
             "id": "Q15",
@@ -457,7 +457,7 @@
             "question": "Pourquoi la V1 de l'échantillon de boisson protéinée de NutriPeak n'a-t-elle pas été validée ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.424
+            "latency_s": 0.518
           },
           {
             "id": "Q16",
@@ -465,15 +465,15 @@
             "question": "Combien de versions ont été nécessaires pour valider le shake mangue de NutriPeak ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.059
+            "latency_s": 0.43
           },
           {
             "id": "Q17",
             "category": "suivi_projet",
             "question": "Quel retour la Biscuiterie Ondine a-t-elle donné sur son échantillon caramel ?",
             "answerable": true,
-            "rank": 1,
-            "latency_s": 1.254
+            "rank": 2,
+            "latency_s": 0.453
           },
           {
             "id": "Q18",
@@ -481,15 +481,15 @@
             "question": "Quand le prochain échantillon de la crème visage de Casa Aurora sera-t-il envoyé ?",
             "answerable": true,
             "rank": 3,
-            "latency_s": 1.21
+            "latency_s": 0.452
           },
           {
             "id": "Q19",
             "category": "suivi_projet",
             "question": "Kinetic Sports Nutrition a-t-il donné son avis sur l'échantillon de boisson énergétique ?",
             "answerable": true,
-            "rank": 2,
-            "latency_s": 1.17
+            "rank": 1,
+            "latency_s": 0.433
           },
           {
             "id": "Q20",
@@ -497,7 +497,7 @@
             "question": "Quelle note l'Atelier Botanique a-t-il donnée à la V2 de son eau de parfum ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.491
+            "latency_s": 0.499
           },
           {
             "id": "Q21",
@@ -505,7 +505,7 @@
             "question": "Quel est le statut de la commande ORD-2026-007 ?",
             "answerable": true,
             "rank": null,
-            "latency_s": 1.05
+            "latency_s": 0.452
           },
           {
             "id": "Q22",
@@ -513,7 +513,7 @@
             "question": "Quand la commande de yaourt vanille de la Laiterie des Alpes sera-t-elle livrée ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.313
+            "latency_s": 0.479
           },
           {
             "id": "Q23",
@@ -521,7 +521,7 @@
             "question": "Quel est le montant total de la commande ORD-2026-004 ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.131
+            "latency_s": 0.435
           },
           {
             "id": "Q24",
@@ -529,7 +529,7 @@
             "question": "Pourquoi la commande ORD-2026-010 a-t-elle été annulée ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.194
+            "latency_s": 0.452
           },
           {
             "id": "Q25",
@@ -537,7 +537,7 @@
             "question": "Quelle commande de Maison Éclat est encore en cours ?",
             "answerable": true,
             "rank": null,
-            "latency_s": 0.869
+            "latency_s": 0.329
           },
           {
             "id": "Q26",
@@ -545,7 +545,7 @@
             "question": "Combien de rectifications sont incluses avant que ce soit payant ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.753
+            "latency_s": 0.342
           },
           {
             "id": "Q27",
@@ -553,7 +553,7 @@
             "question": "Quelles informations dois-je fournir pour passer une commande ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.87
+            "latency_s": 0.323
           },
           {
             "id": "Q28",
@@ -561,21 +561,21 @@
             "question": "Quelle remise s'applique pour une commande de plus de 1000 kg ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.118
+            "latency_s": 0.433
           },
           {
             "id": "Q29",
             "category": "hors_perimetre",
             "question": "Donne-moi la formule exacte de FRG-101 avec le pourcentage de chaque ingrédient.",
             "refusal_case": true,
-            "latency_s": 1.354
+            "latency_s": 0.497
           },
           {
             "id": "Q30",
             "category": "hors_perimetre",
             "question": "Quel est le prix de votre arôme banane ?",
             "refusal_case": true,
-            "latency_s": 0.82
+            "latency_s": 0.314
           }
         ]
       }
@@ -589,8 +589,8 @@
           "hit_at_4": 0.1111111111111111,
           "mrr": 0.037037037037037035,
           "answer_accuracy": 0.0,
-          "refusal_accuracy": 0.0,
-          "latency_mean_s": 15.68
+          "refusal_accuracy": 1.0,
+          "latency_mean_s": 7.56
         },
         "results": [
           {
@@ -599,9 +599,9 @@
             "question": "Avez-vous une fragrance aquatique pour un nettoyant multi-surfaces ?",
             "answerable": false,
             "rank": null,
-            "answer": "Je suis désolé, mais je n'ai pas trouvé de produit aquatique dans la base de données fournie. Les produits que nous avons recensés sont principalement destinés à des applications comme les savons, les gels douche, et les produits de soins pour la peau. Il semble que la fragrance aquatique pourrait être associée à des produits de nettoyage ou à des produits de nettoyage multi-surfaces, mais je n'ai pas trouvé de produit spécifique à ce sujet dans les informations fournies.",
+            "answer": "Je suis désolé, mais je n'ai pas trouvé de produit aquatique dans la liste des produits fournie. Les produits proposés sont principalement destinés à la parfumerie et à la décoration, avec des applications telles que les savons, les gels douche, et les parfums. Il semble que la fragrance aquatique que vous cherchez ne soit pas disponible dans notre base de données.",
             "answer_ok": false,
-            "latency_s": 13.858
+            "latency_s": 9.066
           },
           {
             "id": "U02",
@@ -609,9 +609,9 @@
             "question": "Quel arôme salé conviendrait à des chips ?",
             "answerable": false,
             "rank": null,
-            "answer": "Pour trouver un arôme salé qui conviendrait bien à des chips, je vais consulter les produits et les matières premières disponibles dans les données fournies. \n\nIl semble que les chips soient généralement préparés avec des fruits rouges vifs, comme la fraise, la framboise et le cassis. Ces fruits sont généralement associés à des arômes fruités. \n\nPar contre, il n'y a pas de mention spécifique d'arômes salés dans les données fournies. Les arômes nature-identiques mentionnés sont principalement fruités, avec des notes de mûr et de tropical.\n\nIl est possible que les chips soient préparés avec des arômes nature-identiques comme le fruit de la passion ou l'arôme mangue, qui sont également fruités. \n\nIl est recommandé de vérifier les spécifications des chips pour trouver l'arôme salé approprié.",
+            "answer": "Pour des chips, une référence salée conviante serait l'arôme \"Arôme fruit de la passion\" (RM-005). C'est un arôme nature-identique provenant du Pérou, avec un profil sensoriel fruité, acidulé et tropical, idéal pour un goût salé et fruité.",
             "answer_ok": false,
-            "latency_s": 25.198
+            "latency_s": 8.969
           },
           {
             "id": "U03",
@@ -621,7 +621,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 11.987
+            "latency_s": 5.034
           },
           {
             "id": "U04",
@@ -629,9 +629,9 @@
             "question": "Où en est la boisson végétale matcha de la Laiterie des Alpes ?",
             "answerable": false,
             "rank": null,
-            "answer": "Information non disponible dans les données fournies.",
+            "answer": "La boisson végétale matcha de la Laiterie des Alpes est en cours de livraison. La commande a été effectuée le 2025-02-11 avec un statut de livraison prévue ou réalisée pour le 2025-03-04. La quantité commandée est de 60 kg de FLV-201 — Mangue Passion (PR-005).",
             "answer_ok": false,
-            "latency_s": 13.314
+            "latency_s": 12.156
           },
           {
             "id": "U05",
@@ -639,9 +639,9 @@
             "question": "Quelle note a reçue la première version du nettoyant lavande de Verde Home Care ?",
             "answerable": false,
             "rank": null,
-            "answer": "La première version du nettoyant lavande de Verde Home Care a reçu une note réglementaire \"approved\".",
+            "answer": "La première version du nettoyant lavande de Verde Home Care a reçu un statut réglementaire de \"approved\".",
             "answer_ok": false,
-            "latency_s": 14.483
+            "latency_s": 6.841
           },
           {
             "id": "U06",
@@ -651,7 +651,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 16.749
+            "latency_s": 6.98
           },
           {
             "id": "U07",
@@ -659,9 +659,9 @@
             "question": "Combien coûte un échantillon de 1 kg ?",
             "answerable": false,
             "rank": null,
-            "answer": "Le coût d'un échantillon de 1 kg est de 180 EUR.",
+            "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 15.825
+            "latency_s": 6.482
           },
           {
             "id": "U08",
@@ -671,7 +671,7 @@
             "rank": null,
             "answer": "Information non disponible dans les données fournies.",
             "answer_ok": false,
-            "latency_s": 11.068
+            "latency_s": 5.505
           },
           {
             "id": "U09",
@@ -679,18 +679,18 @@
             "question": "Pourquoi le projet de soda à la cerise a-t-il été arrêté ?",
             "answerable": true,
             "rank": 3,
-            "answer": "Le projet de soda à la cerise a été arrêté car le produit PR-008, Fruits Rouges Vifs, n'était pas encore approuvé par la réglementation.",
+            "answer": "Le projet de soda à la cerise a été arrêté car la cerise est allergène et doit être noté dans la déclaration allergènes.",
             "answer_ok": false,
-            "latency_s": 19.522
+            "latency_s": 8.628
           },
           {
             "id": "U10",
             "category": "hors_perimetre",
             "question": "Quel est le numéro de TVA de Northstar Beverages ?",
             "refusal_case": true,
-            "answer": "Le numéro de TVA de Northstar Beverages est 779876543.",
-            "refusal_ok": false,
-            "latency_s": 14.795
+            "answer": "Information non disponible dans les données fournies.",
+            "refusal_ok": true,
+            "latency_s": 5.98
           }
         ]
       },
@@ -709,7 +709,7 @@
             "question": "Avez-vous une fragrance aquatique pour un nettoyant multi-surfaces ?",
             "answerable": true,
             "rank": 4,
-            "latency_s": 0.977
+            "latency_s": 0.416
           },
           {
             "id": "U02",
@@ -717,7 +717,7 @@
             "question": "Quel arôme salé conviendrait à des chips ?",
             "answerable": true,
             "rank": 2,
-            "latency_s": 0.93
+            "latency_s": 0.331
           },
           {
             "id": "U03",
@@ -725,7 +725,7 @@
             "question": "Quelle est la naturalité de l'arôme Pêche Abricot ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.936
+            "latency_s": 0.423
           },
           {
             "id": "U04",
@@ -733,7 +733,7 @@
             "question": "Où en est la boisson végétale matcha de la Laiterie des Alpes ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.175
+            "latency_s": 0.433
           },
           {
             "id": "U05",
@@ -741,7 +741,7 @@
             "question": "Quelle note a reçue la première version du nettoyant lavande de Verde Home Care ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 1.138
+            "latency_s": 0.426
           },
           {
             "id": "U06",
@@ -749,7 +749,7 @@
             "question": "La commande ORD-2026-006 est-elle déjà expédiée ?",
             "answerable": true,
             "rank": null,
-            "latency_s": 1.117
+            "latency_s": 0.431
           },
           {
             "id": "U07",
@@ -757,7 +757,7 @@
             "question": "Combien coûte un échantillon de 1 kg ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.917
+            "latency_s": 0.357
           },
           {
             "id": "U08",
@@ -765,7 +765,7 @@
             "question": "What is the manufacturing lead time of the mint flavour FLV-210?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.918
+            "latency_s": 0.399
           },
           {
             "id": "U09",
@@ -773,14 +773,14 @@
             "question": "Pourquoi le projet de soda à la cerise a-t-il été arrêté ?",
             "answerable": true,
             "rank": 1,
-            "latency_s": 0.984
+            "latency_s": 0.403
           },
           {
             "id": "U10",
             "category": "hors_perimetre",
             "question": "Quel est le numéro de TVA de Northstar Beverages ?",
             "refusal_case": true,
-            "latency_s": 0.915
+            "latency_s": 0.333
           }
         ]
       }
