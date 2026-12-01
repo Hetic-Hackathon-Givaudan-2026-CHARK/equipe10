@@ -29,7 +29,7 @@ les mêmes fichiers (seul `generated_at` de `kpi_summary.json` change).
 | `analytics/output/projects_fact.csv` / `.json` | une ligne par projet, colonnes du contrat |
 | `analytics/output/kpi_summary.json` | KPI globaux et par univers (sans filtre) |
 | `analytics/output/quality_report.json` | nombre de projets par contrôle, global et par univers |
-| `analytics/output/filter_cases.json` | KPI attendus pour 11 combinaisons de filtres (tests du tableau de bord) |
+| `analytics/output/filter_cases.json` | format d'échange 1.0 : `rows` (les 100 lignes) + KPI attendus pour 12 combinaisons de filtres (tests du tableau de bord) |
 
 Dans `projects_fact.csv`, les booléens valent `true` / `false`, une valeur nulle est une
 cellule vide et `data_quality_flags` est une liste JSON (`["invalid_date"]`).
@@ -74,6 +74,10 @@ cellule vide et `data_quality_flags` est une liste JSON (`["invalid_date"]`).
 `run_pipeline(live_projects)` ajoute aux 100 projets synthétiques les projets de
 l'application (même nettoyage, mêmes contrôles). Un `project_id` envoyé deux fois garde sa
 dernière version ; un `project_id` déjà pris par un projet synthétique (`SYN-…`) est ignoré.
+Pour ces lignes, `source`, `is_synthetic` et `time_to_sample_hours` sont recalculés ; les
+`data_quality_flags` envoyés par l'application (ex. `legacy_without_events`) sont conservés
+et complétés par nos contrôles, et `excluded_from_kpi = true` envoyé par l'application est
+respecté.
 
 ## Dictionnaire des données — `projects_fact`
 
@@ -82,7 +86,7 @@ dernière version ; un `project_id` déjà pris par un projet synthétique (`SYN
 | `project_id` | texte | identifiant du projet | projet | `SYN-001`…`SYN-100` (synthétique), identifiant de l'app |
 | `source` | texte | origine de la ligne | pipeline | `synthetic`, `app` |
 | `is_synthetic` | booléen | ligne fictive | pipeline | `true` pour `synthetic`, `false` pour `app` |
-| `client_id` | texte | client | projet | `CL-001`…`CL-010` (synthétique) ; `APP-` + 10 caractères (pseudonyme SHA-256 pour l'app) ; null si manquant |
+| `client_id` | texte | client | projet | `CL-001`…`CL-010` (synthétique) ; pour l'app, l'identifiant reçu s'il commence déjà par `app-` / `APP-` (casse indifférente, pseudonyme HMAC de l'application), sinon `APP-` + 10 caractères (SHA-256) ; null si manquant |
 | `created_at` | texte ISO 8601 UTC | création du projet | projet | `AAAA-MM-JJTHH:MM:SSZ` ; null si manquante ou impossible |
 | `universe` | texte | univers | projet | `flavor`, `fragrance` ; null si manquant ou inconnu |
 | `application` | texte | usage visé (minuscules) | projet | ex. `yaourt`, `lessive`, `parfum fin` |
@@ -113,9 +117,23 @@ non couvert), `allergen`, `certification`, `status` (produit restreint).
 | `unknown_reference` | référence proposée absente du catalogue | **oui** |
 | `universe_mismatch` | application ou référence proposée de l'autre univers, ou univers renseigné mais inconnu | **oui** |
 | `invalid_date` | date impossible ou illisible, ou confirmation / demande d'échantillon antérieure à la création | **oui** |
-| `incompatible_allergen` | une référence proposée contient un allergène exclu par le brief | non (explique `unmet_reason`) |
-| `incompatible_certification` | une référence proposée n'a pas une certification exigée | non |
-| `incompatible_application` | une référence proposée (même univers) ne couvre pas l'application | non |
+| `incompatible_allergen` | projet **sans référence compatible** dont une référence proposée contient un allergène exclu par le brief | non (explique `unmet_reason`) |
+| `incompatible_certification` | projet **sans référence compatible** dont une référence proposée n'a pas une certification exigée | non |
+| `incompatible_application` | projet **sans référence compatible** dont une référence proposée (même univers) ne couvre pas l'application | non |
+
+**Pourquoi `incompatible_application` concernait 53 projets sur 100 (corrigé).** Dans la
+première version, les contrôles `incompatible_*` regardaient chaque référence proposée,
+même quand une autre référence du même projet était compatible. Or le générateur propose
+souvent, à côté de la bonne référence, une ou deux références voisines du même univers
+qui ne couvrent pas l'application. Exemple : SYN-001 (yaourt) reçoit PR-003, compatible,
+ainsi que FLV-212 et PR-013, qui ne sont pas prévues pour le yaourt. Le projet a donc
+`has_compatible_reference = true` mais portait `incompatible_application`. Une proposition
+voisine non retenue n'est pas un défaut de données : c'était un défaut du contrôle. Depuis
+le contrat 1.0, les contrôles `incompatible_*` ne sont posés que si le projet n'a **aucune**
+référence compatible, et ils expliquent alors `unmet_reason`. Résultat : 3
+`incompatible_allergen`, 3 `incompatible_certification` et 5 `incompatible_application`
+(les 3 briefs dont l'application n'est pas couverte, plus 2 projets sans application). Les
+KPI ne changent pas, car ces contrôles ne sont pas bloquants.
 
 Une ligne avec au moins un contrôle bloquant a `excluded_from_kpi = true` : elle reste dans
 les exports avec ses flags mais ne compte dans aucun KPI. `quality_report.json` donne le
@@ -139,24 +157,69 @@ décimales ; **un taux dont le dénominateur vaut 0 renvoie `null`, jamais 0**.
 | `unmet_heatmap` | nombre de projets sans référence compatible par `application` × `family_requested`, **séparé par univers** : `{"flavor": [...], "fragrance": [...]}` |
 | `families_requested` | nombre de projets par `family_requested`, **séparé par univers** (famille null comptée à part) |
 
-Structure de `kpi` : `{"filters": {...}, "global": {KPI}, "by_universe": {"flavor": {KPI}, "fragrance": {KPI}}}`.
-Les arômes et les parfums ne sont jamais agrégés ensemble dans `unmet_heatmap`,
-`families_requested` et `by_universe` ; seul `global` additionne les deux univers pour les
-taux et le funnel.
+Les KPI existent sous deux formes, avec les mêmes formules et les mêmes valeurs :
+
+- **`kpis`** (format d'échange 1.0 de l'application) : KPI globaux à plat,
+  **sans arrondi**, pour que le tableau de bord puisse comparer son propre calcul à 10⁻⁶
+  près :
+  `{north_star, proposal_to_sample, median_time_to_sample_hours, no_compatible_reference_rate, sample_validation_rate, funnel: [{stage, count}], unmet_heatmap: [{universe, application, family_requested, count}], families_requested: [{universe, family_requested, count}]}`.
+  Les étapes du funnel sont dans l'ordre `initiated`, `compatible_reference`,
+  `recommendation_confirmed`, `sample_requested`, `sample_validated`.
+- **`kpi`** (alias de la première version) :
+  `{"filters": {...}, "global": {KPI}, "by_universe": {"flavor": {KPI}, "fragrance": {KPI}}}`,
+  avec les taux arrondis à 4 décimales et la médiane à 2.
+
+Les arômes et les parfums ne sont jamais agrégés ensemble : chaque case de
+`unmet_heatmap` et de `families_requested` porte un seul univers, et `by_universe` sépare
+tout. Seuls les taux globaux et le funnel global additionnent les deux univers.
+
+> **Funnel, point ouvert avec l'équipe Tech.** Notre funnel est **cumulatif** : chaque
+> étape exige la précédente, donc un échantillon demandé sans recommandation confirmée ne
+> compte pas à l'étape `sample_requested`. Le contrat de l'application lit chaque étape
+> indépendamment (« chaque étape compte les projets qui remplissent sa condition », à
+> confirmer par les cas de test). Les deux lectures donnent des comptes différents à partir
+> de `recommendation_confirmed`. `filter_cases.json` ne teste que les 5 taux : il faut
+> trancher avant de comparer les funnels.
 
 ### Filtres
 
 | Filtre | Clé | Exemple | Règle |
 |---|---|---|---|
-| Période | `period` | `{"start": "2026-06-01", "end": "2026-08-31"}` | sur `created_at`, bornes incluses (jours UTC) |
-| Univers | `universe` | `"flavor"` | valeur ou liste |
-| Application | `application` | `"yaourt"` | valeur ou liste |
-| Famille | `family` | `"Gourmand"` | sur `family_requested`, valeur ou liste |
-| Statut | `status` | `["validated", "ordered"]` | valeur ou liste |
+| Période | `period` | `{"from": "2026-10-01", "to": "2026-10-31"}` | sur `created_at`, jours inclus en UTC : de `from` 00:00 UTC à `to` + 1 jour 00:00 UTC exclu. `{"start", "end"}` est accepté en alias |
+| Univers | `universe` | `"flavor"` | valeur (ou liste côté Python) |
+| Application | `application` | `"yaourt"` | valeur (ou liste) |
+| Famille | `family` | `"Gourmand"` | sur `family_requested`, valeur (ou liste) |
+| Statut | `status` | `"validated"` | valeur (ou liste) |
 
-`filter_cases.json` contient 11 combinaisons (dont 3 combinées et une sans résultat) avec
-leurs KPI attendus. Le tableau de bord doit retrouver exactement ces valeurs en appliquant
-les mêmes filtres à `projects_fact`.
+Un filtre à `null` n'est pas appliqué.
+
+### `filter_cases.json` (format du contrat 1.0)
+
+```json
+{
+  "contract_version": "1.0",
+  "description": "…",
+  "rows": [ { "project_id": "SYN-001", "...": "les 100 lignes de projects_fact" } ],
+  "cases": [
+    {
+      "name": "arômes + Fruité + octobre-novembre",
+      "filters": { "period": { "from": "2026-10-01", "to": "2026-11-30" }, "universe": "flavor",
+                   "application": null, "family": "Fruité", "status": null },
+      "expected": { "north_star": 0.5, "proposal_to_sample": 1.0, "median_time_to_sample_hours": 42.33,
+                    "no_compatible_reference_rate": 0.0, "sample_validation_rate": 1.0 }
+    }
+  ]
+}
+```
+
+(Valeurs d'exemple illustratives.) Le fichier contient 12 cas : sans filtre, période,
+chaque univers, application, famille, `validated`, `ordered`, 3 combinaisons et un filtre
+sans résultat (taux `null`). Tous les filtres sont présents (`null` si absents) et `status`
+est une seule valeur. `expected` contient les 5 taux **exacts**, à comparer à 10⁻⁶ près
+(`null` doit valoir `null`). `rows` contient toutes les lignes, exclues comprises : le
+lecteur applique les filtres puis écarte `excluded_from_kpi = true`. Le test
+`test_filter_cases_au_format_du_contrat_et_rejoues` rejoue ces cas avec un petit lecteur
+en Python pur, indépendant du pipeline.
 
 ## Résultats sur les 100 projets synthétiques
 
@@ -180,21 +243,23 @@ les mêmes filtres à `projects_fact`.
 | Échantillon validé | 13 | 8 | 5 |
 
 Contrôles (nombre de projets) : `missing_value` 10, `universe_mismatch` 4,
-`unknown_reference` 3, `invalid_date` 3, `incompatible_allergen` 6,
-`incompatible_certification` 10, `incompatible_application` 53 ; 3 doublons de projets et 2
+`unknown_reference` 3, `invalid_date` 3, `incompatible_allergen` 3,
+`incompatible_certification` 3, `incompatible_application` 5 ; 3 doublons de projets et 2
 d'événements supprimés.
 
 ## API
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| `POST` | `/analytics/refresh` | recalcule à partir des 100 projets synthétiques + `{"live_projects": [...]}` (facultatif) ; garde le résultat en mémoire, n'écrit rien sur disque |
+| `POST` | `/analytics/refresh` | recalcule à partir des 100 projets synthétiques + les lignes de l'application ; garde le résultat en mémoire, n'écrit rien sur disque |
 | `GET` | `/analytics/snapshot` | dernier résultat calculé (calcul sur les seuls projets synthétiques si aucun) |
 
-Réponse : `{"generated_at", "projects": [... lignes du contrat ...], "kpi": {...}, "quality": {...}}`.
-Format d'un projet de l'application : les colonnes du contrat (`project_id` obligatoire) ;
-`source`, `is_synthetic`, `time_to_sample_hours`, `data_quality_flags` et
-`excluded_from_kpi` sont recalculés par le pipeline. Détail : [`API.md`](API.md).
+Requête (facultative) : `{"contract_version": "1.0", "exported_at": "…", "projects_fact": [...]}`.
+`live_projects` est accepté en alias ; si les deux sont présents, `projects_fact` l'emporte.
+Réponse : `{"contract_version": "1.0", "generated_at", "projects_fact": [... toutes les lignes ...], "kpis": {...}}`,
+plus les alias de la première version `projects` (= `projects_fact`), `kpi` et `quality`.
+Un projet de l'application a les colonnes du contrat (`project_id` obligatoire). Détail :
+[`API.md`](API.md).
 
 ## Limites
 
@@ -203,5 +268,5 @@ Format d'un projet de l'application : les colonnes du contrat (`project_id` obli
   tirer des conclusions métier.
 - Les répartitions (statuts, délais, taux) sont fixées par le générateur : elles ne reflètent
   pas une activité réelle.
-- `incompatible_application` est fréquent car le générateur propose souvent, en plus de la
-  bonne référence, des références voisines du même univers qui ne couvrent pas l'usage.
+- Le funnel cumulatif (notre lecture) et le funnel par condition (lecture de l'application)
+  ne sont pas encore alignés : voir l'encadré de la section KPI.

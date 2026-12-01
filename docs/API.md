@@ -187,37 +187,72 @@ Idées d'affichage : jauge « 96 % de réponses exactes » avec le seuil de 80 %
 ### `POST /analytics/refresh` et `GET /analytics/snapshot` — tableau de bord
 
 Données **synthétiques** (100 projets `SYN-…`) fusionnées avec les projets réels envoyés par
-l'application. Contrat complet (colonnes, formules des KPI, contrôles, filtres) :
-[`ANALYTICS.md`](ANALYTICS.md). Le corps de `POST` est facultatif ; rien n'est écrit sur
-disque, `GET /analytics/snapshot` renvoie le dernier résultat.
+l'application. Format d'échange **1.0**, celui de la proposition de l'équipe Tech
+(`hackathon-app/docs/contrats/analytics-contrat.md`). Contrat complet (colonnes, formules
+des KPI, contrôles, filtres) : [`ANALYTICS.md`](ANALYTICS.md). Le corps de `POST` est
+facultatif ; rien n'est écrit sur disque, `GET /analytics/snapshot` renvoie le dernier
+résultat.
 
 ```json
-// Entrée (POST /analytics/refresh)
-{ "live_projects": [ {
-    "project_id": "APP-123", "client_id": "client-42", "created_at": "2026-11-30T09:00:00Z",
-    "universe": "fragrance", "application": "lessive", "family_requested": "Propre",
-    "status": "shipped", "brief": "Lessive fraîcheur", "has_compatible_reference": true,
-    "recommendation_confirmed_at": "2026-11-30T09:30:00Z", "sample_requested_at": "2026-11-30T12:00:00Z",
-    "expert_requested": false, "sample_feedback_decision": null, "sample_feedback_score": null
-} ] }
+// Entrée (POST /analytics/refresh) : lignes de l'application uniquement (source = app)
+{
+  "contract_version": "1.0",
+  "exported_at": "2026-11-30T14:02:00Z",
+  "projects_fact": [ {
+    "project_id": "0b6f3a52-8c1d-4e7a-9f20-000000000201", "source": "app", "is_synthetic": false,
+    "client_id": "app-3f9c1a7e52b0", "created_at": "2026-10-10T08:30:00Z", "universe": "flavor",
+    "application": "Boisson protéinée", "family_requested": "Fruité", "status": "testing",
+    "brief": "Shake mangue-passion allégé", "has_compatible_reference": true, "unmet_reason": null,
+    "recommendation_confirmed_at": null, "sample_requested_at": "2026-10-12T09:00:00Z",
+    "expert_requested": false, "time_to_sample_hours": 48.5, "sample_feedback_decision": "modify",
+    "sample_feedback_score": 5, "data_quality_flags": ["legacy_without_events"], "excluded_from_kpi": false
+  } ]
+}
 ```
 
+- `live_projects` (première version) reste accepté en **alias** de `projects_fact`. Si les
+  deux sont présents, `projects_fact` l'emporte.
+- Un `client_id` qui commence déjà par `app-` / `APP-` (casse indifférente) est gardé tel
+  quel ; tout autre identifiant est pseudonymisé (`APP-` + SHA-256).
+- `source`, `is_synthetic` et `time_to_sample_hours` sont recalculés. Les
+  `data_quality_flags` reçus sont conservés et complétés par nos contrôles, et
+  `excluded_from_kpi = true` reçu est respecté. Les textes sont nettoyés (`application` en
+  minuscules).
+
 ```json
-// Sortie (les deux routes)
+// Sortie (les deux routes) — valeurs réelles avec la ligne ci-dessus
 {
+  "contract_version": "1.0",
   "generated_at": "2026-12-01T10:00:00Z",
-  "projects": [ { "project_id": "APP-123", "source": "app", "is_synthetic": false,
-                  "client_id": "APP-1A2B3C4D5E", "universe": "fragrance", "time_to_sample_hours": 3.0,
-                  "data_quality_flags": [], "excluded_from_kpi": false, "...": "colonnes du contrat" } ],
-  "kpi": { "filters": {}, "global": { "projects": 84, "north_star": 0.4643, "funnel": { "...": 0 } },
+  "projects_fact": [ { "project_id": "SYN-001", "...": "100 lignes synthétiques + les lignes de l'application" } ],
+  "kpis": {
+    "north_star": 0.4523809523809524,
+    "proposal_to_sample": 0.8115942028985508,
+    "median_time_to_sample_hours": 86.22,
+    "no_compatible_reference_rate": 0.17857142857142858,
+    "sample_validation_rate": 0.5333333333333333,
+    "funnel": [
+      { "stage": "initiated", "count": 84 },
+      { "stage": "compatible_reference", "count": 69 },
+      { "stage": "recommendation_confirmed", "count": 53 },
+      { "stage": "sample_requested", "count": 47 },
+      { "stage": "sample_validated", "count": 13 }
+    ],
+    "unmet_heatmap": [ { "universe": "flavor", "application": "shake protéiné", "family_requested": "Gourmand", "count": 2 } ],
+    "families_requested": [ { "universe": "flavor", "family_requested": "Fruité", "count": 15 } ]
+  },
+  "projects": [ "... alias de projects_fact (première version)" ],
+  "kpi": { "filters": {}, "global": { "projects": 84, "north_star": 0.4524, "...": "arrondis" },
            "by_universe": { "flavor": { "...": 0 }, "fragrance": { "...": 0 } } },
   "quality": { "rows_total": 101, "rows_excluded_from_kpi": 17, "by_flag": { "...": 0 }, "by_source": { "app": 1, "synthetic": 100 } }
 }
 ```
 
-Les taux sont entre 0 et 1, et valent `null` quand le dénominateur est nul. Le
-`client_id` d'un projet de l'app est remplacé par un pseudonyme `APP-…`. Un projet invalide
-n'est pas rejeté : il est renvoyé avec ses `data_quality_flags` et `excluded_from_kpi = true`.
+(Listes `unmet_heatmap` et `families_requested` tronquées.) Dans `kpis`, les taux sont
+**exacts** (sans arrondi) et valent `null` quand le dénominateur est nul. Le funnel est
+cumulatif : voir le point ouvert dans [`ANALYTICS.md`](ANALYTICS.md). `projects`, `kpi`
+et `quality` sont gardés pour les clients de la première version. Un projet invalide n'est
+pas rejeté : il est renvoyé avec ses `data_quality_flags` et `excluded_from_kpi = true`.
 
 ### Erreurs
 
