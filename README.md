@@ -24,6 +24,7 @@ livraison. L'assistant IA répond uniquement à partir de données **100 % ficti
 | 3. Comparaison V1 / V2 avec métriques | [`docs/COMPARAISON_V1_V2.md`](docs/COMPARAISON_V1_V2.md), rapports [`results/comparaison_v1_v2*.md`](results), script [`compare_v1_v2.py`](compare_v1_v2.py) |
 | 4. Analyse des limites et des biais | [`docs/LIMITES_BIAIS.md`](docs/LIMITES_BIAIS.md) |
 | 5. Résultats data intégrés à la démonstration finale | route `GET /evaluation` de l'API (chiffres affichables par l'interface), parcours de démo et chiffres à présenter dans [`docs/DEMO.md`](docs/DEMO.md), section 4 du notebook |
+| 6. Data Analytics (tableau de bord « CHARK Intelligence ») | [`analytics/`](analytics) (Pandas : 100 projets **synthétiques**, contrôles qualité, KPI), routes `POST /analytics/refresh` et `GET /analytics/snapshot`, documentation [`docs/ANALYTICS.md`](docs/ANALYTICS.md) |
 
 **Tester en 1 clic :** ouvrir [`notebooks/RAG_Givaudan_Equipe10.ipynb`](notebooks/RAG_Givaudan_Equipe10.ipynb) dans Colab puis « Exécuter tout ».
 

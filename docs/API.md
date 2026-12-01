@@ -38,6 +38,8 @@ const data = await res.json(); // { question, domain, answer, model, sources: [.
 | `GET` | `/orders/{order_id}` | suivi de commande en temps réel |
 | `GET` | `/demo/ping` | test de connectivité, aucune donnée métier |
 | `GET` | `/evaluation` | résultats mesurés du modèle et comparaison V1 / V2, pour l'écran de démo |
+| `POST` | `/analytics/refresh` | tableau de bord « CHARK Intelligence » : recalcule les KPI (100 projets synthétiques + projets de l'app) |
+| `GET` | `/analytics/snapshot` | tableau de bord : dernier résultat calculé |
 
 ### `POST /ask` et `POST /search` — entrée
 
@@ -181,6 +183,41 @@ avec les vrais modèles (`results/comparaison_v1_v2_modeles.json`) s'il existe, 
 rapport sans IA ; dans ce cas `reponses_exactes.v1` vaut `null`.
 Idées d'affichage : jauge « 96 % de réponses exactes » avec le seuil de 80 %, badge
 « 100 % de refus sur les questions pièges », barre V1 → V2 des réponses exactes (7 % → 96 %).
+
+### `POST /analytics/refresh` et `GET /analytics/snapshot` — tableau de bord
+
+Données **synthétiques** (100 projets `SYN-…`) fusionnées avec les projets réels envoyés par
+l'application. Contrat complet (colonnes, formules des KPI, contrôles, filtres) :
+[`ANALYTICS.md`](ANALYTICS.md). Le corps de `POST` est facultatif ; rien n'est écrit sur
+disque, `GET /analytics/snapshot` renvoie le dernier résultat.
+
+```json
+// Entrée (POST /analytics/refresh)
+{ "live_projects": [ {
+    "project_id": "APP-123", "client_id": "client-42", "created_at": "2026-11-30T09:00:00Z",
+    "universe": "fragrance", "application": "lessive", "family_requested": "Propre",
+    "status": "shipped", "brief": "Lessive fraîcheur", "has_compatible_reference": true,
+    "recommendation_confirmed_at": "2026-11-30T09:30:00Z", "sample_requested_at": "2026-11-30T12:00:00Z",
+    "expert_requested": false, "sample_feedback_decision": null, "sample_feedback_score": null
+} ] }
+```
+
+```json
+// Sortie (les deux routes)
+{
+  "generated_at": "2026-12-01T10:00:00Z",
+  "projects": [ { "project_id": "APP-123", "source": "app", "is_synthetic": false,
+                  "client_id": "APP-1A2B3C4D5E", "universe": "fragrance", "time_to_sample_hours": 3.0,
+                  "data_quality_flags": [], "excluded_from_kpi": false, "...": "colonnes du contrat" } ],
+  "kpi": { "filters": {}, "global": { "projects": 84, "north_star": 0.4643, "funnel": { "...": 0 } },
+           "by_universe": { "flavor": { "...": 0 }, "fragrance": { "...": 0 } } },
+  "quality": { "rows_total": 101, "rows_excluded_from_kpi": 17, "by_flag": { "...": 0 }, "by_source": { "app": 1, "synthetic": 100 } }
+}
+```
+
+Les taux sont entre 0 et 1, et valent `null` quand le dénominateur est nul. Le
+`client_id` d'un projet de l'app est remplacé par un pseudonyme `APP-…`. Un projet invalide
+n'est pas rejeté : il est renvoyé avec ses `data_quality_flags` et `excluded_from_kpi = true`.
 
 ### Erreurs
 
