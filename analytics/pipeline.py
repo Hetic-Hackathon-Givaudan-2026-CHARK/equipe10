@@ -115,7 +115,7 @@ def pseudonymize(client_id: Any) -> str:
     text = clean_text(client_id)
     if not text:
         return ""
-    if text.startswith("APP-"):
+    if text.lower().startswith("app-"):  # déjà pseudonymisé par l'application (HMAC, préfixe app-)
         return text
     return "APP-" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:10].upper()
 
@@ -260,7 +260,11 @@ def check(df: pd.DataFrame, products: pd.DataFrame) -> pd.DataFrame:
             flags.add("universe_mismatch")  # univers renseigné mais inconnu
         if row.created_at_state == "invalid" or row.event_date_invalid or _chronology_broken(row):
             flags.add("invalid_date")
-        for failed in row.failed_checks:
+        # Les contrôles incompatible_* expliquent un brief sans référence compatible. Une
+        # référence voisine inadaptée, proposée à côté d'une référence compatible, n'est
+        # pas un défaut de données : elle n'est pas signalée.
+        has_compatible = any(not failed for failed in row.failed_checks)
+        for failed in [] if has_compatible else row.failed_checks:
             if "allergen" in failed:
                 flags.add("incompatible_allergen")
             if "certification" in failed:
@@ -402,6 +406,9 @@ def live_to_fact(live_projects: list[dict]) -> pd.DataFrame:
             "expert_requested": bool(item.get("expert_requested")),
             "decision": decision,
             "score": None if pd.isna(score) or not 0 <= score <= 10 else int(score),
+            # Contrôles déjà posés par l'application (ex. legacy_without_events) : conservés.
+            "incoming_flags": [str(f) for f in (item.get("data_quality_flags") or [])],
+            "incoming_excluded": bool(item.get("excluded_from_kpi")),
         })
     df = pd.DataFrame(rows)
     if df.empty:
@@ -420,6 +427,7 @@ def live_to_fact(live_projects: list[dict]) -> pd.DataFrame:
             flags.add("universe_mismatch")
         if row.created_at_state == "invalid" or row.dates_invalid or _chronology_broken(row):
             flags.add("invalid_date")
+        flags |= {f for f in row.incoming_flags if f in FLAG_TYPES}
         has_sample = not _is_missing(row.sample_requested_at) and not pd.isna(row.sample_requested_at)
         hours = None
         if has_sample and not pd.isna(row.created_at):
@@ -444,8 +452,9 @@ def live_to_fact(live_projects: list[dict]) -> pd.DataFrame:
             "time_to_sample_hours": hours,
             "sample_feedback_decision": _or_none(row.decision) if has_sample else None,
             "sample_feedback_score": None if not has_sample or _is_missing(row.score) else int(row.score),
-            "data_quality_flags": [f for f in FLAG_TYPES if f in flags],
-            "excluded_from_kpi": bool(missing) or bool(flags & BLOCKING_FLAGS),
+            "data_quality_flags": [f for f in FLAG_TYPES if f in flags]
+            + list(dict.fromkeys(f for f in row.incoming_flags if f not in FLAG_TYPES)),
+            "excluded_from_kpi": bool(missing) or bool(flags & BLOCKING_FLAGS) or row.incoming_excluded,
         })
     return pd.DataFrame(out, columns=CONTRACT_COLUMNS)
 
@@ -454,23 +463,30 @@ def live_to_fact(live_projects: list[dict]) -> pd.DataFrame:
 # 5. Agréger les KPI
 # ----------------------------------------------------------------------------
 
-def rate(numerator: int, denominator: int) -> float | None:
-    """Taux arrondi à 4 décimales ; null (jamais 0) si le dénominateur vaut 0."""
-    return None if denominator == 0 else round(numerator / denominator, 4)
+def rate(numerator: int, denominator: int, ndigits: int | None = 4) -> float | None:
+    """Taux arrondi à ndigits décimales (None : sans arrondi) ; null (jamais 0) si le
+    dénominateur vaut 0."""
+    if denominator == 0:
+        return None
+    value = numerator / denominator
+    return value if ndigits is None else round(value, ndigits)
 
 
 def apply_filters(fact: pd.DataFrame, filters: dict | None = None) -> pd.DataFrame:
-    """Filtres du tableau de bord : période (created_at, bornes incluses), univers,
-    application, famille, statut. Chaque filtre accepte une valeur ou une liste."""
+    """Filtres du tableau de bord : période (created_at, jours UTC inclus), univers,
+    application, famille, statut. Chaque filtre accepte une valeur ou une liste ; une
+    valeur null n'applique pas le filtre. Période : {"from", "to"} (contrat de l'app)
+    ou {"start", "end"} (alias)."""
     filters = filters or {}
     mask = pd.Series(True, index=fact.index)
     period = filters.get("period") or {}
-    if period:
+    start, end = period.get("from") or period.get("start"), period.get("to") or period.get("end")
+    if start or end:
         created = pd.to_datetime(fact["created_at"], utc=True, errors="coerce")
-        if period.get("start"):
-            mask &= created >= pd.Timestamp(period["start"], tz="UTC")
-        if period.get("end"):
-            mask &= created < pd.Timestamp(period["end"], tz="UTC") + timedelta(days=1)
+        if start:
+            mask &= created >= pd.Timestamp(start, tz="UTC")
+        if end:
+            mask &= created < pd.Timestamp(end, tz="UTC") + timedelta(days=1)
     for key, column in (("universe", "universe"), ("application", "application"),
                         ("family", "family_requested"), ("status", "status")):
         value = filters.get(key)
@@ -488,8 +504,12 @@ def _counts(df: pd.DataFrame, columns: list[str]) -> list[dict]:
     return sorted(records, key=lambda r: (-r["count"], *[str(r[c] or "") for c in columns]))
 
 
-def kpi_block(df: pd.DataFrame) -> dict:
-    """KPI du contrat sur des lignes déjà filtrées et non exclues."""
+def kpi_block(df: pd.DataFrame, ndigits: int | None = 4) -> dict:
+    """KPI du contrat sur des lignes déjà filtrées et non exclues.
+
+    ndigits : arrondi des taux (4) et de la médiane (2) ; None = valeurs exactes, pour
+    une comparaison à 10⁻⁶ près avec le recalcul du tableau de bord.
+    """
     confirmed = pd.to_datetime(df["recommendation_confirmed_at"], utc=True, errors="coerce")
     sample = pd.to_datetime(df["sample_requested_at"], utc=True, errors="coerce")
     compatible = df["has_compatible_reference"].astype(bool)
@@ -505,13 +525,14 @@ def kpi_block(df: pd.DataFrame) -> dict:
     stage_validated = stage_sample & validated
 
     unmet = df[~compatible]
+    median = None if hours.empty else float(hours.median())
     return {
         "projects": int(len(df)),
-        "north_star": rate(int(north_star.sum()), len(df)),
-        "proposal_to_sample": rate(int(sample.notna().sum()), int(compatible.sum())),
-        "median_time_to_sample_hours": None if hours.empty else round(float(hours.median()), 2),
-        "no_compatible_reference_rate": rate(int((~compatible).sum()), len(df)),
-        "sample_validation_rate": rate(int(validated.sum()), int(with_feedback.sum())),
+        "north_star": rate(int(north_star.sum()), len(df), ndigits),
+        "proposal_to_sample": rate(int(sample.notna().sum()), int(compatible.sum()), ndigits),
+        "median_time_to_sample_hours": median if median is None or ndigits is None else round(median, 2),
+        "no_compatible_reference_rate": rate(int((~compatible).sum()), len(df), ndigits),
+        "sample_validation_rate": rate(int(validated.sum()), int(with_feedback.sum()), ndigits),
         "funnel": {
             "initiated": int(len(df)),
             "compatible_reference": int(stage_compatible.sum()),
@@ -540,24 +561,69 @@ def compute_kpis(fact: pd.DataFrame, filters: dict | None = None) -> dict:
     }
 
 
+CONTRACT_VERSION = "1.0"
+CONTRACT_RATES = (
+    "north_star", "proposal_to_sample", "median_time_to_sample_hours",
+    "no_compatible_reference_rate", "sample_validation_rate",
+)
+FUNNEL_STAGES = ("initiated", "compatible_reference", "recommendation_confirmed", "sample_requested", "sample_validated")
+
+
+def contract_kpis(fact: pd.DataFrame, filters: dict | None = None) -> dict:
+    """KPI globaux au format d'échange de l'application (« kpis ») : mêmes formules et
+    mêmes valeurs que compute_kpis(...)["global"], à plat et sans arrondi."""
+    df = apply_filters(fact, filters)
+    block = kpi_block(df[~df["excluded_from_kpi"].astype(bool)], ndigits=None)
+    return {
+        **{key: block[key] for key in CONTRACT_RATES},
+        "funnel": [{"stage": stage, "count": block["funnel"][stage]} for stage in FUNNEL_STAGES],
+        "unmet_heatmap": [
+            {"universe": u, **entry} for u in catalog.UNIVERSES for entry in block["unmet_heatmap"][u]
+        ],
+        "families_requested": [
+            {"universe": u, **entry} for u in catalog.UNIVERSES for entry in block["families_requested"][u]
+        ],
+    }
+
+
+def _case(name: str, period: tuple[str, str] | None = None, universe: str | None = None,
+          application: str | None = None, family: str | None = None, status: str | None = None) -> dict:
+    """Cas au format de filter_cases.json : tous les filtres présents, null si absents."""
+    return {"name": name, "filters": {
+        "period": {"from": period[0], "to": period[1]} if period else None,
+        "universe": universe, "application": application, "family": family, "status": status,
+    }}
+
+
 # Combinaisons de filtres exportées pour les tests du tableau de bord (équipe Tech).
 FILTER_CASES = [
-    {"name": "aucun filtre", "filters": {}},
-    {"name": "période : été 2026", "filters": {"period": {"start": "2026-06-01", "end": "2026-08-31"}}},
-    {"name": "univers : arômes", "filters": {"universe": "flavor"}},
-    {"name": "univers : fragrances", "filters": {"universe": "fragrance"}},
-    {"name": "application : yaourt", "filters": {"application": "yaourt"}},
-    {"name": "famille : Gourmand", "filters": {"family": "Gourmand"}},
-    {"name": "statut : validated ou ordered", "filters": {"status": ["validated", "ordered"]}},
-    {"name": "fragrances + automne", "filters": {"universe": "fragrance", "period": {"start": "2026-09-01", "end": "2026-11-30"}}},
-    {"name": "arômes + Fruité + octobre-novembre", "filters": {"universe": "flavor", "family": "Fruité", "period": {"start": "2026-10-01", "end": "2026-11-30"}}},
-    {"name": "statut expert_requested + fragrance", "filters": {"status": "expert_requested", "universe": "fragrance"}},
-    {"name": "filtre sans résultat (taux null)", "filters": {"application": "application inexistante"}},
+    _case("aucun filtre"),
+    _case("période : été 2026", period=("2026-06-01", "2026-08-31")),
+    _case("univers : arômes", universe="flavor"),
+    _case("univers : fragrances", universe="fragrance"),
+    _case("application : yaourt", application="yaourt"),
+    _case("famille : Gourmand", family="Gourmand"),
+    _case("statut : validated", status="validated"),
+    _case("statut : ordered", status="ordered"),
+    _case("fragrances + automne", period=("2026-09-01", "2026-11-30"), universe="fragrance"),
+    _case("arômes + Fruité + octobre-novembre", period=("2026-10-01", "2026-11-30"), universe="flavor", family="Fruité"),
+    _case("statut expert_requested + fragrance", universe="fragrance", status="expert_requested"),
+    _case("filtre sans résultat (taux null)", application="application inexistante"),
 ]
 
 
-def build_filter_cases(fact: pd.DataFrame) -> list[dict]:
-    return [{**case, "expected": compute_kpis(fact, case["filters"])} for case in FILTER_CASES]
+def build_filter_cases(fact: pd.DataFrame) -> dict:
+    """filter_cases.json au format du contrat : lignes utilisées + KPI attendus (exacts)."""
+    return {
+        "contract_version": CONTRACT_VERSION,
+        "description": "Données SYNTHÉTIQUES. KPI attendus (sans arrondi, à comparer à 1e-6 près) "
+                       "pour chaque combinaison de filtres appliquée à rows. Voir docs/ANALYTICS.md.",
+        "rows": fact_records(fact),
+        "cases": [
+            {**case, "expected": {k: contract_kpis(fact, case["filters"])[k] for k in CONTRACT_RATES}}
+            for case in FILTER_CASES
+        ],
+    }
 
 
 # ----------------------------------------------------------------------------
@@ -616,13 +682,12 @@ def export(result: dict, fact: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> l
     }
     write_fact_csv(fact, paths["csv"])
     _write_json(paths["json"], result["projects"])
-    _write_json(paths["kpi"], {"generated_at": result["generated_at"], "synthetic_data": True, **result["kpi"]})
-    _write_json(paths["quality"], result["quality"])
-    _write_json(paths["filters"], {
-        "description": "KPI attendus pour chaque combinaison de filtres, calculés sur projects_fact.csv "
-                       "(données synthétiques). Voir docs/ANALYTICS.md.",
-        "cases": build_filter_cases(fact),
+    _write_json(paths["kpi"], {
+        "generated_at": result["generated_at"], "synthetic_data": True,
+        "contract_version": result["contract_version"], "kpis": result["kpis"], **result["kpi"],
     })
+    _write_json(paths["quality"], result["quality"])
+    _write_json(paths["filters"], build_filter_cases(fact))
     return list(paths.values())
 
 
@@ -646,17 +711,24 @@ def run_pipeline(
     data_dir: Path = DATA_DIR,
     output_dir: Path | None = None,
 ) -> dict:
-    """Projets synthétiques (+ projets de l'application) -> {generated_at, projects, kpi, quality}.
+    """Projets synthétiques (+ projets de l'application) -> résultat du tableau de bord.
 
+    Format d'échange de l'application : contract_version, generated_at, projects_fact,
+    kpis. Alias conservés (format de la première version) : projects (= projects_fact),
+    kpi (global + par univers, arrondis) et quality.
     Si output_dir est donné, écrit aussi les exports (CSV / JSON) dans ce dossier.
     """
     fact, duplicates = build_synthetic_fact(data_dir)
     if live_projects:
         live = live_to_fact(live_projects)
         fact = pd.concat([fact, live[~live["project_id"].isin(fact["project_id"])]], ignore_index=True)
+    records = fact_records(fact)
     result = {
+        "contract_version": CONTRACT_VERSION,
         "generated_at": datetime.now(timezone.utc).strftime(ISO_FORMAT),
-        "projects": fact_records(fact),
+        "projects_fact": records,
+        "kpis": contract_kpis(fact),
+        "projects": records,
         "kpi": compute_kpis(fact),
         "quality": quality_report(fact, duplicates),
     }

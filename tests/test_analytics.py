@@ -156,10 +156,10 @@ def _manual_filter(fact: pd.DataFrame, filters: dict) -> pd.DataFrame:
         period = filters.get("period")
         if period:
             day = (row["created_at"] or "")[:10]
-            ok &= bool(day) and period["start"] <= day <= period["end"]
+            ok &= bool(day) and period["from"] <= day <= period["to"]
         for key, column in (("universe", "universe"), ("application", "application"),
                             ("family", "family_requested"), ("status", "status")):
-            if key in filters:
+            if filters.get(key) is not None:
                 allowed = filters[key] if isinstance(filters[key], list) else [filters[key]]
                 ok &= row[column] in allowed
         keep.append(ok)
@@ -173,9 +173,9 @@ def _without_filters(kpis: dict) -> dict:
 def test_au_moins_huit_combinaisons_de_filtres():
     cases = pipeline.FILTER_CASES
     assert len(cases) >= 8
-    used = {key for case in cases for key in case["filters"]}
+    used = {key for case in cases for key, value in case["filters"].items() if value is not None}
     assert used == {"period", "universe", "application", "family", "status"}
-    assert sum(len(case["filters"]) >= 2 for case in cases) >= 3
+    assert sum(sum(v is not None for v in case["filters"].values()) >= 2 for case in cases) >= 3
 
 
 @pytest.mark.parametrize("case", pipeline.FILTER_CASES, ids=[c["name"] for c in pipeline.FILTER_CASES])
@@ -186,7 +186,9 @@ def test_kpi_filtres_identiques_au_calcul_direct(exported, case):
     assert _without_filters(recomputed) == _without_filters(direct)
     exported_case = next(c for c in json.loads((out / "filter_cases.json").read_text(encoding="utf-8"))["cases"]
                          if c["name"] == case["name"])
-    assert exported_case["expected"] == json.loads(json.dumps(direct))
+    for key, value in exported_case["expected"].items():  # exact côté export, arrondi côté kpi
+        rounding = 2 if key == "median_time_to_sample_hours" else 4
+        assert (value if value is None else round(value, rounding)) == direct["global"][key]
 
 
 def test_filter_cases_versionnes_a_jour(exported):
@@ -305,7 +307,7 @@ def test_analytics_refresh_et_snapshot(client):
     response = client.post("/analytics/refresh", json={"live_projects": [live]})
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"generated_at", "projects", "kpi", "quality"}
+    assert {"generated_at", "projects", "kpi", "quality"} <= set(body)  # format de la première version
     assert len(body["projects"]) == 101
     app_row = next(p for p in body["projects"] if p["source"] == "app")
     assert app_row["is_synthetic"] is False and app_row["client_id"].startswith("APP-")
@@ -317,3 +319,161 @@ def test_analytics_refresh_et_snapshot(client):
     synthetic = client.post("/analytics/refresh").json()
     assert len(synthetic["projects"]) == 100
     assert synthetic["kpi"]["global"]["projects"] == body["kpi"]["global"]["projects"] - 1
+
+
+# ---------------------------------------------------------------------------
+# Format d'échange de l'application (contrat 1.0)
+# ---------------------------------------------------------------------------
+
+APP_ROW = {
+    "project_id": "0b6f3a52-8c1d-4e7a-9f20-000000000201", "source": "app", "is_synthetic": False,
+    "client_id": "app-3f9c1a7e52b0", "created_at": "2026-10-10T08:30:00Z", "universe": "flavor",
+    "application": "Boisson protéinée", "family_requested": "Fruité", "status": "testing",
+    "brief": "Une version allégée en sucre de notre shake mangue-passion", "has_compatible_reference": True,
+    "unmet_reason": None, "recommendation_confirmed_at": None, "sample_requested_at": "2026-10-12T09:00:00Z",
+    "expert_requested": False, "time_to_sample_hours": 48.5, "sample_feedback_decision": "modify",
+    "sample_feedback_score": 5, "data_quality_flags": ["legacy_without_events"], "excluded_from_kpi": False,
+}
+
+
+def test_refresh_corps_du_contrat(client):
+    body = {"contract_version": "1.0", "exported_at": "2026-11-30T14:02:00Z", "projects_fact": [APP_ROW]}
+    response = client.post("/analytics/refresh", json=body)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["contract_version"] == "1.0"
+    assert len(result["projects_fact"]) == 101
+    row = next(p for p in result["projects_fact"] if p["source"] == "app")
+    assert row["client_id"] == "app-3f9c1a7e52b0"                 # déjà pseudonymisé : gardé tel quel
+    assert row["data_quality_flags"] == ["legacy_without_events"]  # flag de l'application conservé
+    assert row["time_to_sample_hours"] == 48.5                     # recalculé : 10/10 08:30 -> 12/10 09:00
+    assert row["is_synthetic"] is False and row["excluded_from_kpi"] is False
+
+
+def test_projects_fact_l_emporte_sur_live_projects(client):
+    other = {**APP_ROW, "project_id": "APP-ALIAS"}
+    both = client.post("/analytics/refresh", json={"projects_fact": [APP_ROW], "live_projects": [other]}).json()
+    ids = {p["project_id"] for p in both["projects_fact"] if p["source"] == "app"}
+    assert ids == {APP_ROW["project_id"]}
+    alias = client.post("/analytics/refresh", json={"live_projects": [other]}).json()
+    assert {p["project_id"] for p in alias["projects_fact"] if p["source"] == "app"} == {"APP-ALIAS"}
+
+
+def test_ligne_exclue_par_l_application_reste_exclue():
+    live = pipeline.live_to_fact([{**APP_ROW, "excluded_from_kpi": True}]).iloc[0]
+    assert live["excluded_from_kpi"]
+
+
+def test_forme_de_la_reponse_et_alias(client):
+    result = client.post("/analytics/refresh", json={"projects_fact": [APP_ROW]}).json()
+    assert {"contract_version", "generated_at", "projects_fact", "kpis", "projects", "kpi", "quality"} <= set(result)
+    assert result["projects"] == result["projects_fact"]
+    kpis, old = result["kpis"], result["kpi"]["global"]
+    for key in pipeline.CONTRACT_RATES:  # mêmes valeurs, kpis sans arrondi
+        rounding = 2 if key == "median_time_to_sample_hours" else 4
+        assert (kpis[key] if kpis[key] is None else round(kpis[key], rounding)) == old[key]
+    assert [s["stage"] for s in kpis["funnel"]] == list(pipeline.FUNNEL_STAGES)
+    assert {s["stage"]: s["count"] for s in kpis["funnel"]} == old["funnel"]
+    assert kpis["unmet_heatmap"] == [{"universe": u, **e} for u in catalog.UNIVERSES for e in old["unmet_heatmap"][u]]
+    assert kpis["families_requested"] == [
+        {"universe": u, **e} for u in catalog.UNIVERSES for e in old["families_requested"][u]
+    ]
+    assert all(set(c) == {"universe", "application", "family_requested", "count"} for c in kpis["unmet_heatmap"])
+    assert client.get("/analytics/snapshot").json() == result
+
+
+def _replay_kpis(rows: list[dict], filters: dict) -> dict:
+    """Petit lecteur indépendant (Python pur) qui applique exactement les filtres du contrat."""
+    from datetime import datetime, timedelta
+    from statistics import median
+
+    def parse(value):
+        return None if value is None else datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+    kept = []
+    for row in rows:
+        period = filters["period"]
+        if period is not None:  # jours inclus en UTC : [from 00:00, to + 1 jour 00:00[
+            created = parse(row["created_at"])
+            low = parse(period["from"] + "T00:00:00Z")
+            high = parse(period["to"] + "T00:00:00Z") + timedelta(days=1)
+            if created is None or not (low <= created < high):
+                continue
+        if any(filters[key] is not None and row[column] != filters[key] for key, column in
+               (("universe", "universe"), ("application", "application"),
+                ("family", "family_requested"), ("status", "status"))):
+            continue
+        if not row["excluded_from_kpi"]:
+            kept.append(row)
+
+    def ratio(num, den):
+        return None if den == 0 else num / den
+
+    n = len(kept)
+    north = sum(
+        1 for r in kept if r["recommendation_confirmed_at"] and r["sample_requested_at"]
+        and parse(r["recommendation_confirmed_at"]) <= parse(r["sample_requested_at"]) and not r["expert_requested"]
+    )
+    hours = [r["time_to_sample_hours"] for r in kept if r["time_to_sample_hours"] is not None]
+    feedback = [r for r in kept if r["sample_feedback_decision"] is not None]
+    return {
+        "north_star": ratio(north, n),
+        "proposal_to_sample": ratio(sum(1 for r in kept if r["sample_requested_at"]),
+                                    sum(1 for r in kept if r["has_compatible_reference"])),
+        "median_time_to_sample_hours": median(hours) if hours else None,
+        "no_compatible_reference_rate": ratio(sum(1 for r in kept if not r["has_compatible_reference"]), n),
+        "sample_validation_rate": ratio(sum(1 for r in feedback if r["sample_feedback_decision"] == "validate"),
+                                        len(feedback)),
+    }
+
+
+def test_filter_cases_au_format_du_contrat_et_rejoues(exported):
+    _, out, fact = exported
+    data = json.loads((out / "filter_cases.json").read_text(encoding="utf-8"))
+    assert data["contract_version"] == "1.0"
+    assert len(data["rows"]) == len(fact) == 100
+    assert set(data["rows"][0]) == set(pipeline.CONTRACT_COLUMNS)
+    assert len(data["cases"]) >= 8
+    for case in data["cases"]:
+        assert set(case) == {"name", "filters", "expected"}
+        assert set(case["filters"]) == {"period", "universe", "application", "family", "status"}
+        assert case["filters"]["period"] is None or set(case["filters"]["period"]) == {"from", "to"}
+        assert not isinstance(case["filters"]["status"], list)
+        assert set(case["expected"]) == set(pipeline.CONTRACT_RATES)
+        replayed = _replay_kpis(data["rows"], case["filters"])
+        for key, expected in case["expected"].items():
+            if expected is None:
+                assert replayed[key] is None, (case["name"], key)
+            else:
+                assert replayed[key] == pytest.approx(expected, abs=1e-6), (case["name"], key)
+    assert any(v is None for c in data["cases"] for v in c["expected"].values())  # cas null couvert
+
+
+def test_periode_from_to_equivaut_a_start_end(exported):
+    _, _, fact = exported
+    new = pipeline.apply_filters(fact, {"period": {"from": "2026-10-01", "to": "2026-10-31"}})
+    old = pipeline.apply_filters(fact, {"period": {"start": "2026-10-01", "end": "2026-10-31"}})
+    assert new.equals(old) and len(new) > 0
+    assert new["created_at"].str[:10].between("2026-10-01", "2026-10-31").all()
+
+
+@pytest.mark.parametrize("identifier", ["app-3f9c1a7e52b0", "APP-D3F5D66EE5", "App-Mixte-01"])
+def test_pseudonyme_existant_garde_tel_quel(identifier):
+    assert pipeline.pseudonymize(identifier) == identifier
+
+
+def test_pseudonymisation_d_un_identifiant_brut():
+    pseudo = pipeline.pseudonymize("CL-042")
+    assert pseudo.startswith("APP-") and "042" not in pseudo
+    assert pipeline.pseudonymize("CL-042") == pseudo          # stable
+    assert pipeline.pseudonymize(pseudo) == pseudo            # pas de seconde pseudonymisation
+    assert pipeline.pseudonymize("") == ""
+
+
+def test_incompatible_seulement_sans_reference_compatible(exported):
+    _, _, fact = exported
+    incompatible = {"incompatible_allergen", "incompatible_certification", "incompatible_application"}
+    compatible_rows = fact[fact["has_compatible_reference"]]
+    assert not compatible_rows["data_quality_flags"].map(lambda f: bool(incompatible & set(f))).any()
+    syn_001 = fact.set_index("project_id").loc["SYN-001"]
+    assert syn_001["has_compatible_reference"] and "incompatible_application" not in syn_001["data_quality_flags"]

@@ -19,8 +19,7 @@
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
     "data_quality_flags": [
-      "missing_value",
-      "incompatible_application"
+      "missing_value"
     ],
     "excluded_from_kpi": false
   },
@@ -43,9 +42,7 @@
     "time_to_sample_hours": 54.35,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 8,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -133,9 +130,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -179,9 +174,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -203,9 +196,7 @@
     "time_to_sample_hours": 128.4,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 8,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -437,9 +428,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -462,8 +451,7 @@
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
     "data_quality_flags": [
-      "missing_value",
-      "incompatible_application"
+      "missing_value"
     ],
     "excluded_from_kpi": true
   },
@@ -486,9 +474,7 @@
     "time_to_sample_hours": 68.63,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -532,9 +518,7 @@
     "time_to_sample_hours": 98.17,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -556,9 +540,7 @@
     "time_to_sample_hours": 156.82,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 7,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -580,9 +562,7 @@
     "time_to_sample_hours": 55.98,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -605,9 +585,7 @@
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 3,
     "data_quality_flags": [
-      "missing_value",
-      "incompatible_certification",
-      "incompatible_application"
+      "missing_value"
     ],
     "excluded_from_kpi": true
   },
@@ -652,9 +630,7 @@
     "time_to_sample_hours": 48.5,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -700,9 +676,7 @@
     "time_to_sample_hours": 73.87,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -772,9 +746,7 @@
     "time_to_sample_hours": 27.98,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -796,10 +768,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_allergen",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -821,9 +790,7 @@
     "time_to_sample_hours": 77.68,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -869,10 +836,7 @@
     "time_to_sample_hours": 89.48,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_certification",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -894,10 +858,7 @@
     "time_to_sample_hours": 125.83,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_certification",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -964,8 +925,7 @@
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 10,
     "data_quality_flags": [
-      "unknown_reference",
-      "incompatible_application"
+      "unknown_reference"
     ],
     "excluded_from_kpi": true
   },
@@ -1033,8 +993,7 @@
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
     "data_quality_flags": [
-      "invalid_date",
-      "incompatible_application"
+      "invalid_date"
     ],
     "excluded_from_kpi": true
   },
@@ -1057,10 +1016,7 @@
     "time_to_sample_hours": 118.5,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 7,
-    "data_quality_flags": [
-      "incompatible_certification",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1082,9 +1038,7 @@
     "time_to_sample_hours": 148.72,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 7,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1107,8 +1061,7 @@
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
     "data_quality_flags": [
-      "unknown_reference",
-      "incompatible_application"
+      "unknown_reference"
     ],
     "excluded_from_kpi": true
   },
@@ -1154,8 +1107,7 @@
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
     "data_quality_flags": [
-      "missing_value",
-      "incompatible_application"
+      "missing_value"
     ],
     "excluded_from_kpi": false
   },
@@ -1225,10 +1177,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_certification",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1250,9 +1199,7 @@
     "time_to_sample_hours": 121.63,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 7,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1318,10 +1265,7 @@
     "time_to_sample_hours": 62.77,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 4,
-    "data_quality_flags": [
-      "incompatible_certification",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1438,9 +1382,7 @@
     "time_to_sample_hours": 115.17,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 10,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1462,9 +1404,7 @@
     "time_to_sample_hours": 43.87,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 10,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1486,10 +1426,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_allergen",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1511,9 +1448,7 @@
     "time_to_sample_hours": 79.98,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1535,9 +1470,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1559,9 +1492,7 @@
     "time_to_sample_hours": 75.13,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 8,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1583,10 +1514,7 @@
     "time_to_sample_hours": 113.13,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 9,
-    "data_quality_flags": [
-      "incompatible_allergen",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1608,9 +1536,7 @@
     "time_to_sample_hours": 135.53,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1632,9 +1558,7 @@
     "time_to_sample_hours": 55.9,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 6,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1702,9 +1626,7 @@
     "time_to_sample_hours": 75.68,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 9,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1726,9 +1648,7 @@
     "time_to_sample_hours": 78.27,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 5,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1750,10 +1670,7 @@
     "time_to_sample_hours": 123.47,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 6,
-    "data_quality_flags": [
-      "incompatible_certification",
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1821,9 +1738,7 @@
     "time_to_sample_hours": 55.77,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 5,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -1845,9 +1760,7 @@
     "time_to_sample_hours": 84.67,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 4,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -2023,9 +1936,7 @@
     "time_to_sample_hours": 104.4,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 8,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -2071,9 +1982,7 @@
     "time_to_sample_hours": 12.67,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -2119,9 +2028,7 @@
     "time_to_sample_hours": 88.87,
     "sample_feedback_decision": "modify",
     "sample_feedback_score": 5,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -2143,9 +2050,7 @@
     "time_to_sample_hours": null,
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {
@@ -2212,8 +2117,7 @@
     "sample_feedback_decision": null,
     "sample_feedback_score": null,
     "data_quality_flags": [
-      "unknown_reference",
-      "incompatible_application"
+      "unknown_reference"
     ],
     "excluded_from_kpi": true
   },
@@ -2258,9 +2162,7 @@
     "time_to_sample_hours": 130.73,
     "sample_feedback_decision": "validate",
     "sample_feedback_score": 10,
-    "data_quality_flags": [
-      "incompatible_application"
-    ],
+    "data_quality_flags": [],
     "excluded_from_kpi": false
   },
   {

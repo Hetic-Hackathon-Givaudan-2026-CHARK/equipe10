@@ -458,10 +458,20 @@ def get_order(order_id: str) -> dict:
 # ----------------------------------------------------------------------------
 
 class LiveProject(BaseModel):
-    """Projet réel envoyé par l'application, au format du contrat commun Data ↔ Tech."""
+    """Projet réel envoyé par l'application, au format du contrat commun Data ↔ Tech.
+
+    source, is_synthetic et time_to_sample_hours sont recalculés par le pipeline ;
+    data_quality_flags et excluded_from_kpi envoyés par l'application sont conservés et
+    complétés par les contrôles du pipeline.
+    """
 
     project_id: str
-    client_id: str | None = Field(default=None, description="Pseudonymisé à l'import (APP-…).")
+    source: str | None = Field(default=None, description="Ignoré : toujours « app » pour ces lignes.")
+    is_synthetic: bool | None = Field(default=None, description="Ignoré : toujours false pour ces lignes.")
+    client_id: str | None = Field(
+        default=None,
+        description="Pseudonyme. Gardé tel quel s'il commence par app- (casse indifférente), sinon pseudonymisé (APP-…).",
+    )
     created_at: str | None = Field(default=None, examples=["2026-11-30T10:00:00Z"])
     universe: str | None = Field(default=None, description="flavor | fragrance (Arôme / Fragrance acceptés).")
     application: str | None = None
@@ -478,13 +488,32 @@ class LiveProject(BaseModel):
     expert_requested: bool | None = None
     sample_feedback_decision: str | None = Field(default=None, description="validate | modify")
     sample_feedback_score: float | None = Field(default=None, ge=0, le=10)
+    time_to_sample_hours: float | None = Field(default=None, description="Ignoré : recalculé par le pipeline.")
+    data_quality_flags: list[str] | None = Field(default=None, description="Conservés (ex. legacy_without_events).")
+    excluded_from_kpi: bool | None = Field(default=None, description="true : la ligne reste exclue des KPI.")
 
 
 class AnalyticsRefreshRequest(BaseModel):
+    """Corps de l'application : {contract_version, exported_at, projects_fact}.
+
+    live_projects reste accepté (alias de la première version) ; si les deux sont
+    présents, projects_fact l'emporte.
+    """
+
+    contract_version: str | None = Field(default=None, examples=["1.0"])
+    exported_at: str | None = Field(default=None, examples=["2026-11-30T14:02:00Z"])
+    projects_fact: list[LiveProject] | None = Field(
+        default=None,
+        description="Lignes de l'application (source = app), fusionnées avec les 100 projets synthétiques.",
+    )
     live_projects: list[LiveProject] | None = Field(
         default=None,
-        description="Projets réels de l'application, fusionnés avec les 100 projets synthétiques.",
+        description="Alias de projects_fact (première version), ignoré si projects_fact est présent.",
     )
+
+    def app_projects(self) -> list[dict] | None:
+        projects = self.projects_fact if self.projects_fact is not None else self.live_projects
+        return [p.model_dump() for p in projects] if projects else None
 
 
 class ProjectFact(BaseModel):
@@ -512,10 +541,45 @@ class ProjectFact(BaseModel):
     excluded_from_kpi: bool
 
 
+class FunnelStage(BaseModel):
+    stage: Literal["initiated", "compatible_reference", "recommendation_confirmed", "sample_requested", "sample_validated"]
+    count: int
+
+
+class UnmetCell(BaseModel):
+    universe: Literal["flavor", "fragrance"]
+    application: str | None
+    family_requested: str | None
+    count: int
+
+
+class FamilyCount(BaseModel):
+    universe: Literal["flavor", "fragrance"]
+    family_requested: str | None
+    count: int
+
+
+class ContractKpis(BaseModel):
+    """KPI globaux au format de l'application : valeurs exactes (sans arrondi), null si le
+    dénominateur vaut 0. Mêmes valeurs que kpi.global."""
+
+    north_star: float | None
+    proposal_to_sample: float | None
+    median_time_to_sample_hours: float | None
+    no_compatible_reference_rate: float | None
+    sample_validation_rate: float | None
+    funnel: list[FunnelStage]
+    unmet_heatmap: list[UnmetCell]
+    families_requested: list[FamilyCount]
+
+
 class AnalyticsResult(BaseModel):
+    contract_version: str = Field(description="Version du format d'échange (1.0).")
     generated_at: str = Field(description="Date du calcul (ISO 8601 UTC).")
-    projects: list[ProjectFact]
-    kpi: dict = Field(description="KPI globaux et par univers (formules : docs/ANALYTICS.md).")
+    projects_fact: list[ProjectFact] = Field(description="Toutes les lignes : synthétiques + application.")
+    kpis: ContractKpis
+    projects: list[ProjectFact] = Field(description="Alias de projects_fact (première version).")
+    kpi: dict = Field(description="Alias (première version) : KPI globaux et par univers, arrondis.")
     quality: dict = Field(description="Rapport des contrôles qualité (nombre par type et par univers).")
 
 
@@ -531,8 +595,7 @@ def analytics_refresh(request: AnalyticsRefreshRequest | None = None) -> dict:
     from analytics import pipeline
 
     global _analytics_snapshot
-    live = [p.model_dump() for p in request.live_projects] if request and request.live_projects else None
-    _analytics_snapshot = pipeline.run_pipeline(live)
+    _analytics_snapshot = pipeline.run_pipeline(request.app_projects() if request else None)
     return _analytics_snapshot
 
 
