@@ -210,10 +210,138 @@
           }
         }
       }
+    },
+    "/analytics/refresh": {
+      "post": {
+        "tags": [
+          "Data Analytics"
+        ],
+        "summary": "Analytics Refresh",
+        "description": "Recalcule le tableau de bord : 100 projets SYNTHÉTIQUES + projets envoyés par l'application.\n\nRien n'est écrit sur disque : le résultat est gardé en mémoire pour GET /analytics/snapshot.",
+        "operationId": "analytics_refresh_analytics_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AnalyticsRefreshRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/snapshot": {
+      "get": {
+        "tags": [
+          "Data Analytics"
+        ],
+        "summary": "Analytics Snapshot",
+        "description": "Dernier résultat calculé (calculé sur les seuls projets synthétiques s'il n'y en a pas encore).",
+        "operationId": "analytics_snapshot_analytics_snapshot_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResult"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AnalyticsRefreshRequest": {
+        "properties": {
+          "live_projects": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LiveProject"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Projects",
+            "description": "Projets réels de l'application, fusionnés avec les 100 projets synthétiques."
+          }
+        },
+        "type": "object",
+        "title": "AnalyticsRefreshRequest"
+      },
+      "AnalyticsResult": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At",
+            "description": "Date du calcul (ISO 8601 UTC)."
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectFact"
+            },
+            "type": "array",
+            "title": "Projects"
+          },
+          "kpi": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Kpi",
+            "description": "KPI globaux et par univers (formules : docs/ANALYTICS.md)."
+          },
+          "quality": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Quality",
+            "description": "Rapport des contrôles qualité (nombre par type et par univers)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "projects",
+          "kpi",
+          "quality"
+        ],
+        "title": "AnalyticsResult"
+      },
       "AskRequest": {
         "properties": {
           "question": {
@@ -307,6 +435,405 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LiveProject": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id",
+            "description": "Pseudonymisé à l'import (APP-…)."
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "examples": [
+              "2026-11-30T10:00:00Z"
+            ]
+          },
+          "universe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universe",
+            "description": "flavor | fragrance (Arôme / Fragrance acceptés)."
+          },
+          "application": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "family_requested": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Requested"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "draft, brief_validated, sample_preparing, shipped, testing, validated, ordered, expert_requested"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief"
+          },
+          "has_compatible_reference": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Compatible Reference"
+          },
+          "unmet_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmet Reason"
+          },
+          "recommendation_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Confirmed At"
+          },
+          "sample_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Requested At"
+          },
+          "expert_requested": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expert Requested"
+          },
+          "sample_feedback_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Feedback Decision",
+            "description": "validate | modify"
+          },
+          "sample_feedback_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Feedback Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "LiveProject",
+        "description": "Projet réel envoyé par l'application, au format du contrat commun Data ↔ Tech."
+      },
+      "ProjectFact": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "synthetic",
+              "app"
+            ],
+            "title": "Source"
+          },
+          "is_synthetic": {
+            "type": "boolean",
+            "title": "Is Synthetic"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "universe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "flavor",
+                  "fragrance"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universe"
+          },
+          "application": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "family_requested": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Requested"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief"
+          },
+          "has_compatible_reference": {
+            "type": "boolean",
+            "title": "Has Compatible Reference"
+          },
+          "unmet_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_match",
+                  "allergen",
+                  "certification",
+                  "application",
+                  "status"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmet Reason"
+          },
+          "recommendation_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Confirmed At"
+          },
+          "sample_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Requested At"
+          },
+          "expert_requested": {
+            "type": "boolean",
+            "title": "Expert Requested"
+          },
+          "time_to_sample_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To Sample Hours"
+          },
+          "sample_feedback_decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "validate",
+                  "modify"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Feedback Decision"
+          },
+          "sample_feedback_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Feedback Score"
+          },
+          "data_quality_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Data Quality Flags"
+          },
+          "excluded_from_kpi": {
+            "type": "boolean",
+            "title": "Excluded From Kpi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "source",
+          "is_synthetic",
+          "client_id",
+          "created_at",
+          "universe",
+          "application",
+          "family_requested",
+          "status",
+          "brief",
+          "has_compatible_reference",
+          "unmet_reason",
+          "recommendation_confirmed_at",
+          "sample_requested_at",
+          "expert_requested",
+          "time_to_sample_hours",
+          "sample_feedback_decision",
+          "sample_feedback_score",
+          "data_quality_flags",
+          "excluded_from_kpi"
+        ],
+        "title": "ProjectFact",
+        "description": "Une ligne de projects_fact (contrat commun Data ↔ Tech)."
       },
       "Source": {
         "properties": {
