@@ -1,7 +1,24 @@
-fastapi>=0.110
-uvicorn>=0.29
-ollama>=0.4
-chromadb>=1.0
-pandas
-scikit-learn
-pytest
+# Dépendances du prototype RAG Givaudan (équipe 10)
+# Installation : pip install -r requirements.txt  (Python 3.12 ou 3.13)
+# Testé le 01/12/2026 avec : fastapi 0.165, uvicorn 0.55, ollama 0.6.3, chromadb 1.5.9,
+# pandas 3.1.2, scikit-learn 1.9.1, pydantic 2.14, httpx 0.29, pytest 9.2, modal 1.7
+
+# --- API et pipeline RAG ---------------------------------------------------
+fastapi>=0.110,<1.0          # api.py
+uvicorn[standard]>=0.29,<1.0 # serveur de l'API (uvicorn api:app)
+pydantic>=2.6,<3.0           # schémas de requête/réponse de l'API
+ollama>=0.4,<1.0             # embeddings + LLM (rag.py, ingest.py, rerank.py)
+chromadb>=1.0,<2.0           # base vectorielle (ingest.py, rag.py)
+
+# --- Données, analytics et évaluation --------------------------------------
+pandas>=2.2,<4.0             # clean.py, analytics/, generate_dataset.py
+scikit-learn>=1.4,<2.0       # baseline_tfidf.py, rerank.py, compare_v1_v2.py
+
+# --- Tests ----------------------------------------------------------------
+pytest>=8.0,<10.0
+httpx>=0.27,<1.0             # requis par fastapi.testclient (tests/conftest.py)
+
+# --- Déploiement et notebook Colab ----------------------------------------
+modal>=1.0,<2.0              # modal_app.py (modal deploy modal_app.py)
+requests>=2.31,<3.0          # appels HTTP à l'API depuis le notebook
+pyngrok>=7.0,<10.0           # tunnel public depuis Colab (notebook)
