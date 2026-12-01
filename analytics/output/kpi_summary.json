@@ -1,0 +1,374 @@
+{
+  "generated_at": "2026-12-01T08:55:22Z",
+  "synthetic_data": true,
+  "filters": {},
+  "global": {
+    "projects": 83,
+    "north_star": 0.4578,
+    "proposal_to_sample": 0.8088,
+    "median_time_to_sample_hours": 87.77,
+    "no_compatible_reference_rate": 0.1807,
+    "sample_validation_rate": 0.5517,
+    "funnel": {
+      "initiated": 83,
+      "compatible_reference": 68,
+      "recommendation_confirmed": 53,
+      "sample_requested": 47,
+      "sample_validated": 13
+    },
+    "unmet_heatmap": {
+      "flavor": [
+        {
+          "application": "shake protéiné",
+          "family_requested": "Gourmand",
+          "count": 2
+        },
+        {
+          "application": "barre protéinée",
+          "family_requested": "Fruité",
+          "count": 1
+        },
+        {
+          "application": "bière sans alcool",
+          "family_requested": "Salé",
+          "count": 1
+        },
+        {
+          "application": "boisson lactée",
+          "family_requested": "Salé",
+          "count": 1
+        },
+        {
+          "application": "confiserie",
+          "family_requested": "Fruité",
+          "count": 1
+        },
+        {
+          "application": "eau pétillante",
+          "family_requested": "Agrume",
+          "count": 1
+        },
+        {
+          "application": "pâtée pour animaux",
+          "family_requested": "Fruité",
+          "count": 1
+        },
+        {
+          "application": "sirop pour la toux",
+          "family_requested": "Fruité",
+          "count": 1
+        }
+      ],
+      "fragrance": [
+        {
+          "application": "parfum fin",
+          "family_requested": "Oriental",
+          "count": 2
+        },
+        {
+          "application": "cire pour voiture",
+          "family_requested": "Propre",
+          "count": 1
+        },
+        {
+          "application": "lait corps",
+          "family_requested": "Gourmand",
+          "count": 1
+        },
+        {
+          "application": "lessive liquide",
+          "family_requested": "Propre",
+          "count": 1
+        },
+        {
+          "application": "parfum d'ambiance",
+          "family_requested": "Gourmand",
+          "count": 1
+        }
+      ]
+    },
+    "families_requested": {
+      "flavor": [
+        {
+          "family_requested": "Fruité",
+          "count": 14
+        },
+        {
+          "family_requested": "Agrume",
+          "count": 8
+        },
+        {
+          "family_requested": "Gourmand",
+          "count": 8
+        },
+        {
+          "family_requested": "Végétal",
+          "count": 6
+        },
+        {
+          "family_requested": "Salé",
+          "count": 5
+        },
+        {
+          "family_requested": "Fonctionnel",
+          "count": 2
+        },
+        {
+          "family_requested": "Frais",
+          "count": 2
+        },
+        {
+          "family_requested": null,
+          "count": 1
+        },
+        {
+          "family_requested": "Tropical",
+          "count": 1
+        }
+      ],
+      "fragrance": [
+        {
+          "family_requested": null,
+          "count": 9
+        },
+        {
+          "family_requested": "Propre",
+          "count": 5
+        },
+        {
+          "family_requested": "Floral",
+          "count": 4
+        },
+        {
+          "family_requested": "Gourmand",
+          "count": 4
+        },
+        {
+          "family_requested": "Aromatique",
+          "count": 3
+        },
+        {
+          "family_requested": "Fruité",
+          "count": 3
+        },
+        {
+          "family_requested": "Oriental",
+          "count": 3
+        },
+        {
+          "family_requested": "Solaire",
+          "count": 2
+        },
+        {
+          "family_requested": "Boisé",
+          "count": 1
+        },
+        {
+          "family_requested": "Frais",
+          "count": 1
+        },
+        {
+          "family_requested": "Hespéridé",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "by_universe": {
+    "flavor": {
+      "projects": 47,
+      "north_star": 0.5106,
+      "proposal_to_sample": 0.8158,
+      "median_time_to_sample_hours": 89.58,
+      "no_compatible_reference_rate": 0.1915,
+      "sample_validation_rate": 0.7333,
+      "funnel": {
+        "initiated": 47,
+        "compatible_reference": 38,
+        "recommendation_confirmed": 30,
+        "sample_requested": 28,
+        "sample_validated": 8
+      },
+      "unmet_heatmap": {
+        "flavor": [
+          {
+            "application": "shake protéiné",
+            "family_requested": "Gourmand",
+            "count": 2
+          },
+          {
+            "application": "barre protéinée",
+            "family_requested": "Fruité",
+            "count": 1
+          },
+          {
+            "application": "bière sans alcool",
+            "family_requested": "Salé",
+            "count": 1
+          },
+          {
+            "application": "boisson lactée",
+            "family_requested": "Salé",
+            "count": 1
+          },
+          {
+            "application": "confiserie",
+            "family_requested": "Fruité",
+            "count": 1
+          },
+          {
+            "application": "eau pétillante",
+            "family_requested": "Agrume",
+            "count": 1
+          },
+          {
+            "application": "pâtée pour animaux",
+            "family_requested": "Fruité",
+            "count": 1
+          },
+          {
+            "application": "sirop pour la toux",
+            "family_requested": "Fruité",
+            "count": 1
+          }
+        ],
+        "fragrance": []
+      },
+      "families_requested": {
+        "flavor": [
+          {
+            "family_requested": "Fruité",
+            "count": 14
+          },
+          {
+            "family_requested": "Agrume",
+            "count": 8
+          },
+          {
+            "family_requested": "Gourmand",
+            "count": 8
+          },
+          {
+            "family_requested": "Végétal",
+            "count": 6
+          },
+          {
+            "family_requested": "Salé",
+            "count": 5
+          },
+          {
+            "family_requested": "Fonctionnel",
+            "count": 2
+          },
+          {
+            "family_requested": "Frais",
+            "count": 2
+          },
+          {
+            "family_requested": null,
+            "count": 1
+          },
+          {
+            "family_requested": "Tropical",
+            "count": 1
+          }
+        ],
+        "fragrance": []
+      }
+    },
+    "fragrance": {
+      "projects": 36,
+      "north_star": 0.3889,
+      "proposal_to_sample": 0.8,
+      "median_time_to_sample_hours": 82.33,
+      "no_compatible_reference_rate": 0.1667,
+      "sample_validation_rate": 0.3571,
+      "funnel": {
+        "initiated": 36,
+        "compatible_reference": 30,
+        "recommendation_confirmed": 23,
+        "sample_requested": 19,
+        "sample_validated": 5
+      },
+      "unmet_heatmap": {
+        "flavor": [],
+        "fragrance": [
+          {
+            "application": "parfum fin",
+            "family_requested": "Oriental",
+            "count": 2
+          },
+          {
+            "application": "cire pour voiture",
+            "family_requested": "Propre",
+            "count": 1
+          },
+          {
+            "application": "lait corps",
+            "family_requested": "Gourmand",
+            "count": 1
+          },
+          {
+            "application": "lessive liquide",
+            "family_requested": "Propre",
+            "count": 1
+          },
+          {
+            "application": "parfum d'ambiance",
+            "family_requested": "Gourmand",
+            "count": 1
+          }
+        ]
+      },
+      "families_requested": {
+        "flavor": [],
+        "fragrance": [
+          {
+            "family_requested": null,
+            "count": 9
+          },
+          {
+            "family_requested": "Propre",
+            "count": 5
+          },
+          {
+            "family_requested": "Floral",
+            "count": 4
+          },
+          {
+            "family_requested": "Gourmand",
+            "count": 4
+          },
+          {
+            "family_requested": "Aromatique",
+            "count": 3
+          },
+          {
+            "family_requested": "Fruité",
+            "count": 3
+          },
+          {
+            "family_requested": "Oriental",
+            "count": 3
+          },
+          {
+            "family_requested": "Solaire",
+            "count": 2
+          },
+          {
+            "family_requested": "Boisé",
+            "count": 1
+          },
+          {
+            "family_requested": "Frais",
+            "count": 1
+          },
+          {
+            "family_requested": "Hespéridé",
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

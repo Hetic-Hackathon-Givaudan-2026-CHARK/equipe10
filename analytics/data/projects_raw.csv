@@ -1,0 +1,104 @@
+project_id,source,is_synthetic,client_id,created_at,universe,application,family_requested,allergen_exclusions,certifications_required,status,brief,proposed_references
+SYN-001,synthetic,true,CL-003,2026-06-06 12:11:00+02:00,arôme,yaourt,Gourmand,,,sample_preparing,,PR-003; FLV-212; PR-013
+SYN-002,synthetic,true,CL-005,06/09/2026 14:48,Arôme,  Boisson lactée ,Fruité,,,validated,Boisson lactée au profil fruité.,"PR-011, PR-004"
+SYN-003,synthetic,true,CL-006,2026-08-24T03:38:00Z,Arôme,barre protéinée,Fruité,,, Sample_Preparing,Barre protéinée au profil fruité.,PR-014
+SYN-004,synthetic,true,CL-010,2026-10-14T14:54:00Z,Fragrance,  Cire pour voiture ,Propre,,,brief_validated,Cire pour voiture au profil propre.,
+SYN-005,synthetic,true,CL-010,28/06/2026 19:46,AROME,shake protéiné,Gourmand,,,brief_validated,Shake protéiné au profil gourmand.,PR-007
+SYN-006,synthetic,true,CL-002,03/10/2026 02:26,fragrance,shampooing,,,vegan,expert_requested,"Shampooing  au profil à définir, certifié vegan.","FRG-103, PR-017"
+SYN-007,synthetic,true,CL-002,04/06/2026 13:05,AROME,boisson lactée,Gourmand,limonène,,brief_validated,"Boisson lactée au profil gourmand, sans limonène.",PR-004
+SYN-008,synthetic,true,CL-004,2026-07-09T13:21:00Z,Fragrance,déodorant,Hespéridé,,,brief_validated,Déodorant au profil hespéridé.,PR-019; PR-023; PR-028
+SYN-009,synthetic,true,CL-007,2026-08-28T08:48:00Z, Arôme ,compote,Fruité,,,ordered,Compote au profil fruité.,PR-008;PR-004
+SYN-010,synthetic,true,CL-001,16/07/2026 11:25,Fragrance,shampooing,Fruité,,,validated,Shampooing au profil fruité.,PR-030
+SYN-011,synthetic,true,CL-006,2026-10-11T23:37:00Z,FRAGRANCE ,gel douche,Solaire,,vegan,testing,"Gel douche  au profil solaire, certifié vegan.",PR-028
+SYN-012,synthetic,true,CL-006,2026-09-15T06:06:00Z,FRAGRANCE ,parfum d'ambiance,Gourmand,,,draft,Parfum d'ambiance au profil gourmand.,PR-020
+SYN-013,synthetic,true,CL-003,2026-02-30 10:00,AROME,glace,Gourmand,,,ordered,Glace au profil gourmand.,PR-003
+SYN-014,synthetic,true,CL-004,2026-06-29 09:09:00+02:00,arôme,eau pétillante,Agrume,,casher,expert_requested,"Eau pétillante au profil agrume, certifié casher.",FLV-212
+SYN-015,synthetic,true,CL-005,2026-07-21T08:50:00Z, Arôme ,bière sans alcool,Salé,,,expert_requested,Bière sans alcool  au profil salé.,
+SYN-016,synthetic,true,CL-004,2026-10-31 00:24:00+02:00,Fragrance,glace,Fruité,coumarine,,ordered,"Glace au profil fruité, sans coumarine.",PR-013
+SYN-017,synthetic,true,CL-008,2026-09-30T22:52:00Z,FRAGRANCE ,lessive,,,,shipped,,PR-030
+SYN-018,synthetic,true,CL-006,25/09/2026 18:40,Fragrance,  Lait corps ,Gourmand,,casher,expert_requested,"Lait corps au profil gourmand, certifié casher.",FRG-104
+SYN-019,synthetic,true,CL-004,2026-08-02T22:19:00Z,Fragrance,  Lingettes bébé ,Frais,,vegan, Draft,"Lingettes bébé au profil frais, certifié vegan.",FRG-110;PR-017
+SYN-020,synthetic,true,,2026-10-10 02:39:00+02:00,arôme,glace,Tropical,,,brief_validated,Glace au profil tropical.,FLV-209; PR-011
+SYN-021,synthetic,true,CL-004,2026-08-20 12:11:00+02:00,Arôme,plat préparé,Salé,,,testing,Plat préparé  au profil salé.,"FLV-211, PR-003, FLV-216"
+SYN-022,synthetic,true,CL-009,2026-07-15T09:59:00Z,AROME,boisson sans sucre,Fruité,,,validated,Boisson sans sucre au profil fruité.,PR-005
+SYN-023,synthetic,true,CL-009,2026-11-11T07:57:00Z,Arôme,barre céréalière,Végétal,,halal,shipped,"Barre céréalière au profil végétal, certifié halal.",FLV-212; PR-009; PR-006
+SYN-024,synthetic,true,CL-009,2026-10-19 05:17:00+02:00,Fragrance,savon premium,Propre,,vegan,ordered,"Savon premium au profil propre, certifié vegan.","FRG-104, PR-030"
+SYN-025,synthetic,true,CL-005,2026-09-29 18:41:00+02:00, Arôme ,boisson protéinée,Fruité,géraniol,vegan,shipped,"Boisson protéinée  au profil fruité, sans géraniol, certifié vegan.",PR-007;FLV-201
+SYN-026,synthetic,true,CL-002,,Arôme,  Biscuit ,,,halal,validated,"Biscuit  au profil à définir, certifié halal.","FLV-211, PR-002, FLV-209"
+SYN-027,synthetic,true,CL-006,2026-10-03T13:34:00Z,fragrance,lessive liquide,,,,sample_preparing,Lessive liquide au profil à définir.,PR-021
+SYN-028,synthetic,true,CL-005,28/06/2026 20:25,Arôme,boisson végétale,Végétal,,vegan,sample_preparing,"Boisson végétale au profil végétal, certifié vegan.","PR-015, FLV-207"
+SYN-029,synthetic,true,CL-004,2026-09-17 14:38:00+02:00,FRAGRANCE ,lessive liquide,Propre,hexyl cinnamal,,brief_validated,"Lessive liquide au profil propre, sans hexyl cinnamal.",PR-021
+SYN-030,synthetic,true,CL-008,2026-10-23T08:22:00Z,arôme,boisson protéinée,Fruité,,vegan,shipped,"Boisson protéinée au profil fruité, certifié vegan.",FLV-201;PR-010
+SYN-031,synthetic,true,CL-003,2026-10-17T09:23:00Z,Arôme,bougie,Boisé,fruits à coque,vegan,sample_preparing,"Bougie  au profil boisé, sans fruits à coque, certifié vegan.",FRG-102
+SYN-032,synthetic,true,CL-002,2026-07-16T23:05:00Z,Fragrance,parfum fin,Oriental,coumarine,,expert_requested,"Parfum fin au profil oriental, sans coumarine.",PR-029
+SYN-033,synthetic,true,CL-002,15/08/2026 18:17,Fragrance,lessive liquide,,,,sample_preparing,Lessive liquide  au profil à définir.,FRG-105; FRG-106
+SYN-034,synthetic,true,CL-003,2026-10-06T23:23:00Z,Fragrance,gel douche,Fruité,citral,,brief_validated,"Gel douche au profil fruité, sans citral.","PR-027, PR-026, PR-030"
+SYN-035,synthetic,true,CL-010,2026-11-19T14:36:00Z,Arôme,  Boisson ,Frais,,,testing,Boisson au profil frais.,PR-010; PR-013
+SYN-036,synthetic,true,CL-006,2026-10-27 07:29:00+02:00,Fragrance,parfum fin,Oriental,coumarine,,brief_validated,"Parfum fin au profil oriental, sans coumarine.",PR-029
+SYN-037,synthetic,true,CL-008,2026-09-09 05:24:00+02:00,Arôme,eau aromatisée,Agrume,,halal,shipped,"Eau aromatisée au profil agrume, certifié halal.",PR-002;PR-015;FLV-201
+SYN-038,synthetic,true,CL-004,2026-09-09T12:49:00Z,Arôme,boisson végétale,Végétal,,bio, Testing,"Boisson végétale au profil végétal, certifié bio.",PR-015; FLV-203; FLV-214
+SYN-039,synthetic,true,CL-006,2026-07-22T11:44:00Z,FRAGRANCE ,lingettes bébé,,,,shipped,Lingettes bébé  au profil à définir.,PR-026
+SYN-040,synthetic,true,CL-009,14/11/2026 06:50,fragrance,  Huile corps ,Solaire,,,testing,Huile corps au profil solaire.,PR-028
+SYN-041,synthetic,true,CL-005,19/07/2026 05:54,Arôme,eau pétillante,Agrume,,,ordered,Eau pétillante au profil agrume.,PR-012; PR-007; FLV-206; FRG-199
+SYN-042,synthetic,true,CL-004,2026-09-12T00:34:00Z,fragrance,nettoyant ménager écologique,Aromatique,citral,,testing,"Nettoyant ménager écologique au profil aromatique, sans citral.",PR-023
+SYN-043,synthetic,true,CL-005,16/07/2026 12:41,arôme,chips,Salé,,,shipped,Chips au profil salé.,PR-016
+SYN-044,synthetic,true,CL-008,2026-11-12T14:18:00Z,arôme,smoothie,Tropical,,,testing,Smoothie au profil tropical.,FLV-205;FLV-211;PR-012
+SYN-045,synthetic,true,CL-007,30/06/2026 22:54,AROME,confiserie,Gourmand,,casher,validated,"Confiserie  au profil gourmand, certifié casher.",PR-002;FLV-210
+SYN-046,synthetic,true,CL-001,2026-09-21T18:50:00Z,FRAGRANCE ,shampooing,Floral,,,validated,Shampooing au profil floral.,"PR-019, PR-029"
+SYN-047,synthetic,true,CL-007,2026-11-18T22:47:00Z,Arôme,  Chewing-gum ,Frais,géraniol,,testing,"Chewing-gum  au profil frais, sans géraniol.",FLV-210; PR-002; FLV-299
+SYN-048,synthetic,true,CL-002,2026-07-10 09:30:00+02:00,Fragrance,parfum fin,Oriental,citral,vegan,testing,"Parfum fin au profil oriental, sans citral, certifié vegan.",FRG-113
+SYN-049,synthetic,true,CL-002,2026-09-20T23:26:00Z, Arôme ,kombucha,,,,draft,,PR-012; PR-002
+SYN-050,synthetic,true,CL-009,2026-09-22 17:41:00+02:00,Fragrance,,Aquatique,,,brief_validated,Gel douche au profil aquatique.,"FRG-106, FRG-105, FRG-109"
+SYN-051,synthetic,true,CL-006,17/07/2026 09:37,AROME,glace,Fruité,,halal, Shipped,"Glace au profil fruité, certifié halal.",FLV-213
+SYN-052,synthetic,true,CL-007,04/08/2026 00:21,AROME,confiserie,Fruité,géraniol,halal,brief_validated,"Confiserie  au profil fruité, sans géraniol, certifié halal.",PR-004;PR-015
+SYN-053,synthetic,true,CL-009,2026-10-17T19:01:00Z, Arôme ,boisson végétale,Tropical,gluten,,validated,"Boisson végétale au profil tropical, sans gluten.","FLV-202, PR-011"
+SYN-054,synthetic,true,CL-010,2026-08-28T09:53:00Z,fragrance,adoucissant,Propre,citral,,sample_preparing,"Adoucissant au profil propre, sans citral.",PR-021
+SYN-055,synthetic,true,CL-001,2026-08-09T05:09:00Z, Arôme ,  Shake protéiné ,Gourmand,,,draft,Shake protéiné au profil gourmand.,FLV-207
+SYN-056,synthetic,true,CL-007,25/09/2026 12:49,arôme,latte prêt-à-boire,Végétal,limonène,vegan,ordered,"Latte prêt-à-boire  au profil végétal, sans limonène, certifié vegan.",PR-006;PR-016;PR-015
+SYN-057,synthetic,true,CL-008,2026-07-02 16:01:00+02:00,FRAGRANCE ,,,,,expert_requested,Lessive liquide au profil à définir.,FRG-105
+SYN-058,synthetic,true,CL-002,2026-09-16 17:57:00+02:00,AROME,eau aromatisée,Agrume,,,shipped,Eau aromatisée au profil agrume.,PR-002
+SYN-059,synthetic,true,CL-004,2026-11-22 10:21:00+02:00,Fragrance,eau aromatisée,Agrume,,vegan,testing,"Eau aromatisée au profil agrume, certifié vegan.",PR-002
+SYN-060,synthetic,true,CL-007,2026-09-28T12:34:00Z,,lessive liquide,Propre,,,ordered,Lessive liquide au profil propre.,PR-021
+SYN-061,synthetic,true,CL-003,2026-10-18T11:23:00Z,Fragrance,savon,Floral,lait,vegan,validated,"Savon au profil floral, sans lait, certifié vegan.",FRG-114;FRG-101;PR-026
+SYN-062,synthetic,true,CL-002,2026-10-02 13:34:00+02:00,Fragrance,lait corps,Gourmand,,,ordered,Lait corps au profil gourmand.,PR-024;PR-019;PR-020
+SYN-063,synthetic,true,CL-008,2026-07-13T22:07:00Z,Arôme,  Shake protéiné ,Fonctionnel,fruits à coque,,draft,"Shake protéiné au profil fonctionnel, sans fruits à coque.",FLV-206; PR-013; FLV-214
+SYN-064,synthetic,true,CL-002,2026-10-11T09:20:00Z,FRAGRANCE ,adoucissant,Propre,,,sample_preparing,Adoucissant au profil propre.,FRG-102; FRG-105
+SYN-065,synthetic,true,CL-006,2026-06-16 16:03:00+02:00,fragrance,parfum d'ambiance,Boisé,,,draft,Parfum d'ambiance  au profil boisé.,PR-018;PR-017;FRG-110
+SYN-066,synthetic,true,CL-005,2026-07-31T12:47:00Z,Arôme,  Boisson énergétique ,Fruité,,,ordered,Boisson énergétique au profil fruité.,"PR-013, FLV-205, PR-009"
+SYN-067,synthetic,true,CL-008,2026-06-09 18:51:00+02:00,fragrance,  Lessive ,Fruité,coumarine,,ordered,"Lessive au profil fruité, sans coumarine.",PR-030;FRG-112
+SYN-068,synthetic,true,CL-002,2026-08-17 15:43:00+02:00, Arôme ,barre céréalière,Gourmand,,,sample_preparing,Barre céréalière au profil gourmand.,FLV-206; FLV-211
+SYN-069,synthetic,true,CL-007,2026-08-06T16:30:00Z,arôme,boisson lactée,Agrume,,,validated,Boisson lactée au profil agrume.,"PR-013, PR-006"
+SYN-070,synthetic,true,CL-002,14/06/2026 11:32,arôme,boisson lactée,Salé,,,expert_requested,Boisson lactée au profil salé.,PR-016
+SYN-071,synthetic,true,CL-006,2026-11-16T19:32:00Z,fragrance,parfum fin,,,vegan, Sample_Preparing,"Parfum fin  au profil à définir, certifié vegan.",PR-024
+SYN-072,synthetic,true,CL-001,14/06/2026 10:13,AROME,soda,Fruité,,,validated,Soda au profil fruité.,PR-003;PR-005
+SYN-073,synthetic,true,CL-010,2026-11-19T09:56:00Z,Fragrance,savon premium,Gourmand,,,ordered,Savon premium au profil gourmand.,"PR-027, PR-020"
+SYN-074,synthetic,true,CL-002,2026-06-29T18:39:00Z,Arôme,chips,Salé,gluten,vegan,validated,"Chips au profil salé, sans gluten, certifié vegan.",PR-006;PR-016;PR-014
+SYN-075,synthetic,true,CL-008,2026-06-05T05:15:00Z,Arôme,crème dessert,Gourmand,,halal,draft,"Crème dessert au profil gourmand, certifié halal.",PR-003
+SYN-076,synthetic,true,CL-004,2026-08-13T09:50:00Z,arôme,barre protéinée,Fruité,,,brief_validated,Barre protéinée au profil fruité.,PR-013
+SYN-077,synthetic,true,CL-009,2026-09-22T10:59:00Z,Fragrance,bougie,Aromatique,,,validated,Bougie au profil aromatique.,"PR-023, PR-026"
+SYN-078,synthetic,true,CL-001,2026-08-29T04:10:00Z,fragrance,  Brume corps ,Floral,gluten,,validated,"Brume corps au profil floral, sans gluten.",FRG-108;FRG-111
+SYN-079,synthetic,true,CL-001,2026-09-13 07:35:00+02:00,Fragrance,parfum fin,Floral,,, Shipped,Parfum fin au profil floral.,"FRG-113, FRG-108"
+SYN-080,synthetic,true,CL-005,2026-10-10 07:46:00+02:00,Fragrance,bougie,,,,sample_preparing,Bougie au profil à définir.,PR-023
+SYN-081,synthetic,true,CL-002,2026-09-13T09:33:00Z,FRAGRANCE ,bougie,Aromatique,,,sample_preparing,Bougie au profil aromatique.,PR-023
+SYN-082,synthetic,true,CL-007,2026-06-10T05:47:00Z, Arôme ,pâtée pour animaux,Fruité,,,draft,Pâtée pour animaux  au profil fruité.,
+SYN-083,synthetic,true,CL-001,29/06/2026 18:03,Arôme,latte prêt-à-boire,Végétal,limonène,bio,validated,"Latte prêt-à-boire au profil végétal, sans limonène, certifié bio.",PR-015
+SYN-084,synthetic,true,CL-004,20/06/2026 12:48,arôme,eau pétillante,Agrume,,,ordered,Eau pétillante au profil agrume.,PR-012
+SYN-085,synthetic,true,CL-008,2026-06-16 20:57:00+02:00,arôme,boisson protéinée,Fonctionnel,,,draft,Boisson protéinée  au profil fonctionnel.,PR-014
+SYN-086,synthetic,true,CL-003,2026-07-14T00:25:00Z, Arôme ,kombucha,Agrume,,,validated,Kombucha au profil agrume.,FLV-213;PR-002;PR-016
+SYN-087,synthetic,true,CL-002,22/10/2026 08:04,Arôme,confiserie,Fruité,,casher,brief_validated,"Confiserie au profil fruité, certifié casher.",FLV-204
+SYN-088,synthetic,true,CL-001,2026-06-30T22:52:00Z,arôme,eau pétillante,Agrume,géraniol,vegan,shipped,"Eau pétillante au profil agrume, sans géraniol, certifié vegan.",PR-014;PR-012
+SYN-089,synthetic,true,CL-009,2026-08-25T22:30:00Z,Fragrance,eau aromatisée,Agrume,,, Shipped,Eau aromatisée au profil agrume.,FLV-202; PR-008; PR-012
+SYN-090,synthetic,true,CL-002,2026-08-17T05:02:00Z,Fragrance,shampooing,,gluten,vegan,testing,"Shampooing au profil à définir, sans gluten, certifié vegan.",FRG-102; FRG-114; PR-019
+SYN-091,synthetic,true,CL-007,2026-09-13T21:03:00Z,Arôme,  Eau pétillante ,Agrume,,, Draft,Eau pétillante au profil agrume.,FLV-212;FLV-207;FLV-204
+SYN-092,synthetic,true,CL-008,15/08/2026 18:57,AROME,boisson végétale,Végétal,coumarine,,sample_preparing,"Boisson végétale au profil végétal, sans coumarine.",FLV-215
+SYN-093,synthetic,true,CL-009,2026-06-10T09:10:00Z,Arôme,  Confiserie ,Frais,,,ordered,Confiserie au profil frais.,PR-010
+SYN-094,synthetic,true,CL-006,29/07/2026 13:09,fragrance,nettoyant cuisine,Hespéridé,,,shipped,Nettoyant cuisine au profil hespéridé.,FRG-111;FRG-106; PR-099
+SYN-095,synthetic,true,CL-006,2026-07-31T01:12:00Z, Arôme ,  Sirop pour la toux ,Fruité,,,brief_validated,Sirop pour la toux au profil fruité.,
+SYN-096,synthetic,true,CL-001,2026-08-04T02:40:00Z,Arôme,shake protéiné,Gourmand,,,ordered,Shake protéiné au profil gourmand.,"PR-012, FLV-206, PR-001"
+SYN-097,synthetic,true,CL-003,31/09/2026 08:30,fragrance,shampooing,Hespéridé,,,brief_validated,Shampooing au profil hespéridé.,PR-019
+SYN-098,synthetic,true,CL-008,,Fragrance,parfum fin,Floral,,vegan,shipped,"Parfum fin au profil floral, certifié vegan.",PR-024
+SYN-099,synthetic,true,CL-003,2026-11-12 03:43:00+02:00,,  Lessive ,Hespéridé,,,brief_validated,Lessive au profil hespéridé.,FRG-105;PR-030;PR-025
+SYN-100,synthetic,true,CL-002,2026-08-09T21:02:00Z,FRAGRANCE ,  Liquide vaisselle ,,,vegan,brief_validated,"Liquide vaisselle au profil à définir, certifié vegan.",PR-027
+SYN-067,synthetic,true,CL-008,2026-06-09 18:51:00+02:00,fragrance,  Lessive ,Fruité,coumarine,,ordered,"Lessive au profil fruité, sans coumarine.",PR-030;FRG-112
+SYN-057,synthetic,true,CL-008,2026-07-02 16:01:00+02:00,FRAGRANCE ,,,,,expert_requested,Lessive liquide au profil à définir.,FRG-105
+SYN-044,synthetic,true,CL-008,2026-11-12T14:18:00Z,ARÔME ,smoothie,Tropical,,,testing,Smoothie au profil tropical.,FLV-205;FLV-211;PR-012

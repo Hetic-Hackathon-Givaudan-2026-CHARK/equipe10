@@ -453,6 +453,100 @@ def get_order(order_id: str) -> dict:
     )
 
 
+# ----------------------------------------------------------------------------
+# Data Analytics — tableau de bord « CHARK Intelligence » (docs/ANALYTICS.md)
+# ----------------------------------------------------------------------------
+
+class LiveProject(BaseModel):
+    """Projet réel envoyé par l'application, au format du contrat commun Data ↔ Tech."""
+
+    project_id: str
+    client_id: str | None = Field(default=None, description="Pseudonymisé à l'import (APP-…).")
+    created_at: str | None = Field(default=None, examples=["2026-11-30T10:00:00Z"])
+    universe: str | None = Field(default=None, description="flavor | fragrance (Arôme / Fragrance acceptés).")
+    application: str | None = None
+    family_requested: str | None = None
+    status: str | None = Field(
+        default=None,
+        description="draft, brief_validated, sample_preparing, shipped, testing, validated, ordered, expert_requested",
+    )
+    brief: str | None = None
+    has_compatible_reference: bool | None = None
+    unmet_reason: str | None = None
+    recommendation_confirmed_at: str | None = None
+    sample_requested_at: str | None = None
+    expert_requested: bool | None = None
+    sample_feedback_decision: str | None = Field(default=None, description="validate | modify")
+    sample_feedback_score: float | None = Field(default=None, ge=0, le=10)
+
+
+class AnalyticsRefreshRequest(BaseModel):
+    live_projects: list[LiveProject] | None = Field(
+        default=None,
+        description="Projets réels de l'application, fusionnés avec les 100 projets synthétiques.",
+    )
+
+
+class ProjectFact(BaseModel):
+    """Une ligne de projects_fact (contrat commun Data ↔ Tech)."""
+
+    project_id: str
+    source: Literal["synthetic", "app"]
+    is_synthetic: bool
+    client_id: str | None
+    created_at: str | None
+    universe: Literal["flavor", "fragrance"] | None
+    application: str | None
+    family_requested: str | None
+    status: str | None
+    brief: str | None
+    has_compatible_reference: bool
+    unmet_reason: Literal["no_match", "allergen", "certification", "application", "status"] | None
+    recommendation_confirmed_at: str | None
+    sample_requested_at: str | None
+    expert_requested: bool
+    time_to_sample_hours: float | None
+    sample_feedback_decision: Literal["validate", "modify"] | None
+    sample_feedback_score: int | None
+    data_quality_flags: list[str]
+    excluded_from_kpi: bool
+
+
+class AnalyticsResult(BaseModel):
+    generated_at: str = Field(description="Date du calcul (ISO 8601 UTC).")
+    projects: list[ProjectFact]
+    kpi: dict = Field(description="KPI globaux et par univers (formules : docs/ANALYTICS.md).")
+    quality: dict = Field(description="Rapport des contrôles qualité (nombre par type et par univers).")
+
+
+_analytics_snapshot: dict | None = None
+
+
+@app.post("/analytics/refresh", response_model=AnalyticsResult, tags=["Data Analytics"])
+def analytics_refresh(request: AnalyticsRefreshRequest | None = None) -> dict:
+    """Recalcule le tableau de bord : 100 projets SYNTHÉTIQUES + projets envoyés par l'application.
+
+    Rien n'est écrit sur disque : le résultat est gardé en mémoire pour GET /analytics/snapshot.
+    """
+    from analytics import pipeline
+
+    global _analytics_snapshot
+    live = [p.model_dump() for p in request.live_projects] if request and request.live_projects else None
+    _analytics_snapshot = pipeline.run_pipeline(live)
+    return _analytics_snapshot
+
+
+@app.get("/analytics/snapshot", response_model=AnalyticsResult, tags=["Data Analytics"])
+def analytics_snapshot() -> dict:
+    """Dernier résultat calculé (calculé sur les seuls projets synthétiques s'il n'y en a pas encore)."""
+    from analytics import pipeline
+
+    global _analytics_snapshot
+    if _analytics_snapshot is None:
+        _analytics_snapshot = pipeline.run_pipeline()
+    return _analytics_snapshot
+
+
 if __name__ == "__main__":
     import uvicorn
 

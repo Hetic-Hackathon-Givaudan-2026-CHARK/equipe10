@@ -1,0 +1,65 @@
+{
+  "rows_total": 100,
+  "rows_excluded_from_kpi": 17,
+  "rows_in_kpi": 83,
+  "rows_with_flags": 69,
+  "duplicates_removed": {
+    "projects": 3,
+    "events": 2
+  },
+  "blocking_flags": [
+    "invalid_date",
+    "universe_mismatch",
+    "unknown_reference",
+    "missing_value (champ obligatoire)"
+  ],
+  "by_flag": {
+    "missing_value": 10,
+    "unknown_reference": 3,
+    "universe_mismatch": 4,
+    "invalid_date": 3,
+    "incompatible_allergen": 6,
+    "incompatible_certification": 10,
+    "incompatible_application": 53
+  },
+  "by_flag_and_universe": {
+    "missing_value": {
+      "flavor": 4,
+      "fragrance": 4,
+      "unknown": 2
+    },
+    "unknown_reference": {
+      "flavor": 2,
+      "fragrance": 1,
+      "unknown": 0
+    },
+    "universe_mismatch": {
+      "flavor": 1,
+      "fragrance": 3,
+      "unknown": 0
+    },
+    "invalid_date": {
+      "flavor": 2,
+      "fragrance": 1,
+      "unknown": 0
+    },
+    "incompatible_allergen": {
+      "flavor": 1,
+      "fragrance": 5,
+      "unknown": 0
+    },
+    "incompatible_certification": {
+      "flavor": 9,
+      "fragrance": 1,
+      "unknown": 0
+    },
+    "incompatible_application": {
+      "flavor": 33,
+      "fragrance": 20,
+      "unknown": 0
+    }
+  },
+  "by_source": {
+    "synthetic": 100
+  }
+}
