@@ -48,9 +48,21 @@ const data = await res.json(); // { question, domain, answer, model, sources: [.
 | `question` | string | oui | texte libre, au moins 1 caractère |
 | `domain` | string | non (défaut `all`) | `fragrance`, `dairy_aroma` (arômes alimentaires) ou `all` |
 | `top_k` | int | non (défaut 4) | 1 à 20 : nombre de sources |
+| `client_id` | string | non (défaut aucun) | client connecté, format `CL-` + 3 chiffres (`CL-001`) ; un autre format donne une erreur 422 |
 
 Avec `domain` = `fragrance` ou `dairy_aroma`, les sources sont limitées à ce domaine plus
 les contenus communs (`shared` : FAQ, clients, processus).
+
+**Cloisonnement par client (`client_id`, API 2.1.0).**
+- Les documents de type `client`, `project`, `sample` et `order` sont propres à un client. Avec `client_id`, ils ne sont gardés que si leur `metadata.client_id` est celui de la requête. Un document de ces types sans `client_id` est écarté.
+- Les autres documents sont communs et ne changent pas : produits, matières premières, FAQ, base de connaissances.
+- Le filtre s'applique **avant** `top_k` et avant le reclassement : les `top_k` sources renvoyées sont toutes autorisées.
+- Il se combine avec `domain`.
+- Un `client_id` inconnu (`CL-999`) n'est pas une erreur : aucun document propre à un client n'est renvoyé, pour ne pas révéler quels clients existent.
+- Sur `/ask`, une question sur une commande (`ORD-…`, `CMD-…`) n'obtient son statut que si la commande appartient au client (colonne `client_id` de `data/raw/orders.csv`). Sinon, la réponse est exactement `Je ne trouve pas cette commande dans votre compte.` La phrase est la même pour une commande d'un autre client, une commande inexistante et une commande du prototype, pour ne pas révéler qu'une commande existe.
+- **Sans `client_id`**, le comportement est strictement le même qu'avant, sur les deux routes.
+
+Exemple : `POST /search` avec `{"question": "Où en est mon échantillon de shake mangue ?", "top_k": 3, "domain": "dairy_aroma", "client_id": "CL-002"}` renvoie `project_PJ-001` et `sample_SMP-003` (tous deux `client_id: "CL-002"`, NutriPeak Foods) puis la matière première commune `raw_material_RM-007`. Aucune source d'un autre client.
 
 ### `POST /ask` — sortie
 
