@@ -100,3 +100,9 @@ def test_fraise_n_est_pas_frais():
 
 def test_brief_sans_rapport_sans_repli():
     assert export_tech_pack.lookup(PACK, "Quel temps fera-t-il demain à Paris ?", "fragrance") is None
+
+
+def test_version_et_historique():
+    assert PACK["pack_version"] == export_tech_pack.PACK_VERSION == "1.1"
+    assert [entry["version"] for entry in PACK["changelog"]] == ["1.0", "1.1"]
+    assert PACK["conversation"]["format_version"] == "1.1"

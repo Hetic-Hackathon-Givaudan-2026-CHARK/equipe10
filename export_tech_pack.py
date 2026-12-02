@@ -31,7 +31,20 @@ import precompile_agent
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "data" / "export" / "chark_data_pack.json"
-PACK_VERSION = "1.0"
+PACK_VERSION = "1.1"
+# Historique des versions du pack : l'application note la version qu'elle embarque.
+PACK_CHANGELOG = [
+    {"version": "1.0", "date": "2026-12-02",
+     "changes": "Première livraison : search_cache (194 briefs en français), conversation (questions "
+                "précises), catalogue enrichi, référentiels."},
+    {"version": "1.1", "date": "2026-12-02",
+     "changes": "Trois langues : conversation.translations (en, de), catalogue[...].translations, 362 briefs "
+                "précalculés en français, anglais et allemand. Profil sensoriel : catalogue[...].sensory et "
+                "catalogue[...].radar (warmth, sweetness, intensity, naturalness, échelle 0/50/100). Question de "
+                "sucrosité. Recherche V2.3 (produit fini, profil et ingrédient cités, dans les trois langues). "
+                "search_cache non filtré par client : à passer par keepForClient. Texte des sources coupé "
+                "à 400 caractères."},
+]
 TOP_K = 10  # comme l'application (api/src/data.ts : top_k 10)
 TEXT_LIMIT = 400
 DATA_DOMAINS = {"flavor": "dairy_aroma", "fragrance": "fragrance"}
@@ -212,6 +225,7 @@ def main() -> None:
     conversation = precompile_agent.build()
     pack = {
         "pack_version": PACK_VERSION,
+        "changelog": PACK_CHANGELOG,
         "generated_on": date.today().isoformat(),
         "producer": "équipe Data (equipe10)",
         "data_notice": "Données synthétiques (catalogue, clients, projets) ; allergènes : réglementation UE réelle.",
