@@ -10,14 +10,20 @@ Swagger :
 from __future__ import annotations
 
 import json
+import secrets
+import threading
+import time
+from collections import defaultdict, deque
 from typing import Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 import config
+import clarify
 import direct_answers
 import rag
 import rerank
@@ -69,6 +75,34 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+# Limite de requêtes par adresse IP (RATE_LIMIT_PER_MINUTE, désactivée si 0) : protège un
+# hébergement public des appels en rafale. Derrière un proxy (Render), l'adresse du
+# client est la dernière de X-Forwarded-For : c'est celle qu'ajoute le proxy, les
+# précédentes peuvent être inventées par le client.
+_requests_by_client: dict[str, deque] = defaultdict(deque)
+_rate_lock = threading.Lock()
+
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    limit = config.RATE_LIMIT_PER_MINUTE
+    if limit > 0:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        client = forwarded.split(",")[-1].strip() or (request.client.host if request.client else "?")
+        now = time.monotonic()
+        with _rate_lock:
+            calls = _requests_by_client[client]
+            while calls and now - calls[0] > 60:
+                calls.popleft()
+            if len(calls) >= limit:
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Trop de requêtes : réessayez dans une minute."},
+                )
+            calls.append(now)
+    return await call_next(request)
 
 
 class AskRequest(BaseModel):
@@ -147,7 +181,43 @@ class AskResponse(BaseModel):
 
 
 def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
-    """Recherche les documents les plus pertinents dans ChromaDB."""
+    """Recherche les documents les plus pertinents (ChromaDB, ou TF-IDF en mode léger)."""
+    # Avec le reclassement, on examine plus de candidats que top_k puis on
+    # garde les meilleurs après rerank.py (références exactes, type de question).
+    n_candidates = top_k * rerank.CANDIDATE_FACTOR if config.RERANK else top_k
+
+    if config.LIGHT_MODE:
+        import light_search
+
+        hits = light_search.query(question, n_candidates, domain)
+    else:
+        hits = _chroma_hits(question, n_candidates, domain)
+
+    sources = [
+        Source(
+            section=metadata.get("section", metadata.get("title", "Section inconnue")),
+            doc_id=metadata.get("doc_id", ""),
+            document_type=metadata.get(
+                "document_type",
+                metadata.get("record_type", "unknown"),
+            ),
+            domain=metadata.get("domain", "unknown"),
+            text=document,
+            metadata={k: v for k, v in metadata.items() if k not in TECHNICAL_METADATA},
+            score=round(score, 4),
+        )
+        for document, metadata, score in hits
+    ]
+
+    if not config.RERANK:
+        return sources
+
+    ranked = rerank.rerank(question, [source.model_dump() for source in sources], top_k)
+    return [Source(**source) for source in ranked]
+
+
+def _chroma_hits(question: str, n_candidates: int, domain: str) -> list[tuple[str, dict, float]]:
+    """(texte, métadonnées, similarité) des documents les plus proches dans ChromaDB."""
     collection = rag.get_collection()
 
     if collection.count() == 0:
@@ -158,10 +228,6 @@ def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
                 "Lance d'abord le script d'ingestion."
             ),
         )
-
-    # Avec le reclassement, on examine plus de candidats que top_k puis on
-    # garde les meilleurs après rerank.py (références exactes, type de question).
-    n_candidates = top_k * rerank.CANDIDATE_FACTOR if config.RERANK else top_k
 
     query_arguments = {
         "query_embeddings": [rag.embed_query(question)],
@@ -181,19 +247,8 @@ def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
 
     result = collection.query(**query_arguments)
 
-    sources = [
-        Source(
-            section=metadata.get("section", metadata.get("title", "Section inconnue")),
-            doc_id=metadata.get("doc_id", ""),
-            document_type=metadata.get(
-                "document_type",
-                metadata.get("record_type", "unknown"),
-            ),
-            domain=metadata.get("domain", "unknown"),
-            text=document,
-            metadata={k: v for k, v in metadata.items() if k not in TECHNICAL_METADATA},
-            score=round(1 - distance, 4),
-        )
+    return [
+        (document, metadata, 1 - distance)
         for document, metadata, distance in zip(
             result["documents"][0],
             result["metadatas"][0],
@@ -201,16 +256,25 @@ def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
         )
     ]
 
-    if not config.RERANK:
-        return sources
-
-    ranked = rerank.rerank(question, [source.model_dump() for source in sources], top_k)
-    return [Source(**source) for source in ranked]
-
 
 @app.get("/health", tags=["Système"])
 def health() -> dict:
     """État de l'API, des modèles et de l'index vectoriel."""
+    if config.LIGHT_MODE:
+        import light_search
+
+        # Pas de chemin de fichier exposé sur l'hébergement public.
+        return {
+            "status": "ok",
+            "service": "intelligent-ordering-rag",
+            "mode": "light",
+            "indexed_documents": light_search.count(),
+            "llm_model": "aucun (mode léger)",
+            "embedding_model": light_search.ENGINE,
+            "rerank": config.RERANK,
+            "direct_answers": config.DIRECT_ANSWERS,
+        }
+
     collection = rag.get_collection()
 
     return {
@@ -266,6 +330,32 @@ def ask(request: AskRequest) -> AskResponse:
                 answer_source="donnees",
             )
 
+    # Demande de recommandation sans produit fini : on demande l'application
+    # (questions construites depuis le catalogue, clarify.py) au lieu de deviner.
+    if config.CLARIFY:
+        question = clarify.clarification(request.question, request.domain)
+        if question is not None:
+            return AskResponse(
+                question=request.question,
+                domain=request.domain,
+                answer=question,
+                model="données structurées",
+                sources=sources,
+                answer_source="donnees",
+            )
+
+    # Mode léger : pas de LLM sur ce serveur. On n'invente pas de réponse : on
+    # indique les documents les plus pertinents (les sources restent renvoyées).
+    if config.LIGHT_MODE:
+        return AskResponse(
+            question=request.question,
+            domain=request.domain,
+            answer=_light_answer(sources),
+            model="recherche sans IA (TF-IDF)",
+            sources=sources,
+            answer_source="donnees",
+        )
+
     context = "\n\n---\n\n".join(
         (
             f"[{source.section} | domaine={source.domain} | "
@@ -307,6 +397,19 @@ def ask(request: AskRequest) -> AskResponse:
         model=config.LLM_MODEL,
         sources=sources,
         answer_source="llm",
+    )
+
+
+def _light_answer(sources: list[Source]) -> str:
+    labels = []
+    for source in sources[:3]:
+        meta = source.metadata
+        name = " ".join(str(meta[k]) for k in ("reference", "name") if meta.get(k))
+        labels.append(name or str(meta.get("title") or source.section))
+    return (
+        "Mode léger : la réponse rédigée par l'IA n'est pas disponible sur ce serveur. "
+        f"Documents les plus pertinents : {' ; '.join(labels)}. "
+        "Le détail de chaque document est dans « sources »."
     )
 
 
@@ -586,7 +689,21 @@ class AnalyticsResult(BaseModel):
 _analytics_snapshot: dict | None = None
 
 
-@app.post("/analytics/refresh", response_model=AnalyticsResult, tags=["Data Analytics"])
+def _check_analytics_token(request: Request) -> None:
+    """Si ANALYTICS_TOKEN est défini, l'en-tête X-Analytics-Token doit le contenir."""
+    expected = config.ANALYTICS_TOKEN
+    if expected and not secrets.compare_digest(
+        request.headers.get("x-analytics-token", "").encode(), expected.encode()
+    ):
+        raise HTTPException(status_code=401, detail="Jeton X-Analytics-Token absent ou invalide.")
+
+
+@app.post(
+    "/analytics/refresh",
+    response_model=AnalyticsResult,
+    tags=["Data Analytics"],
+    dependencies=[Depends(_check_analytics_token)],
+)
 def analytics_refresh(request: AnalyticsRefreshRequest | None = None) -> dict:
     """Recalcule le tableau de bord : 100 projets SYNTHÉTIQUES + projets envoyés par l'application.
 
@@ -594,8 +711,15 @@ def analytics_refresh(request: AnalyticsRefreshRequest | None = None) -> dict:
     """
     from analytics import pipeline
 
+    projects = request.app_projects() if request else None
+    if projects is not None and len(projects) > config.MAX_REFRESH_PROJECTS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Trop de projets : {config.MAX_REFRESH_PROJECTS} au maximum par envoi.",
+        )
+
     global _analytics_snapshot
-    _analytics_snapshot = pipeline.run_pipeline(request.app_projects() if request else None)
+    _analytics_snapshot = pipeline.run_pipeline(projects)
     return _analytics_snapshot
 
 

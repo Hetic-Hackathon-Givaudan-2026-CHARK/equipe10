@@ -30,6 +30,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+import app_applications
+
 
 # ============================================================
 # 1. DOSSIERS DE SORTIE
@@ -39,6 +41,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
 RAG_DIR = DATA_DIR / "rag"
+REFERENCE_DIR = DATA_DIR / "reference"
 
 # Date de référence du dataset (« aujourd'hui » pour la démo).
 REFERENCE_DATE = "2026-11-12"
@@ -714,7 +717,11 @@ def build_documents() -> list[dict]:
              "name": p["name"], "family": p["family"], "intensity": p["intensity"],
              "naturalness": p["naturalness"], "price_eur_kg": p["price_eur_kg"],
              "moq_kg": p["moq_kg"], "lead_time_days": p["lead_time_days"],
-             "status": p["status"].split(" (")[0]})
+             "status": p["status"].split(" (")[0],
+             # Vocabulaire de l'application Tech (app_applications.py)
+             "universe": app_applications.UNIVERSE_OF_DOMAIN[p["domain"]],
+             "applications": p["applications"],
+             "application_families": ", ".join(app_applications.product_families(p))})
 
     for rm in raw_materials:
         used = ", ".join(
@@ -751,6 +758,7 @@ def build_documents() -> list[dict]:
             f"Commandes liées : {', '.join(project_orders) or 'aucune'}. "
             f"Chef de projet : {pj['project_manager']}.",
             {"type": "project", "project_id": pj["project_id"], "client_id": pj["client_id"],
+             "product_id": pj["base_product_id"],
              "client_name": client["company_name"], "project_title": pj["title"],
              "product_type": pj["product_type"], "reference": product["reference"],
              "stage": pj["stage"], "progress_pct": PROJECT_STAGES[pj["stage"]],
@@ -767,6 +775,9 @@ def build_documents() -> list[dict]:
             f"Modifications apportées : {s['changes']} Retour du client : {s['client_feedback']} "
             f"Note : {score}. Décision : {s['decision']}.",
             {"type": "sample", "sample_id": s["sample_id"], "project_id": pj["project_id"],
+             # Référence de départ du projet : relie l'échantillon à une fiche produit
+             "product_id": pj["base_product_id"],
+             "reference": product_by_id[pj["base_product_id"]]["reference"],
              "client_id": pj["client_id"], "client_name": client["company_name"],
              "version": s["version"], "sent_date": s["sent_date"], "decision": s["decision"],
              "score_10": s["score_10"] if s["score_10"] is not None else ""})
@@ -900,6 +911,13 @@ def main() -> None:
         writer = csv.DictWriter(file, fieldnames=TRACKING_COLUMNS)
         writer.writeheader()
         writer.writerows(order_tracking_row(o) for o in orders)
+
+    # Référentiel des applications partagé avec l'application Tech.
+    REFERENCE_DIR.mkdir(parents=True, exist_ok=True)
+    (REFERENCE_DIR / "applications.json").write_text(
+        json.dumps(app_applications.reference(products), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     documents = build_documents()
 
