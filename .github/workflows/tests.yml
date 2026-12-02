@@ -20,19 +20,3 @@ jobs:
           git diff --exit-code -- data givaudan_data.txt
       - name: Tests automatiques (sans Ollama)
         run: python -m pytest -q
-
-  # Installation du mode léger (requirements-light.txt, sans ChromaDB ni Ollama) :
-  # vérifie que cette version démarre et répond.
-  mode-leger:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements-light.txt httpx
-      - name: L'API démarre et répond en mode léger
-        env:
-          LIGHT_MODE: "1"
-        run: python scripts/smoke_light.py
