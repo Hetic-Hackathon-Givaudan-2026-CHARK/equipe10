@@ -40,6 +40,24 @@ APP_FAMILIES: dict[str, list[tuple[str, re.Pattern]]] = {
     ],
 }
 
+# Mots du client qui désignent chaque famille, repris de l'app (APPLICATIONS.client) :
+# Data et Tech comprennent un brief de la même façon.
+APP_CLIENT_WORDS: dict[str, list[tuple[str, re.Pattern]]] = {
+    "flavor": [
+        ("Boisson protéinée", re.compile(r"protein|\bshake|sportif")),
+        ("Boisson sans sucre", re.compile(
+            r"(boisson|soda|eau|limonade)[^.]*(sans sucre|zero)|zero sucre|\bsoda|eau (aromatis|petillant)")),
+        ("Produit laitier", re.compile(r"yaourt|skyr|laitier|\blait\b|fromage|dessert lact|creme dessert")),
+        ("Biscuit ou confiserie", re.compile(r"biscuit|cookie|confiserie|bonbon|gateau|\bbarres?\b|chewing")),
+    ],
+    "fragrance": [
+        ("Savon ou gel douche", re.compile(r"savon|gel douche|douche|\bbain\b")),
+        ("Lessive ou entretien", re.compile(r"lessive|adoucissant|entretien|nettoyant|vaisselle|\blinge\b|menager")),
+        ("Bougie ou parfum d’ambiance", re.compile(r"bougie|ambiance|diffuseur|interieur")),
+        ("Soin du visage", re.compile(r"visage|serum|creme (de jour|de nuit|hydratante)|peaux? sensibles?")),
+    ],
+}
+
 UNIVERSE_OF_DOMAIN = {"Arôme": "flavor", "Fragrance": "fragrance"}
 
 

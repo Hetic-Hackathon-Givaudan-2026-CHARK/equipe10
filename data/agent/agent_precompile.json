@@ -21551,7 +21551,7 @@
    "key": "application",
    "step": 0,
    "max_steps": 3,
-   "question": "À quel produit fini votre fragrance est-il destiné ?",
+   "question": "À quel produit fini votre fragrance est-elle destinée ?",
    "why": "Le produit fini détermine les références possibles : chacune n'est validée que pour certaines applications (fiche catalogue).",
    "options": [
     {

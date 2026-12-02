@@ -1,5 +1,12 @@
 # Agent de qualification du brief
 
+**Ce n'est pas un second chatbot.** C'est la logique de questions et de vérification de
+**notre IA** :
+- `/ask` l'utilise pour relancer un brief vague ;
+- la recherche (`rerank.py`) applique les mêmes règles du catalogue ;
+- l'application la reçoit précompilée dans le pack de données
+  ([PACK_TECH.md](PACK_TECH.md)), à la place de ses 4 questions génériques.
+
 Réponse au retour de pré-soutenance :
 
 | Retour du jury | Réponse de l'équipe Data |
