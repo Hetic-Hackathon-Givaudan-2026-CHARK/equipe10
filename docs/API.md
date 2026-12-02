@@ -70,6 +70,15 @@ Si l'information n'est pas dans les données, `answer` vaut exactement
 `"Information non disponible dans les données fournies."` — l'interface peut détecter
 cette phrase pour proposer de contacter un expert.
 
+**Brief trop vague.** Une demande de recommandation qui ne cite aucun produit fini
+(« Je cherche un arôme frais ») ne déclenche pas de proposition : `answer` est une question
+de relance construite depuis le catalogue (`answer_source: "donnees"`, sans LLM), par exemple
+« Pour vous proposer le bon arôme, à quel produit fini est-il destiné ? Par exemple : yaourt,
+glace, shake protéiné… ». Si le domaine est `all` et que la question ne dit ni arôme ni
+parfum, la relance propose les deux univers. Les questions qui citent une application, un
+produit du catalogue ou une référence ne changent pas (`clarify.py`, `CLARIFY=0` pour
+désactiver). Le format de la réponse est inchangé.
+
 ### `POST /search` — sortie (liste de sources)
 
 Les valeurs de `score` et `rank_score` ci-dessous sont illustratives.
@@ -108,9 +117,9 @@ Les valeurs de `score` et `rank_score` ci-dessous sont illustratives.
 
 | `document_type` | Champs |
 |---|---|
-| `product` | `product_id`, `reference` (FLV-/FRG-), `name`, `family`, `intensity`, `naturalness`, `price_eur_kg`, `moq_kg`, `lead_time_days`, `status` |
-| `project` | `project_id`, `client_id`, `client_name`, `project_title`, `product_type`, `reference`, `stage`, `progress_pct`, `current_version`, `next_step_date` |
-| `sample` | `sample_id`, `project_id`, `client_id`, `client_name`, `version`, `sent_date`, `decision`, `score_10` |
+| `product` | `product_id`, `reference` (FLV-/FRG-), `name`, `family`, `intensity`, `naturalness`, `price_eur_kg`, `moq_kg`, `lead_time_days`, `status`, `universe` (`flavor`/`fragrance`), `applications` (applications du catalogue), `application_families` (familles de produit fini de l'application, voir ci-dessous) |
+| `project` | `project_id`, `client_id`, `client_name`, `product_id`, `project_title`, `product_type`, `reference`, `stage`, `progress_pct`, `current_version`, `next_step_date` |
+| `sample` | `sample_id`, `project_id`, `client_id`, `client_name`, `product_id`, `reference` (référence de départ du projet), `version`, `sent_date`, `decision`, `score_10` |
 | `order` | `order_id`, `client_id`, `client_name`, `product_id`, `reference`, `project_id`, `status`, `order_date`, `delivery_date`, `quantity_kg`, `amount_eur` |
 | `client` | `client_id`, `client_name`, `country`, `industry`, `segment` |
 | `raw_material` | `raw_material_id`, `reference`, `name`, `origin` |
@@ -119,6 +128,16 @@ Les valeurs de `score` et `rank_score` ci-dessous sont illustratives.
 
 Tous les documents ont aussi `source`, `section`, `title`, `document_type`, `record_type`,
 `doc_id` et `domain`. Un champ vide n'est pas renvoyé.
+
+#### Familles de produit fini de l'application (`application_families`)
+
+L'application propose au client quelques produits finis par univers (« Boisson protéinée »,
+« Lessive ou entretien »…) ; notre catalogue en liste 52, plus précis. Le référentiel
+[`data/reference/applications.json`](../data/reference/applications.json) rattache chaque
+application du catalogue à la famille de l'application qui la couvre (mêmes règles que
+`compatibility.ts` côté app, `app_applications.py` côté Data), avec les produits concernés ;
+`sans_famille` liste les applications qu'aucune famille ne couvre encore (chips, sauce,
+shampooing, parfum fin…). Il est régénéré par `python generate_dataset.py` et vérifié par les tests.
 
 ### `GET /orders/{order_id}` — sortie
 

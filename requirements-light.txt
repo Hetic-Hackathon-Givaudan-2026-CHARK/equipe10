@@ -1,0 +1,11 @@
+# Mode léger (LIGHT_MODE=1) pour l'hébergement gratuit (Render) : sans ChromaDB ni
+# modèles Ollama. Versions figées = celles testées localement (pas de mise à jour surprise).
+fastapi==0.165.0
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn==0.55.0
+ollama==0.6.3
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+scipy==1.18.1

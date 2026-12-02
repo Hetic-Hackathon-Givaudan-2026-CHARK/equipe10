@@ -3,15 +3,21 @@
 
 from __future__ import annotations
 
-import chromadb
+from typing import TYPE_CHECKING
+
 import ollama
 
 import config
+
+if TYPE_CHECKING:  # chromadb n'est chargé que s'il sert (absent en mode léger)
+    import chromadb
 
 _ollama = ollama.Client(host=config.OLLAMA_HOST)
 
 
 def get_chroma_client() -> chromadb.ClientAPI:
+    import chromadb
+
     return chromadb.PersistentClient(path=str(config.CHROMA_DIR))
 
 
