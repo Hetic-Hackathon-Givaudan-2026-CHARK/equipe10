@@ -258,6 +258,65 @@ products = rows(
 )
 
 
+# ------------------------------------------------------------
+# 3 bis. PROFIL SENSORIEL (axes des curseurs et du radar de l'application)
+# ------------------------------------------------------------
+# Échelle de l'application (lexicon.ts) : 0 = pôle bas, 50 = milieu, 100 = pôle haut.
+# - fraicheur_chaleur : 0 frais (agrumes, menthe, marine) -> 100 gourmand / chaud (vanille, boisé)
+# - sucrosite : sucrosité perçue (arômes) ou douceur sucrée de la senteur (fragrances)
+# - acidite, amertume : arômes seulement (causes de retouche « trop acide », « trop amer »)
+# L'intensité et la naturalité sont déjà sur la fiche produit (intensity, naturalness).
+# Chaque valeur est justifiée par les mots du profil de la fiche (colonne « justification »).
+# Le masquant (FLV-214) n'a pas de goût propre : valeurs vides.
+SENSORY_LEVELS = (0, 50, 100)
+sensory_profiles = rows(
+    ["product_id", "fraicheur_chaleur", "sucrosite", "acidite", "amertume", "justification"],
+    [
+        ("PR-001", 50, 100, 50, 0, "mangue mûre (sucrée), fruit de la passion (acidulé), fruit tropical ni frais ni gourmand"),
+        ("PR-002", 0, 0, 100, 50, "zeste de citron et gingembre frais : vif, acide, légère amertume du zeste"),
+        ("PR-003", 100, 100, 0, 0, "vanille de Madagascar et crème fraîche : gourmand et sucré"),
+        ("PR-004", 50, 50, 50, 0, "fraise mûre et sous-bois, « légère acidité »"),
+        ("PR-005", 0, 50, 100, 0, "fruits rouges vifs (fraise, framboise, cassis) pour boissons sans sucre : acidulés"),
+        ("PR-006", 100, 100, 0, 50, "cacao torréfié (légère amertume), noisette grillée, praliné"),
+        ("PR-007", 100, 100, 0, 0, "vanille crémeuse, amande, biscuit"),
+        ("PR-008", 50, 100, 50, 0, "pêche blanche, abricot sec, miel léger"),
+        ("PR-009", 100, 100, 0, 0, "caramel cuit, beurre, fleur de sel"),
+        ("PR-010", 0, 0, 0, 0, "menthe poivrée, effet froid, eucalyptus"),
+        ("PR-011", 50, 100, 50, 0, "noix de coco, ananas rôti (sucré, légèrement acide)"),
+        ("PR-012", 0, 0, 100, 50, "yuzu, citron vert, « amertume douce », zéro sucre"),
+        ("PR-013", 50, 100, 50, 50, "cerise noire confite (amarena), « légère amande amère »"),
+        ("PR-014", None, None, None, None, "masquant : neutralise l'amertume, sans goût propre"),
+        ("PR-015", 50, 50, 0, 50, "thé matcha (légère amertume), céréale douce, note lactée végétale"),
+        ("PR-016", 100, 0, 0, 0, "fumée de hêtre, paprika, note grillée : chaud et salé"),
+        ("PR-017", 50, 50, None, None, "rose, pivoine, « musc doux »"),
+        ("PR-018", 100, 50, None, None, "santal, cèdre, « ambre doux »"),
+        ("PR-019", 0, 0, None, None, "bergamote, citron, mandarine"),
+        ("PR-020", 100, 100, None, None, "amande, fève tonka, vanille"),
+        ("PR-021", 0, 0, None, None, "coton propre, aldéhydes, muguet, musc blanc"),
+        ("PR-022", 0, 0, None, None, "notes marines, sel, algue, bois flotté"),
+        ("PR-023", 50, 0, None, None, "lavande vraie, romarin, herbes sèches"),
+        ("PR-024", 50, 100, None, None, "néroli, fleur d'oranger, miel"),
+        ("PR-025", 100, 0, None, None, "vétiver, encens, cuir : boisé sec"),
+        ("PR-026", 0, 0, None, None, "thé vert, concombre, musc propre"),
+        ("PR-027", 0, 0, None, None, "citron vert, pamplemousse, menthe"),
+        ("PR-028", 100, 100, None, None, "noix de coco, fleur de tiaré, vanille : solaire"),
+        ("PR-029", 100, 100, None, None, "ambre, bois cachemire, vanille, patchouli"),
+        ("PR-030", 0, 50, None, None, "pomme verte, poire, feuilles vertes"),
+    ],
+)
+
+# Positions imposées par famille, reprises de l'application (lexicon.ts, FAMILY_POSITIONS) :
+# nos valeurs ne doivent pas les contredire.
+FAMILY_SENSORY_RULES = {
+    "Frais": {"fraicheur_chaleur": 0}, "Agrume": {"fraicheur_chaleur": 0, "sucrosite": 0},
+    "Hespéridé": {"fraicheur_chaleur": 0, "sucrosite": 0}, "Aquatique": {"fraicheur_chaleur": 0},
+    "Propre": {"fraicheur_chaleur": 0}, "Aromatique": {"sucrosite": 0},
+    "Gourmand": {"fraicheur_chaleur": 100, "sucrosite": 100},
+    "Oriental": {"fraicheur_chaleur": 100, "sucrosite": 100},
+    "Boisé": {"fraicheur_chaleur": 100}, "Salé": {"sucrosite": 0},
+}
+
+
 # ============================================================
 # 4. MATIÈRES PREMIÈRES
 # ============================================================
@@ -660,6 +719,30 @@ def validate() -> None:
         if product["status"].startswith("en développement"):
             errors.append(f"{o['order_id']} : produit non commandable")
 
+    # Profil sensoriel : un par produit, valeurs sur l'échelle de l'application,
+    # cohérentes avec la famille ; acidité et amertume réservées aux arômes.
+    sensory_by_id = {sp["product_id"]: sp for sp in sensory_profiles}
+    if set(sensory_by_id) != set(product_by_id) or len(sensory_profiles) != len(products):
+        errors.append("profils sensoriels : un et un seul par produit")
+    for pid, sp in sensory_by_id.items():
+        product = product_by_id.get(pid)
+        if product is None:
+            continue
+        complement = product["family"] == "Fonctionnel"
+        for axis in ("fraicheur_chaleur", "sucrosite", "acidite", "amertume"):
+            value = sp[axis]
+            flavor_only = axis in ("acidite", "amertume")
+            if complement or (flavor_only and product["domain"] != "Arôme"):
+                if value is not None:
+                    errors.append(f"{pid} : {axis} ne s'applique pas")
+            elif value not in SENSORY_LEVELS:
+                errors.append(f"{pid} : {axis} hors échelle ({value})")
+        for axis, expected in FAMILY_SENSORY_RULES.get(product["family"], {}).items():
+            if sp[axis] != expected:
+                errors.append(f"{pid} : {axis} = {sp[axis]}, la famille {product['family']} impose {expected}")
+        if not sp["justification"]:
+            errors.append(f"{pid} : profil sensoriel sans justification")
+
     if errors:
         raise SystemExit("Dataset incohérent :\n- " + "\n- ".join(errors))
 
@@ -685,6 +768,7 @@ def app_domain(product: dict) -> str:
 
 def build_documents() -> list[dict]:
     documents: list[dict] = []
+    sensory_by_product = {sp["product_id"]: sp for sp in sensory_profiles}
 
     def add(doc_id: str, text: str, metadata: dict) -> None:
         documents.append({"id": doc_id, "text": text, "metadata": metadata})
@@ -721,7 +805,9 @@ def build_documents() -> list[dict]:
              # Vocabulaire de l'application Tech (app_applications.py)
              "universe": app_applications.UNIVERSE_OF_DOMAIN[p["domain"]],
              "applications": p["applications"],
-             "application_families": ", ".join(app_applications.product_families(p))})
+             "application_families": ", ".join(app_applications.product_families(p)),
+             **{f"sensory_{axis}": value for axis, value in sensory_by_product[p["product_id"]].items()
+                if axis not in ("product_id", "justification") and value is not None}})
 
     for rm in raw_materials:
         used = ", ".join(
@@ -897,6 +983,7 @@ def main() -> None:
     write_csv("raw_materials.csv", raw_materials)
     write_csv("projects.csv", [{**p, "progress_pct": PROJECT_STAGES[p["stage"]]} for p in projects])
     write_csv("samples.csv", samples)
+    write_csv("sensory_profiles.csv", sensory_profiles)
     write_csv("orders.csv", [
         {**o, "unit_price_eur_kg": product_by_id[o["product_id"]]["price_eur_kg"],
          "discount_pct": order_amount(o)[1], "amount_eur": order_amount(o)[2]}
