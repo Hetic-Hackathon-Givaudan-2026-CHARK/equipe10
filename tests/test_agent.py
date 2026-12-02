@@ -302,3 +302,10 @@ def test_api_agent_en_anglais(client):
     node = client.post("/agent/next", json={"universe": "flavor", "lang": "en"}).json()
     assert node["question"] == "Which finished product is your flavour for?"
     assert client.post("/agent/next", json={"lang": "it"}).status_code == 422
+
+
+def test_api_brief_et_reponses_ensemble(client):
+    # Le brief donne l'univers : les réponses suivantes sont acceptées sans le répéter.
+    body = {"brief": "Je cherche un arôme mangue pour une boisson protéinée", "answers": {"masquant": "oui"}}
+    response = client.post("/agent/next", json=body)
+    assert response.status_code == 200 and response.json()["type"] in {"question", "result", "expert"}
