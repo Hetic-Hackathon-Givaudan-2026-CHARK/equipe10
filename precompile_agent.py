@@ -26,6 +26,7 @@ from datetime import date
 from pathlib import Path
 
 import agent
+import agent_i18n
 import app_applications
 
 OUTPUT = Path(__file__).resolve().parent / "data" / "agent" / "agent_precompile.json"
@@ -37,8 +38,9 @@ def _node_id(universe, application, answers) -> str:
     return "n" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
 
 
-def build_tree() -> tuple[str, dict, dict]:
-    """Toutes les étapes atteignables depuis le début de la conversation."""
+def build_tree(lang: str = "fr") -> tuple[str, dict, dict]:
+    """Toutes les étapes atteignables depuis le début de la conversation (mêmes identifiants
+    dans toutes les langues : seuls les textes changent)."""
     nodes: dict[str, dict] = {}
     entries: dict[str, dict] = {}
 
@@ -46,7 +48,7 @@ def build_tree() -> tuple[str, dict, dict]:
         node_id = _node_id(universe, application, answers)
         if node_id in nodes:
             return node_id
-        node = agent.step(universe, application, answers)
+        node = agent.step(universe, application, answers, lang=lang)
         nodes[node_id] = node
         if node["type"] != "question":
             node.pop("answers", None)
@@ -72,6 +74,21 @@ def build_tree() -> tuple[str, dict, dict]:
     return root, entries, nodes
 
 
+RADAR_INTENSITY = {"faible": 0, "moyenne": 50, "forte": 100}
+RADAR_NATURALNESS = {"100 % naturel": 100, "naturel": 50, "nature-identique": 0}
+
+
+def radar(p: dict) -> dict:
+    """Positions du radar et des curseurs de l'application (lexicon.ts : 0, 50, 100)."""
+    natural = agent.natural_pct(p)
+    return {
+        "warmth": p["sensory"]["fraicheur_chaleur"],
+        "sweetness": p["sensory"]["sucrosite"],
+        "intensity": RADAR_INTENSITY[p["intensity"]],
+        "naturalness": natural if natural is not None else RADAR_NATURALNESS.get(p["naturalness"]),
+    }
+
+
 def product_sheets() -> dict:
     return {
         pid: {
@@ -85,6 +102,15 @@ def product_sheets() -> dict:
             "status": agent.status_code(p), "status_detail": p["status"],
             "pitch": f"{p['name']} : {p['profile']}. Conçu pour {', '.join(p['applications_list'])}.",
             "pitch_source": "fiche",
+            "sensory": p["sensory"],
+            "sensory_note": p["sensory_note"],
+            "radar": radar(p),
+            "translations": {
+                lang: {field: agent_i18n.product_text(lang, field, p)
+                       for field in ("family", "profile", "stability", "applications", "allergens",
+                                     "certifications", "naturalness", "intensity", "markets", "dosage", "status")}
+                for lang in ("en", "de")
+            },
         }
         for pid, p in agent.products().items()
     }
@@ -140,7 +166,12 @@ def add_llm_pitches(sheets: dict) -> None:
 
 
 def build(llm: bool = False, previous: dict | None = None) -> dict:
-    root, entries, nodes = build_tree()
+    root, entries, nodes = build_tree("fr")
+    translations = {}
+    for lang in ("en", "de"):
+        other_root, _, other_nodes = build_tree(lang)
+        assert other_root == root and other_nodes.keys() == nodes.keys()
+        translations[lang] = other_nodes
     sheets = product_sheets()
     if llm:
         add_llm_pitches(sheets)
@@ -154,9 +185,11 @@ def build(llm: bool = False, previous: dict | None = None) -> dict:
             "de type « result » (recommandations) ou « expert ». Données synthétiques ; allergènes : "
             "réglementation UE réelle."
         ),
+        "languages": list(agent_i18n.LANGS),
         "root": root,
         "entries": entries,
         "nodes": nodes,
+        "translations": translations,
         "products": sheets,
         "evidence": {
             "samples_sent": stats["sent"],

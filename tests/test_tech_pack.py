@@ -48,7 +48,7 @@ def test_produits_cites_presents_dans_le_catalogue():
 
 def test_conversation_identique_a_l_agent_precompile():
     fresh = precompile_agent.build()
-    for key in ("root", "entries", "nodes"):
+    for key in ("root", "entries", "nodes", "translations"):
         assert PACK["conversation"][key] == json.loads(json.dumps(fresh[key])), \
             "Lancer python export_tech_pack.py (version complète)"
 
@@ -58,6 +58,9 @@ def test_catalogue_enrichi():
     sheet = PACK["catalogue"]["PR-001"]
     assert sheet["reference"] == "FLV-201" and sheet["heat_stable"] and sheet["ph_min"] == 3.0
     assert PACK["catalogue"]["PR-014"]["is_complement"]
+    assert sheet["radar"] == {"warmth": 50, "sweetness": 100, "intensity": 50, "naturalness": 50}
+    assert sheet["translations"]["en"]["profile"] == "ripe mango, passion fruit, tropical note"
+    assert PACK["conversation"]["languages"] == ["fr", "en", "de"]
 
 
 def _first_product(entry):
@@ -79,6 +82,10 @@ def test_repli_retrouve_le_bon_resultat_pour_un_brief_reformule():
         ("un arôme menthe pour chewing-gum", "dairy_aroma", "PR-010"),
         ("parfum lavande pour nettoyant écologique", "fragrance", "PR-023"),
         ("arôme cerise pour soda", "dairy_aroma", "PR-013"),
+        ("A ripe strawberry flavour for my yogurt", "dairy_aroma", "PR-004"),
+        ("A vanilla caramel flavour for a protein drink with no added sugar", "dairy_aroma", "PR-007"),
+        ("Ein Duft mit Kokosnuss für Sonnencreme", "fragrance", "PR-028"),
+        ("Ein Aroma mit Pfefferminze für Kaugummi", "dairy_aroma", "PR-010"),
     ]
     for brief, domain, expected in cases:
         entry = export_tech_pack.lookup(PACK, brief, domain)

@@ -106,7 +106,7 @@ def test_aucune_recommandation_ne_viole_un_critere(finals):
         if node["type"] != "result":
             continue
         results += 1
-        ctx = {"universe": universe, "application": application}
+        ctx = {"universe": universe, "application": application, "lang": "fr"}
         allowed = {p["product_id"] for p in agent.candidates_for(universe, application)}
         pool = [p for p in agent.products().values() if p["universe"] == universe]
         assert 1 <= len(node["recommendations"]) <= agent.MAX_RESULTS
@@ -205,3 +205,100 @@ def test_api_agent(client):
     assert bad.status_code == 422
     full = client.get("/agent/precompile").json()
     assert full["root"] in full["nodes"]
+
+
+# --- Profil sensoriel (curseurs et radar de l'application) ---
+
+def test_profil_sensoriel_complet():
+    for product in agent.products().values():
+        sensory = product["sensory"]
+        assert set(sensory) == set(agent.SENSORY_AXES)
+        if agent.is_complement(product):
+            assert all(v is None for v in sensory.values())
+            continue
+        assert sensory["fraicheur_chaleur"] in (0, 50, 100) and sensory["sucrosite"] in (0, 50, 100)
+        flavor = product["universe"] == "flavor"
+        assert (sensory["acidite"] is not None) == flavor and (sensory["amertume"] is not None) == flavor
+        assert product["sensory_note"]
+
+
+def test_question_de_sucrosite():
+    node = agent.step("fragrance", "Savon ou gel douche", {"profil": agent.ANY})
+    keys = [node["key"]]
+    assert "sucrosite" in agent.QUESTION_BY_KEY and agent.REWORK_CAUSES["SMP-011"] == ("sucrosite",)
+    sweet = agent.step("fragrance", "Bougie ou parfum d’ambiance", {"sucrosite": "100"})
+    assert sweet["type"] in {"question", "result"}
+    assert keys
+
+
+# --- Langues ---
+
+FRENCH_MARKERS = re.compile(r"\b(votre|vous|pour|référence|échantillon|produit fini|à déclarer|peu importe)\b",
+                            re.IGNORECASE)
+
+
+def _texts(node):
+    yield node.get("question", ""), node.get("why", ""), node.get("summary", ""), node.get("message", "")
+    for option in node.get("options", []):
+        yield (option["label"],)
+    for rec in node.get("recommendations", []):
+        yield (rec["explanation"], *rec["warnings"], *(c["label"] + " " + c["detail"] for c in rec["checks"]))
+    for alt in node.get("alternatives", []):
+        yield (alt["text"],)
+
+
+@pytest.mark.parametrize("lang", ["en", "de"])
+def test_traductions_completes_sans_francais(lang):
+    data = json.loads((ROOT / "data" / "agent" / "agent_precompile.json").read_text(encoding="utf-8"))
+    nodes = data["translations"][lang]
+    assert nodes.keys() == data["nodes"].keys()
+    for node_id, node in nodes.items():
+        french = data["nodes"][node_id]
+        assert node["type"] == french["type"]
+        assert [o["value"] for o in node.get("options", [])] == [o["value"] for o in french.get("options", [])]
+        for group in _texts(node):
+            for text in group:
+                assert not FRENCH_MARKERS.search(text), (lang, node_id, text)
+
+
+def test_textes_du_catalogue_tous_traduits():
+    from agent_i18n import catalogue, product_text
+
+    fields = ("family", "profile", "stability", "applications", "allergens", "certifications",
+              "naturalness", "intensity", "markets", "dosage", "status")
+    for product in agent.products().values():
+        for field in fields:
+            for lang in ("en", "de"):
+                assert product_text(lang, field, product), (product["product_id"], field, lang)
+    data = catalogue()
+    for sample_id in agent.REWORK_CAUSES:
+        assert data["feedback"][sample_id]["en"] and data["feedback"][sample_id]["de"]
+
+
+@pytest.mark.parametrize("brief, application, answers", [
+    ("A vanilla flavour for an organic yogurt, lactose-free", "Produit laitier",
+     {"allergenes": "lait", "certification": "bio", "profil": "Gourmand"}),
+    ("Ein Vanillearoma für einen Bio-Joghurt, laktosefrei", "Produit laitier",
+     {"allergenes": "lait", "certification": "bio", "profil": "Gourmand"}),
+    ("A long-lasting fragrance for a laundry detergent sold in Germany", "Lessive ou entretien",
+     {"intensite": "forte", "marche": "Allemagne"}),
+    ("Ein Duft für Kerzen ohne Allergene", "Bougie ou parfum d’ambiance", {"allergenes": "aucun_declare"}),
+    ("Ein Erdbeeraroma für Joghurt", "Produit laitier", {"profil": "Fruité"}),
+    ("A fresh scent for face care, for sensitive skin", "Soin du visage",
+     {"allergenes": "aucun_declare", "profil": "Frais"}),
+])
+def test_brief_en_anglais_et_en_allemand(brief, application, answers):
+    parsed = agent.parse_brief(brief)
+    assert parsed["application"] == application and parsed["answers"] == answers
+
+
+def test_fraise_n_est_pas_le_profil_frais():
+    assert agent.parse_brief("Un arôme fraise pour yaourt")["answers"] == {"profil": "Fruité"}
+    assert agent.parse_brief("un parfum frais pour une lessive")["answers"] == {"profil": "Frais"}
+    assert agent.parse_brief("une note fraîche pour un gel douche")["answers"] == {"profil": "Frais"}
+
+
+def test_api_agent_en_anglais(client):
+    node = client.post("/agent/next", json={"universe": "flavor", "lang": "en"}).json()
+    assert node["question"] == "Which finished product is your flavour for?"
+    assert client.post("/agent/next", json={"lang": "it"}).status_code == 422
