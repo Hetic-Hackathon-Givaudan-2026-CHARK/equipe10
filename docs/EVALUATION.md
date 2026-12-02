@@ -168,13 +168,15 @@ réponses du modèle dans `results/eval_*.json`. Mesures sur processeur (GitHub 
 
 `rerank.py` ajoute une troisième règle : si un brief nomme un produit fini (« gel douche »,
 « yaourt »), hors suivi de projet, de commande ou d'échantillon, les fiches prévues pour ce
-produit fini gagnent +0,15, et celles du profil cité (« solaire », « vanille ») +0,10 de plus.
+produit fini gagnent +0,15, celles du profil cité (« solaire », « vanille ») +0,10 de plus, et
+celles dont le profil contient l'ingrédient cité +0,05. L'ingrédient est reconnu en français,
+anglais ou allemand (« fraise », « strawberry », « Erdbeere »), grâce aux traductions du catalogue.
 Recherche seule, mêmes cas, aucun cas dégradé :
 
 | Jeu | V2.2 | V2.3 |
 |---|---|---|
 | 30 cas de référence : bon document dans le top 4 / MRR | 28/28 / 0,964 | 28/28 / **1,000** (Q03 et Q04 passent de la 2e à la 1re place) |
 | 10 cas inédits : MRR | 0,944 | **1,000** |
-| Baseline TF-IDF + reclassement (mode léger) : MRR | 0,869 | 0,881 |
+| Baseline TF-IDF + reclassement (mode léger) : bon document / MRR | 27/28 / 0,869 | **28/28 / 0,917** |
 
 Les réponses rédigées (LLM) n'ont pas été remesurées : les chiffres d'exactitude restent ceux de la V2.2.

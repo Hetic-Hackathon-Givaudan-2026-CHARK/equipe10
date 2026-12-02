@@ -33,6 +33,7 @@ from typing import Callable
 
 import app_applications
 import generate_dataset
+from agent_i18n import APP_WORDING, LANGS, catalogue_text, product_text, quote, t
 
 ROOT = Path(__file__).resolve().parent
 ALLERGENS_PATH = ROOT / "data" / "reference" / "allergenes_ue.json"
@@ -53,15 +54,12 @@ REWORK_CAUSES: dict[str, tuple[str, ...]] = {
     "SMP-006": ("intensite",),           # presque plus rien sur le linge sec (tenue)
     "SMP-007": ("profil",),              # note musquée trop dominante
     "SMP-009": ("procede",),             # affaibli après cuisson à 190 °C
-    "SMP-011": ("profil",),              # trop sucré, le miel écrase le néroli
+    "SMP-011": ("sucrosite",),           # trop sucré, le miel écrase le néroli
     "SMP-014": ("profil",),              # yuzu trop amer
     "SMP-016": ("intensite",),           # parfum trop discret
 }
 
-FAQ_SAMPLES = (
-    "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, "
-    "350 € par version à partir de la V4."
-)
+FAQ_SAMPLES = t("fr", "sample_policy")
 
 
 def plain(text: object) -> str:
@@ -72,12 +70,18 @@ def plain(text: object) -> str:
 # Catalogue et données
 # ---------------------------------------------------------------------------
 
+SENSORY_AXES = ("fraicheur_chaleur", "sucrosite", "acidite", "amertume")
+
+
 @lru_cache(maxsize=1)
 def products() -> dict[str, dict]:
+    sensory = {sp["product_id"]: sp for sp in generate_dataset.sensory_profiles}
     result = {}
     for p in generate_dataset.products:
         result[p["product_id"]] = {
             **p,
+            "sensory": {axis: sensory[p["product_id"]][axis] for axis in SENSORY_AXES},
+            "sensory_note": sensory[p["product_id"]]["justification"],
             "universe": app_applications.UNIVERSE_OF_DOMAIN[p["domain"]],
             "applications_list": app_applications.split_applications(p["applications"]),
             "app_families": app_applications.product_families(p),
@@ -142,23 +146,35 @@ def rework_stats() -> dict:
     reworked = [s for s in generate_dataset.samples if s["decision"] == "À modifier"]
     sent = [s for s in generate_dataset.samples if s["decision"] != "En attente du retour client"]
     by_key: dict[str, list[tuple[str, str]]] = {}
+    ids_by_key: dict[str, list[tuple[str, str]]] = {}
     for sample in reworked:
         for key in REWORK_CAUSES.get(sample["sample_id"], ()):
-            by_key.setdefault(key, []).append((project_universe[sample["project_id"]], sample["client_feedback"]))
-    return {"sent": len(sent), "reworked": len(reworked), "by_key": by_key}
+            universe = project_universe[sample["project_id"]]
+            by_key.setdefault(key, []).append((universe, sample["client_feedback"]))
+            # Les mêmes retours par identifiant d'échantillon, pour les citer traduits.
+            ids_by_key.setdefault(key, []).append((universe, sample["sample_id"]))
+    return {"sent": len(sent), "reworked": len(reworked), "by_key": by_key, "ids_by_key": ids_by_key}
 
 
-def _rework_sentence(key: str, what: str, universe: str | None = None) -> str:
+def _feedback_text(lang: str, sample_id: str) -> str:
+    if lang == "fr":
+        return next(s["client_feedback"] for s in generate_dataset.samples if s["sample_id"] == sample_id)
+    return catalogue_text(lang, "feedback", sample_id)
+
+
+def _rework_sentence(key: str, ctx: dict) -> str:
     stats = rework_stats()
-    feedback = stats["by_key"].get(key, [])
+    feedback = stats["ids_by_key"].get(key, [])
     if not feedback:
         return ""
+    lang = ctx["lang"]
     # Citations de l'univers du client d'abord (un retour sur un arôme pour un arôme).
-    ordered = sorted(feedback, key=lambda item: item[0] != universe)
-    quotes = " ; ".join(f"« {text.rstrip('.')} »" for _, text in ordered[:2])
-    verb = "l'a été" if len(feedback) == 1 else "l'ont été"
-    return (f"Dans nos projets, {len(feedback)} des {stats['reworked']} échantillons à retoucher "
-            f"{verb} pour {what} ({quotes}).")
+    ordered = sorted(feedback, key=lambda item: item[0] != ctx["universe"])
+    separator = " ; " if lang == "fr" else "; "
+    quotes = separator.join(quote(lang, _feedback_text(lang, sid).rstrip(".")) for _, sid in ordered[:2])
+    verb = t(lang, "rework_verb_one" if len(feedback) == 1 else "rework_verb_many")
+    return t(lang, "rework", n=len(feedback), total=stats["reworked"], verb=verb,
+             what=t(lang, f"what_{key}"), quotes=quotes)
 
 
 # ---------------------------------------------------------------------------
@@ -182,27 +198,29 @@ class Question:
     applies: Callable[[dict], bool] = lambda ctx: True
 
 
-# Formulation naturelle des familles de l'application dans une phrase.
-APP_WORDING = {"Lessive ou entretien": "lessive ou produit d'entretien"}
-
-
 def _app_label(ctx: dict) -> str:
     app = ctx.get("application") or ""
+    lang = ctx.get("lang", "fr")
     if app.startswith(f"{OTHER}:"):
-        return app.split(":", 1)[1]
-    return APP_WORDING.get(app, app.lower().replace("’", "'"))
+        return catalogue_text(lang, "application", app.split(":", 1)[1])
+    if app in APP_WORDING:
+        return APP_WORDING[app][lang]
+    label = catalogue_text(lang, "app_family", app)
+    return label if lang == "de" else label.lower().replace("’", "'")
 
 
 def _profil_options(candidates: list[dict], ctx: dict) -> list[Option]:
     by_family: dict[str, list[str]] = {}
     for p in candidates:
         by_family.setdefault(p["family"], []).append(p["name"])
+    lang = ctx["lang"]
     options = [
-        Option(family, f"{family} ({', '.join(names[:2])}{'…' if len(names) > 2 else ''})",
+        Option(family,
+               f"{catalogue_text(lang, 'family', family)} ({', '.join(names[:2])}{'…' if len(names) > 2 else ''})",
                lambda p, f=family: p["family"] == f)
         for family, names in sorted(by_family.items(), key=lambda kv: (-len(kv[1]), kv[0]))
     ]
-    return options + [Option(ANY, "Je ne sais pas encore : montrez-moi les possibilités", None)]
+    return options + [Option(ANY, t(lang, "opt_profil_any"), None)]
 
 
 def _beverage(ctx: dict) -> bool:
@@ -234,6 +252,7 @@ def _sweetener_ok(p: dict) -> bool:
 
 
 def _procede_options(candidates: list[dict], ctx: dict) -> list[Option]:
+    lang = ctx["lang"]
     if ctx["universe"] == "fragrance":
         def alkaline(p):
             rng = ph_range(p)
@@ -244,92 +263,81 @@ def _procede_options(candidates: list[dict], ctx: dict) -> list[Option]:
             return rng is not None and rng[0] <= 5 and rng[1] >= 7
 
         options = [
-            Option("alcalin", "Base alcaline, pH 9 à 11 (lessive, savon)", alkaline),
-            Option("neutre", "Base douce, pH 5 à 7 (gel douche, crème, shampooing)", neutral),
-            Option("alcool_cire", "Alcool ou cire (eau de parfum, bougie)",
+            Option("alcalin", t(lang, "opt_alcalin"), alkaline),
+            Option("neutre", t(lang, "opt_neutre"), neutral),
+            Option("alcool_cire", t(lang, "opt_alcool_cire"),
                    lambda p: bool(re.search(r"eaux de parfum|bougie", plain(p["stability"])))),
         ]
     elif _baked(ctx):
         options = [
-            Option("cuisson", "Cuisson au four, 180 °C ou plus", _bake_ok),
-            Option("chaleur", "Chauffé sans passer au four (pasteurisation, 90 °C)", _heat_ok),
+            Option("cuisson", t(lang, "opt_cuisson"), _bake_ok),
+            Option("chaleur", t(lang, "opt_chaleur_baked"), _heat_ok),
         ]
     elif "laitier" in plain(ctx.get("application")):
         options = [
-            Option("chaleur", "Traitement thermique (pasteurisation, UHT)", _heat_ok),
-            Option("acide", "Produit fermenté ou acidifié, pH 4 environ (yaourt)", lambda p: _acid_ok(p, 4.0)),
+            Option("chaleur", t(lang, "opt_chaleur"), _heat_ok),
+            Option("acide", t(lang, "opt_acide_laitier"), lambda p: _acid_ok(p, 4.0)),
         ]
     elif "protein" in plain(ctx.get("application")):
         options = [
-            Option("chaleur", "Traitement thermique (pasteurisation, UHT)", _heat_ok),
-            Option("acide", "Boisson acidifiée, pH 3,5 ou moins", lambda p: _acid_ok(p, 3.5)),
+            Option("chaleur", t(lang, "opt_chaleur"), _heat_ok),
+            Option("acide", t(lang, "opt_acide_protein"), lambda p: _acid_ok(p, 3.5)),
         ]
     else:
         options = [
-            Option("acide", "Boisson acide, pH 3 ou moins (soda, citronnade)", _acid_ok),
-            Option("chaleur", "Traitement thermique (pasteurisation, UHT)", _heat_ok),
-            Option("edulcorants", "Avec édulcorants (sucralose, stévia)", _sweetener_ok),
+            Option("acide", t(lang, "opt_acide"), _acid_ok),
+            Option("chaleur", t(lang, "opt_chaleur"), _heat_ok),
+            Option("edulcorants", t(lang, "opt_edulcorants"), _sweetener_ok),
         ]
-    return options + [Option(ANY, "Aucune contrainte de fabrication particulière", None)]
+    return options + [Option(ANY, t(lang, "opt_procede_any"), None)]
 
 
 def _procede_text(ctx: dict) -> str:
     if ctx["universe"] == "fragrance":
-        return f"Dans quelle base sera utilisé le parfum de votre {_app_label(ctx)} ?"
+        return t(ctx["lang"], "q_procede_fragrance", app=_app_label(ctx))
     if _baked(ctx):
-        return f"Votre produit ({_app_label(ctx)}) est-il cuit ou chauffé ?"
-    return f"Comment votre produit ({_app_label(ctx)}) est-il fabriqué et conservé ?"
+        return t(ctx["lang"], "q_procede_baked", app=_app_label(ctx))
+    return t(ctx["lang"], "q_procede_other", app=_app_label(ctx))
 
 
 def _procede_why(ctx: dict) -> str:
     if ctx["universe"] == "fragrance":
         ranges = [ph_range(p) for p in products().values() if p["universe"] == "fragrance" and ph_range(p)]
         low, high = min(r[0] for r in ranges), max(r[1] for r in ranges)
-        return (f"Chaque fragrance du catalogue n'est stable que sur une plage de pH (de pH {low:g} à "
-                f"{high:g} selon la référence) : hors de cette plage, la note se dégrade dans le produit fini.")
-    return (_rework_sentence("procede", "un problème de procédé", ctx["universe"])
-            + " La stabilité de chaque arôme (pH, chaleur, cuisson) est indiquée sur sa fiche.").strip()
+        return t(ctx["lang"], "why_procede_fragrance", low=f"{low:g}", high=f"{high:g}")
+    return (_rework_sentence("procede", ctx) + " " + t(ctx["lang"], "why_procede_flavor_suffix")).strip()
 
 
 def _allergen_options(candidates: list[dict], ctx: dict) -> list[Option]:
+    lang = ctx["lang"]
     if ctx["universe"] == "fragrance":
         return [
-            Option("aucun_declare", "Oui : aucun allergène parfumant à déclarer (peaux sensibles, bébé)",
+            Option("aucun_declare", t(lang, "opt_aucun_declare"),
                    lambda p: plain(p["allergens"]).startswith("aucun")),
-            Option(ANY, "Non : des allergènes déclarés sur l'étiquette sont acceptés", None),
+            Option(ANY, t(lang, "opt_allergenes_declared_ok"), None),
         ]
     present = [a for a in ("lait", "fruits_a_coque", "gluten")
                if any(contains_food_allergen(p, a) for p in products().values() if p["universe"] == "flavor")]
-    labels = {"lait": "Sans lait ni lactose", "fruits_a_coque": "Sans fruits à coque", "gluten": "Sans gluten"}
-    return [Option(a, labels[a], lambda p, a=a: not contains_food_allergen(p, a)) for a in present] + [
-        Option(ANY, "Pas d'exclusion d'allergène", None)
-    ]
+    return [Option(a, t(lang, f"opt_sans_{a}"), lambda p, a=a: not contains_food_allergen(p, a))
+            for a in present] + [Option(ANY, t(lang, "opt_allergenes_any"), None)]
 
 
 def _allergen_text(ctx: dict) -> str:
-    if ctx["universe"] == "fragrance":
-        return "Votre produit doit-il être sans allergène parfumant à déclarer ?"
-    return "Votre produit doit-il être exempt d'un allergène ?"
+    return t(ctx["lang"], "q_allergenes_fragrance" if ctx["universe"] == "fragrance" else "q_allergenes_flavor")
 
 
 def _allergen_why(ctx: dict) -> str:
     ref = allergen_reference()
     if ctx["universe"] == "fragrance":
-        return (f"{len(ref['parfumants']['liste'])} substances parfumantes doivent être déclarées sur "
-                "l'étiquette (règlement CE 1223/2009, annexe III). Une crème pour peaux sensibles "
-                "l'exige : c'était la contrainte du projet PJ-010.")
-    return (f"{len(ref['alimentaires']['liste'])} allergènes doivent être déclarés (règlement UE 1169/2011, "
-            "annexe II). Un arôme sur support lacté rend tout le produit incompatible avec une "
-            "allégation « sans lactose ».")
+        return t(ctx["lang"], "why_allergenes_fragrance", n=len(ref["parfumants"]["liste"]))
+    return t(ctx["lang"], "why_allergenes_flavor", n=len(ref["alimentaires"]["liste"]))
 
 
 def _certification_options(candidates: list[dict], ctx: dict) -> list[Option]:
-    if ctx["universe"] == "fragrance":
-        values = [("vegan", "Vegan"), ("ecolabel", "Compatible Ecolabel et cosmétique bio")]
-    else:
-        values = [("vegan", "Vegan"), ("halal", "Halal"), ("casher", "Casher"), ("bio", "Bio")]
-    return [Option(v, label, lambda p, v=v: v in certifications(p)) for v, label in values] + [
-        Option(ANY, "Aucune certification exigée", None)
+    lang = ctx["lang"]
+    values = ["vegan", "ecolabel"] if ctx["universe"] == "fragrance" else ["vegan", "halal", "casher", "bio"]
+    return [Option(v, t(lang, f"opt_{v}"), lambda p, v=v: v in certifications(p)) for v in values] + [
+        Option(ANY, t(lang, "opt_certification_any"), None)
     ]
 
 
@@ -337,8 +345,7 @@ def _certification_why(ctx: dict) -> str:
     projects = generate_dataset.projects
     asked = [pj for pj in projects
              if re.search(r"vegan|halal|casher|bio\b|ecolabel", plain(pj["constraints"]))]
-    return (f"{len(asked)} des {len(projects)} projets de notre historique exigeaient une certification : "
-            "une référence non certifiée ne peut pas être retenue, même si le goût convient.")
+    return t(ctx["lang"], "why_certification", n=len(asked), total=len(projects))
 
 
 def _market_options(candidates: list[dict], ctx: dict) -> list[Option]:
@@ -347,78 +354,92 @@ def _market_options(candidates: list[dict], ctx: dict) -> list[Option]:
         for m in markets(p):
             countries[m] = countries.get(m, 0) + 1
     ordered = sorted(countries, key=lambda c: (-countries[c], c))
-    return [Option(c, c, lambda p, c=c: c in markets(p)) for c in ordered] + [
-        Option(ANY, "Pas encore décidé", None)
+    lang = ctx["lang"]
+    return [Option(c, catalogue_text(lang, "country", c), lambda p, c=c: c in markets(p)) for c in ordered] + [
+        Option(ANY, t(lang, "opt_marche_any"), None)
     ]
 
 
 def _market_why(ctx: dict) -> str:
     restricted = [p for p in products().values() if p["universe"] == ctx["universe"] and status_code(p) == "restreint"]
-    note = "".join(f" {p['reference']} {p['name']} : {p['status'].split('(')[1].rstrip(')')}." for p in restricted)
-    return "Chaque référence n'est autorisée que sur certains marchés." + note
+    lang = ctx["lang"]
+    sep = " : " if lang == "fr" else ": "
+    note = "".join(f" {p['reference']} {p['name']}{sep}{_status_detail(p, lang)}." for p in restricted)
+    return t(lang, "why_marche") + note
+
+
+def _status_detail(product: dict, lang: str) -> str:
+    """Précision du statut (texte entre parenthèses de la fiche), traduite."""
+    return product_text(lang, "status", product).split("(", 1)[1].rstrip(")")
 
 
 def _naturality_options(candidates: list[dict], ctx: dict) -> list[Option]:
+    lang = ctx["lang"]
     if ctx["universe"] == "fragrance":
         return [
-            Option("50", "Au moins 50 % d'origine naturelle", lambda p: (natural_pct(p) or 0) >= 50),
-            Option("25", "Au moins 25 % d'origine naturelle", lambda p: (natural_pct(p) or 0) >= 25),
-            Option(ANY, "Peu importe", None),
+            Option("50", t(lang, "opt_nat_50"), lambda p: (natural_pct(p) or 0) >= 50),
+            Option("25", t(lang, "opt_nat_25"), lambda p: (natural_pct(p) or 0) >= 25),
+            Option(ANY, t(lang, "opt_any"), None),
         ]
     return [
-        Option("100", "« Arôme 100 % naturel » sur l'étiquette", lambda p: plain(p["naturalness"]) == "100 % naturel"),
-        Option("naturel", "« Arôme naturel » sur l'étiquette",
+        Option("100", t(lang, "opt_nat_100"), lambda p: plain(p["naturalness"]) == "100 % naturel"),
+        Option("naturel", t(lang, "opt_nat_naturel"),
                lambda p: plain(p["naturalness"]) in {"naturel", "100 % naturel"}),
-        Option(ANY, "Peu importe (molécules nature-identiques acceptées)", None),
+        Option(ANY, t(lang, "opt_nat_any_flavor"), None),
     ]
 
 
 def _naturality_why(ctx: dict) -> str:
     if ctx["universe"] == "fragrance":
         values = sorted(natural_pct(p) for p in products().values() if p["universe"] == "fragrance" and natural_pct(p))
-        return (f"La part d'origine naturelle des fragrances du catalogue va de {values[0]} % à {values[-1]} %. "
-                "Elle conditionne une allégation « naturel » ou un label.")
-    return ("La mention d'étiquette en dépend : « 100 % naturel » exige que tout l'arôme vienne de la "
-            "source nommée, « naturel » accepte d'autres sources naturelles (FAQ naturalité).")
+        return t(ctx["lang"], "why_naturalite_fragrance", low=values[0], high=values[-1])
+    return t(ctx["lang"], "why_naturalite_flavor")
 
 
 def _intensity_options(candidates: list[dict], ctx: dict) -> list[Option]:
-    if ctx["universe"] == "fragrance":
-        labels = {"faible": "Discrète (soin délicat, peau sensible)", "moyenne": "Équilibrée",
-                  "forte": "Longue tenue (lessive, linge sec, bougie)"}
-    else:
-        labels = {"faible": "Légère, en arrière-plan", "moyenne": "Équilibrée", "forte": "Intense, goût marqué"}
+    lang, universe = ctx["lang"], ctx["universe"]
     present = {p["intensity"] for p in candidates}
-    return [Option(level, labels[level], lambda p, level=level: p["intensity"] == level)
+    return [Option(level, t(lang, f"int_{universe}_{level}"), lambda p, level=level: p["intensity"] == level)
             for level in ("faible", "moyenne", "forte") if level in present] + [
-        Option(ANY, "Peu importe", None)
+        Option(ANY, t(lang, "opt_any"), None)
     ]
 
 
 def _intensity_why(ctx: dict) -> str:
-    return (_rework_sentence("intensite", "l'intensité ou la tenue", ctx["universe"])
-            + " L'intensité est mesurée au dosage recommandé de chaque fiche.").strip()
+    return (_rework_sentence("intensite", ctx) + " " + t(ctx["lang"], "why_intensite_suffix")).strip()
+
+
+def sweetness_label(universe: str, level: int | None, lang: str = "fr") -> str:
+    return t(lang, f"sweet_{universe}_{level}") if level is not None else "—"
+
+
+def _sweetness_options(candidates: list[dict], ctx: dict) -> list[Option]:
+    present = {p["sensory"]["sucrosite"] for p in candidates if p["sensory"]["sucrosite"] is not None}
+    return [Option(str(level), sweetness_label(ctx["universe"], level, ctx["lang"]),
+                   lambda p, level=level: p["sensory"]["sucrosite"] == level)
+            for level in (0, 50, 100) if level in present] + [Option(ANY, t(ctx["lang"], "opt_any"), None)]
+
+
+def _sweetness_why(ctx: dict) -> str:
+    return (_rework_sentence("sucrosite", ctx) + " " + t(ctx["lang"], "why_sucrosite_suffix")).strip()
 
 
 def _masking_options(candidates: list[dict], ctx: dict) -> list[Option]:
-    return [Option("oui", "Oui : ajouter un masquant à l'échantillon", None),
-            Option("non", "Non", None)]
+    return [Option("oui", t(ctx["lang"], "opt_masquant_oui"), None),
+            Option("non", t(ctx["lang"], "opt_masquant_non"), None)]
 
 
 QUESTIONS: list[Question] = [
     Question(
         "profil", "preference",
-        lambda ctx: (f"Quel profil de goût voulez-vous pour votre {_app_label(ctx)} ?" if ctx["universe"] == "flavor"
-                     else f"Quelle famille olfactive pour votre {_app_label(ctx)} ?"),
-        lambda ctx: (_rework_sentence("profil", "le profil", ctx["universe"])
-                     + " Le préciser maintenant évite une version d'échantillon.").strip(),
+        lambda ctx: t(ctx["lang"], f"q_profil_{ctx['universe']}", app=_app_label(ctx)),
+        lambda ctx: (_rework_sentence("profil", ctx) + " " + t(ctx["lang"], "why_profil_suffix")).strip(),
         _profil_options,
     ),
     Question(
         "masquant", "complement",
-        lambda ctx: "Votre base protéinée a-t-elle un arrière-goût à masquer (amertume, notes métalliques) ?",
-        lambda ctx: _rework_sentence("masquant", "un arrière-goût de protéine", ctx["universe"]).strip()
-        or "Les protéines laissent souvent une amertume que l'arôme seul ne couvre pas.",
+        lambda ctx: t(ctx["lang"], "q_masquant"),
+        lambda ctx: _rework_sentence("masquant", ctx).strip() or t(ctx["lang"], "why_masquant_default"),
         _masking_options,
         applies=lambda ctx: ctx["universe"] == "flavor" and "protein" in plain(ctx.get("application")),
     ),
@@ -426,24 +447,27 @@ QUESTIONS: list[Question] = [
     Question("allergenes", "requirement", _allergen_text, _allergen_why, _allergen_options),
     Question(
         "certification", "requirement",
-        lambda ctx: "Votre produit doit-il porter une certification ?",
+        lambda ctx: t(ctx["lang"], "q_certification"),
         _certification_why, _certification_options,
     ),
     Question(
+        "sucrosite", "preference",
+        lambda ctx: t(ctx["lang"], f"q_sucrosite_{ctx['universe']}"),
+        _sweetness_why, _sweetness_options,
+    ),
+    Question(
         "intensite", "preference",
-        lambda ctx: ("Quelle intensité de goût recherchez-vous ?" if ctx["universe"] == "flavor"
-                     else "Quelle tenue recherchez-vous ?"),
+        lambda ctx: t(ctx["lang"], f"q_intensite_{ctx['universe']}"),
         _intensity_why, _intensity_options,
     ),
     Question(
         "naturalite", "requirement",
-        lambda ctx: ("Quelle mention d'origine voulez-vous sur l'étiquette ?" if ctx["universe"] == "flavor"
-                     else "Quelle part d'ingrédients d'origine naturelle au minimum ?"),
+        lambda ctx: t(ctx["lang"], f"q_naturalite_{ctx['universe']}"),
         _naturality_why, _naturality_options,
     ),
     Question(
         "marche", "requirement",
-        lambda ctx: "Dans quel pays lancerez-vous votre produit en premier ?",
+        lambda ctx: t(ctx["lang"], "q_marche"),
         _market_why, _market_options,
     ),
 ]
@@ -452,19 +476,20 @@ QUESTION_BY_KEY = {q.key: q for q in QUESTIONS}
 # Code « besoin non couvert » (contrat analytics : unmet_reason) quand une réponse
 # élimine toutes les références.
 UNMET_REASON = {"allergenes": "allergen", "certification": "certification", "procede": "application",
-                "marche": "status", "naturalite": "no_match", "profil": "no_match", "intensite": "no_match"}
+                "marche": "status", "naturalite": "no_match", "profil": "no_match", "intensite": "no_match",
+                "sucrosite": "no_match"}
 
 
 # ---------------------------------------------------------------------------
 # Univers et produit fini
 # ---------------------------------------------------------------------------
 
-def application_options(universe: str) -> list[dict]:
+def application_options(universe: str, lang: str = "fr") -> list[dict]:
     """Familles de produit fini de l'application, puis « autre produit »."""
     families = [label for label, _ in app_applications.APP_FAMILIES[universe]]
-    options = [{"value": label, "label": label,
+    options = [{"value": label, "label": catalogue_text(lang, "app_family", label),
                 "count": len(candidates_for(universe, label))} for label in families]
-    options.append({"value": OTHER, "label": "Autre produit", "count": len(other_applications(universe))})
+    options.append({"value": OTHER, "label": t(lang, "opt_other"), "count": len(other_applications(universe))})
     return options
 
 
@@ -566,8 +591,14 @@ def next_question(candidates: list[dict], answers: dict[str, str], ctx: dict) ->
 
 
 def step(universe: str | None = None, application: str | None = None,
-         answers: dict[str, str] | None = None, brief: str = "") -> dict:
-    """Prochaine étape : une question, ou le résultat (recommandations ou expert)."""
+         answers: dict[str, str] | None = None, brief: str = "", lang: str = "fr") -> dict:
+    """Prochaine étape : une question, ou le résultat (recommandations ou expert).
+
+    `lang` (fr, en, de) choisit la langue des textes ; les valeurs (`key`, `value`)
+    sont les mêmes dans toutes les langues.
+    """
+    if lang not in LANGS:
+        lang = "fr"
     answers = dict(answers or {})
     if brief:
         parsed = parse_brief(brief)
@@ -579,12 +610,12 @@ def step(universe: str | None = None, application: str | None = None,
     if universe not in UNIVERSE_LABELS:
         return {
             "type": "question", "key": "univers", "step": 0, "max_steps": MAX_QUESTIONS,
-            "question": "Votre projet concerne-t-il un produit alimentaire ou un produit parfumé ?",
-            "why": "Les arômes et les fragrances sont deux catalogues distincts, avec leurs propres règles.",
+            "question": t(lang, "q_univers"),
+            "why": t(lang, "why_univers"),
             "options": [
-                {"value": "flavor", "label": "Un arôme pour un produit alimentaire (boisson, yaourt, biscuit…)",
+                {"value": "flavor", "label": t(lang, "opt_flavor"),
                  "count": len([p for p in products().values() if p["universe"] == "flavor"]), "expert": False},
-                {"value": "fragrance", "label": "Une fragrance pour un produit parfumé (savon, lessive, bougie…)",
+                {"value": "fragrance", "label": t(lang, "opt_fragrance"),
                  "count": len([p for p in products().values() if p["universe"] == "fragrance"]), "expert": False},
             ],
             "remaining": len(products()),
@@ -593,11 +624,9 @@ def step(universe: str | None = None, application: str | None = None,
     if not application:
         return {
             "type": "question", "key": "application", "step": 0, "max_steps": MAX_QUESTIONS,
-            "question": ("À quel produit fini votre arôme est-il destiné ?" if universe == "flavor"
-                         else "À quel produit fini votre fragrance est-elle destinée ?"),
-            "why": "Le produit fini détermine les références possibles : chacune n'est validée que "
-                   "pour certaines applications (fiche catalogue).",
-            "options": [{**o, "expert": o["count"] == 0} for o in application_options(universe)],
+            "question": t(lang, f"q_application_{universe}"),
+            "why": t(lang, "why_application"),
+            "options": [{**o, "expert": o["count"] == 0} for o in application_options(universe, lang)],
             "remaining": len([p for p in products().values() if p["universe"] == universe]),
         }
 
@@ -605,14 +634,14 @@ def step(universe: str | None = None, application: str | None = None,
         apps = other_applications(universe)
         return {
             "type": "question", "key": "application", "step": 0, "max_steps": MAX_QUESTIONS,
-            "question": "Quel est votre produit ?",
-            "why": "Ces produits finis sont couverts par le catalogue en dehors des familles principales.",
-            "options": [{"value": f"{OTHER}:{a}", "label": a, "count": len(candidates_for(universe, f"{OTHER}:{a}")),
-                         "expert": False} for a in apps],
+            "question": t(lang, "q_other"),
+            "why": t(lang, "why_other"),
+            "options": [{"value": f"{OTHER}:{a}", "label": catalogue_text(lang, "application", a),
+                         "count": len(candidates_for(universe, f"{OTHER}:{a}")), "expert": False} for a in apps],
             "remaining": sum(len(candidates_for(universe, f"{OTHER}:{a}")) for a in apps),
         }
 
-    ctx = {"universe": universe, "application": application}
+    ctx = {"universe": universe, "application": application, "lang": lang}
     start = candidates_for(universe, application)
     candidates, blocking = _filter(start, answers, ctx)
     if not start or blocking:
@@ -631,7 +660,8 @@ def step(universe: str | None = None, application: str | None = None,
 
 def _answer_label(key: str, value: str, ctx: dict) -> str:
     if key == "profil":
-        return f"Profil {value.lower()}"
+        family = catalogue_text(ctx["lang"], "family", value)
+        return t(ctx["lang"], "answer_profil", family=family if ctx["lang"] == "de" else family.lower())
     question = QUESTION_BY_KEY[key]
     pool = [p for p in products().values() if p["universe"] == ctx["universe"]]
     option = next((o for o in question.options(pool, ctx) if o.value == value), None)
@@ -640,17 +670,21 @@ def _answer_label(key: str, value: str, ctx: dict) -> str:
 
 def _checks(product: dict, answers: dict[str, str], ctx: dict) -> list[dict]:
     """Critères du brief vérifiés sur la fiche (tous respectés : sinon le produit serait écarté)."""
+    lang = ctx["lang"]
+    sep = " : " if lang == "fr" else ": "
+    sweetness = sweetness_label(product["universe"], product["sensory"]["sucrosite"], lang)
     details = {
-        "profil": f"{product['family']} : {product['profile']}",
-        "procede": product["stability"],
-        "allergenes": product["allergens"],
-        "certification": product["certifications"],
-        "intensite": f"intensité {product['intensity']}",
-        "naturalite": product["naturalness"],
-        "marche": f"autorisé : {product['markets']}",
+        "profil": f"{product_text(lang, 'family', product)}{sep}{product_text(lang, 'profile', product)}",
+        "procede": product_text(lang, "stability", product),
+        "allergenes": product_text(lang, "allergens", product),
+        "certification": product_text(lang, "certifications", product),
+        "intensite": t(lang, "check_intensite", level=product_text(lang, "intensity", product)),
+        "sucrosite": t(lang, "check_sucrosite", level=sweetness if lang == "de" else _lower_first(sweetness)),
+        "naturalite": product_text(lang, "naturalness", product),
+        "marche": t(lang, "check_marche", markets=product_text(lang, "markets", product)),
     }
     checks = [{"criterion": "application", "label": _app_label(ctx),
-               "detail": f"prévu pour {product['applications']}"}]
+               "detail": t(lang, "check_application", apps=product_text(lang, "applications", product))}]
     for key, value in answers.items():
         if key in details and value != ANY:
             checks.append({"criterion": key, "label": _answer_label(key, value, ctx), "detail": details[key]})
@@ -658,28 +692,32 @@ def _checks(product: dict, answers: dict[str, str], ctx: dict) -> list[dict]:
 
 
 def _warnings(product: dict, ctx: dict) -> list[str]:
+    lang = ctx["lang"]
     warnings = []
     code = status_code(product)
     if code == "restreint":
-        warnings.append(f"Diffusion restreinte : {product['status'].split('(', 1)[1].rstrip(')')}.")
+        warnings.append(t(lang, "warn_restricted", detail=_status_detail(product, lang)))
     elif code == "developpement":
-        warnings.append("En développement : échantillon possible, pas encore commandable.")
+        warnings.append(t(lang, "warn_development"))
     allergens = plain(product["allergens"])
     if ctx["universe"] == "fragrance" and not allergens.startswith("aucun"):
-        warnings.append(f"Allergènes à déclarer sur l'étiquette : {product['allergens']}.")
+        warnings.append(t(lang, "warn_fragrance_allergens", allergens=product_text(lang, "allergens", product)))
     if ctx["universe"] == "flavor" and allergens != "aucun":
-        warnings.append(f"Allergène à déclarer : {product['allergens']}.")
+        warnings.append(t(lang, "warn_food_allergen", allergens=product_text(lang, "allergens", product)))
     return warnings
 
 
 def _explanation(product: dict, answers: dict[str, str], ctx: dict) -> str:
-    parts = [f"{product['name']} ({product['reference']}) : {product['profile']}."]
-    kept = [_lower_first(_answer_label(k, v, ctx)) for k, v in answers.items()
+    lang = ctx["lang"]
+    parts = [t(lang, "expl_head", name=product["name"], reference=product["reference"],
+               profile=product_text(lang, "profile", product))]
+    kept = [_answer_label(k, v, ctx) if lang == "de" else _lower_first(_answer_label(k, v, ctx))
+            for k, v in answers.items()
             if k in QUESTION_BY_KEY and k not in ("profil", "masquant") and v != ANY]
     if kept:
-        parts.append(f"Répond à vos critères : {', '.join(kept)}.")
-    parts.append(f"Dosage conseillé : {product['dosage']} ; fabrication en {product['lead_time_days']} jours "
-                 f"ouvrés, à partir de {product['moq_kg']} kg ({product['price_eur_kg']} €/kg).")
+        parts.append(t(lang, "expl_criteria", criteria=", ".join(kept)))
+    parts.append(t(lang, "expl_terms", dosage=product_text(lang, "dosage", product), days=product["lead_time_days"],
+                   moq=product["moq_kg"], price=product["price_eur_kg"]))
     return " ".join(parts)
 
 
@@ -723,9 +761,8 @@ def _qualification(answers: dict[str, str], recommended: list[dict], ctx: dict) 
         "qualified": not any(r["criterion"] in ("profil", "procede") for r in open_risks),
         "covered_criteria": sorted(covered),
         "open_risks": open_risks,
-        "message": (f"Les critères à l'origine de {avoided} des {stats['reworked']} retouches d'échantillons "
-                    "observées dans nos projets sont vérifiés pour cette recommandation."
-                    if avoided else "Votre brief ne précise encore aucune des causes de retouche fréquentes."),
+        "message": (t(ctx["lang"], "qualif_covered", n=avoided, total=stats["reworked"])
+                    if avoided else t(ctx["lang"], "qualif_none")),
     }
 
 
@@ -734,14 +771,16 @@ def _result(candidates: list[dict], answers: dict[str, str], ctx: dict, start_co
     qualification = _qualification(answers, ranked, ctx)
     result = {
         "type": "result",
-        "summary": (f"{len(candidates)} référence{'s' if len(candidates) > 1 else ''} sur {start_count} "
-                    f"répond{'ent' if len(candidates) > 1 else ''} à votre brief."),
+        "summary": (t(ctx["lang"], "summary_many", n=len(candidates), total=start_count) if len(candidates) > 1
+                    else t(ctx["lang"], "summary_one", total=start_count)),
         "recommendations": [
             {
                 "product_id": p["product_id"],
                 "reference": p["reference"],
                 "name": p["name"],
                 "family": p["family"],
+                "family_label": product_text(ctx["lang"], "family", p),
+                "sensory": p["sensory"],
                 "explanation": _explanation(p, answers, ctx),
                 "checks": _checks(p, answers, ctx),
                 "warnings": _warnings(p, ctx),
@@ -751,24 +790,23 @@ def _result(candidates: list[dict], answers: dict[str, str], ctx: dict, start_co
         ],
         "qualification": qualification,
         "sample": {
-            "advice": ("Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider."
-                       if qualification["qualified"]
-                       else "Avant de commander un échantillon, précisez le profil et le procédé de fabrication : "
-                            "ce sont les deux premières causes de retouche dans nos projets."),
-            "policy": FAQ_SAMPLES,
+            "advice": t(ctx["lang"], "sample_ok" if qualification["qualified"] else "sample_todo"),
+            "policy": t(ctx["lang"], "sample_policy"),
         },
     }
     if answers.get("masquant") == "oui":
         masker = next(p for p in products().values() if is_complement(p))
         result["complement"] = {
             "product_id": masker["product_id"], "reference": masker["reference"], "name": masker["name"],
-            "explanation": f"À associer à l'arôme choisi : {masker['profile']} (dosage {masker['dosage']}).",
+            "explanation": t(ctx["lang"], "complement", profile=product_text(ctx["lang"], "profile", masker),
+                             dosage=product_text(ctx["lang"], "dosage", masker)),
         }
     return result
 
 
 # Ordre de priorité pour nommer le critère bloquant (même ordre que unmet_reason des KPI).
-BLOCKING_ORDER = ["allergenes", "certification", "procede", "marche", "naturalite", "intensite", "profil"]
+BLOCKING_ORDER = ["allergenes", "certification", "procede", "marche", "naturalite", "sucrosite", "intensite",
+                  "profil"]
 
 
 def _expert(ctx: dict, start: list[dict], answers: dict[str, str]) -> dict:
@@ -785,20 +823,20 @@ def _expert(ctx: dict, start: list[dict], answers: dict[str, str]) -> dict:
                 "without": key,
                 "without_label": _answer_label(key, asked[key], ctx),
                 "product_id": best["product_id"], "reference": best["reference"], "name": best["name"],
-                "text": (f"Sans le critère « {_answer_label(key, asked[key], ctx)} », {best['name']} "
-                         f"({best['reference']}) conviendrait."),
+                "text": t(ctx["lang"], "alt_text", criterion=_answer_label(key, asked[key], ctx),
+                          name=best["name"], reference=best["reference"]),
             })
     blocking = alternatives[0]["without"] if alternatives else None
     if not start:
-        summary = "Aucune référence du catalogue n'est prévue pour ce produit."
+        summary = t(ctx["lang"], "expert_no_product")
     else:
-        criteria = ", ".join(_lower_first(_answer_label(k, v, ctx)) for k, v in asked.items())
-        summary = f"Aucune référence ne réunit tous vos critères ({criteria})."
+        criteria = ", ".join(_answer_label(k, v, ctx) if ctx["lang"] == "de" else _lower_first(_answer_label(k, v, ctx))
+                             for k, v in asked.items())
+        summary = t(ctx["lang"], "expert_summary", criteria=criteria)
     return {
         "type": "expert",
         "summary": summary,
-        "message": ("Un expert Givaudan peut étudier une création sur mesure : votre brief et vos réponses "
-                    "lui sont transmis, sans échantillon commandé à l'aveugle."),
+        "message": t(ctx["lang"], "expert_message"),
         "unmet_reason": UNMET_REASON.get(blocking, "no_match") if blocking else "no_match",
         "alternatives": alternatives,
         "answers": answers,
@@ -809,11 +847,54 @@ def _expert(ctx: dict, start: list[dict], answers: dict[str, str]) -> dict:
 # Lecture d'un brief libre : pré-remplit les réponses pour ne pas reposer de question
 # ---------------------------------------------------------------------------
 
-FLAVOR_WORDS = re.compile(r"\barome|\bgout\b|\bsaveur|aliment|boisson|yaourt|biscuit|shake|soda|glace\b")
-FRAGRANCE_WORDS = re.compile(r"\bparfum|fragrance|senteur|odeur|savon|lessive|bougie|gel douche|shampo|creme visage")
+# Mots de l'univers en français, anglais et allemand (texte sans accents ni majuscules).
+FLAVOR_WORDS = re.compile(
+    r"\barome|\bgout\b|\bsaveur|aliment|boisson|yaourt|biscuit|shake|soda|glace\b"
+    r"|flavou?r|\btaste|\bdrink|beverage|yog(h)?urt|\baroma\b|geschmack|getrank|joghurt|\bkeks|lebensmittel")
+FRAGRANCE_WORDS = re.compile(
+    r"\bparfum|fragrance|senteur|odeur|savon|lessive|bougie|gel douche|shampo|creme visage"
+    r"|\bscent|perfume|\bsoap|detergent|candle|shower|\bduft|seife|waschmittel|kerze|dusch")
+
+# Contraintes exprimées dans les trois langues.
+FOOD_ALLERGEN_FREE = {
+    "lait": r"sans (lait|lactose)|lactose[- ]?free|dairy[- ]?free|milk[- ]?free|without (milk|lactose)"
+            r"|laktosefrei|milchfrei|ohne (milch|laktose)",
+    "fruits_a_coque": r"sans (fruits? a coque|noisette|amande|noix)|nut[- ]?free|without nuts|nussfrei|ohne nusse",
+    "gluten": r"sans gluten|gluten[- ]?free|glutenfrei|ohne gluten",
+}
+FRAGRANCE_ALLERGEN_FREE = (r"sans allergene|peaux? sensibles?|hypoallergen|bebe|allergen[- ]?free|no allergens?"
+                           r"|sensitive skin|\bbaby|allergenfrei|ohne allergene|empfindliche haut")
+CERTIFICATION_WORDS = {"vegan": r"\bvegan", "halal": r"\bhalal\b", "casher": r"\bcasher\b|\bkosher\b|\bkoscher\b",
+                       "bio": r"\bbio\b|\borganic\b|biologique", "ecolabel": r"ecolabel"}
+PROCESS_WORDS = {
+    "cuisson": r"cuisson|\bcuit|four\b|\bbaked|\bbaking|\boven\b|gebacken|\bbacken|\bofen\b",
+    "chaleur": r"pasteuris|\buht\b",
+    "edulcorants": r"edulcorant|stevia|sucralose|sweetener|susstoff",
+}
+FAMILY_EXTRA_FORMS = {"Frais": ["fraiche", "fraiches", "fresh", "frisch"]}
+NATURAL_100 = r"100 ?% (naturel|natural|naturlich)"
+NATURAL = r"\bnaturel|\bnatural\b|\bnaturlich"
+INTENSE = r"longue tenue|remanen|intense|puissant|long[- ]lasting|\bstrong\b|langanhaltend|intensiv|kraftig"
+SUBTLE = r"discret|subtil|leger\b|legere|\bsubtle\b|\blight\b|dezent|\bleicht"
+
+
+def _variants(kind: str, value: str) -> list[str]:
+    """Un texte du catalogue et ses traductions, sans accents (pour lire un brief en anglais ou en allemand)."""
+    names = [value]
+    entry = _translations().get(kind, {}).get(value)
+    if entry:
+        names += [entry["en"], entry["de"]]
+    return [plain(n) for n in names]
+
+
+@lru_cache(maxsize=1)
+def _translations() -> dict:
+    from agent_i18n import catalogue
+    return catalogue()
 
 
 def parse_brief(brief: str) -> dict:
+    """Lit un brief libre (français, anglais ou allemand) et pré-remplit les réponses."""
     text = plain(brief)
     flavor, fragrance = bool(FLAVOR_WORDS.search(text)), bool(FRAGRANCE_WORDS.search(text))
     universe = "flavor" if flavor and not fragrance else "fragrance" if fragrance and not flavor else None
@@ -821,73 +902,107 @@ def parse_brief(brief: str) -> dict:
     application = None
     universes = [universe] if universe else list(UNIVERSE_LABELS)
     for u in universes:
-        apps = sorted({a for p in products().values() if p["universe"] == u for a in p["applications_list"]},
-                      key=len, reverse=True)
-        found = next((a for a in apps if re.search(rf"\b{re.escape(plain(a))}", text)), None)
+        apps = {a for p in products().values() if p["universe"] == u for a in p["applications_list"]}
+        names = sorted(((name, a) for a in apps for name in _variants("application", a)),
+                       key=lambda item: len(item[0]), reverse=True)
+        found = next((a for name, a in names if re.search(rf"\b{re.escape(name)}", text)), None)
         if found:
             universe = u
             families = app_applications.families_of(found, u)
             application = families[0] if families else f"{OTHER}:{found}"
             break
     if application is None:
-        # Sinon, les mots par lesquels l'application reconnaît chaque famille.
+        # Sinon, les mots par lesquels l'application reconnaît chaque famille, ou le nom
+        # traduit de la famille (« face care », « Milchprodukt »).
         for u in universes:
             label = next((label for label, rule in app_applications.APP_CLIENT_WORDS[u] if rule.search(text)), None)
+            label = label or next((label for label, _ in app_applications.APP_FAMILIES[u]
+                                   if any(re.search(rf"\b{re.escape(n)}", text)
+                                          for n in _variants("app_family", label)[1:])), None)
             if label:
                 universe, application = u, label
                 break
 
     answers: dict[str, str] = {}
-    for allergen in ("lait", "fruits_a_coque", "gluten"):
-        synonyms = food_allergen(allergen)["synonymes"]
-        if any(re.search(rf"sans {re.escape(plain(s))}", text) for s in synonyms):
+    for allergen, pattern in FOOD_ALLERGEN_FREE.items():
+        if re.search(pattern, text):
             answers["allergenes"] = allergen
             break
-    if universe == "fragrance" and re.search(r"sans allergene|peaux? sensibles?|hypoallergen|bebe", text):
+    if universe == "fragrance" and re.search(FRAGRANCE_ALLERGEN_FREE, text):
         answers["allergenes"] = "aucun_declare"
-    for cert in ("vegan", "halal", "casher", "bio", "ecolabel"):
-        if re.search(rf"\b{cert}\b", text):
+    for cert, pattern in CERTIFICATION_WORDS.items():
+        if re.search(pattern, text):
             answers["certification"] = cert
             break
-    if re.search(r"cuisson|\bcuit|four\b", text):
-        answers["procede"] = "cuisson"
-    elif re.search(r"pasteuris|\buht\b", text):
-        answers["procede"] = "chaleur"
-    elif re.search(r"edulcorant|stevia|sucralose", text):
-        answers["procede"] = "edulcorants"
-    if re.search(r"100 % naturel|100% naturel", text):
+    for process, pattern in PROCESS_WORDS.items():
+        if re.search(pattern, text):
+            answers["procede"] = process
+            break
+    if re.search(NATURAL_100, text):
         answers["naturalite"] = "100"
-    elif universe == "flavor" and re.search(r"\bnaturel", text):
+    elif universe == "flavor" and re.search(NATURAL, text):
         answers["naturalite"] = "naturel"
-    if re.search(r"longue tenue|remanen|intense|puissant", text):
+    if re.search(INTENSE, text):
         answers["intensite"] = "forte"
-    elif re.search(r"discret|subtil|leger\b|legere", text):
+    elif re.search(SUBTLE, text):
         answers["intensite"] = "faible"
     for country in sorted({m for p in products().values() for m in markets(p)}):
-        if re.search(rf"\b{plain(country)}\b", text):
+        if any(re.search(rf"\b{re.escape(name)}\b", text) for name in _variants("country", country)):
             answers["marche"] = country
             break
     pool = [p for p in products().values() if (not universe or p["universe"] == universe) and not is_complement(p)]
     for family in sorted({p["family"] for p in pool}):
-        if re.search(rf"\b{plain(family)}", text):
+        # Mot entier, accords admis (« florale », « fruchtiges ») ; un mot finissant par « s »
+        # n'en prend pas (« fraise » n'est pas « frais », dont le féminin est « fraîche »).
+        names = _variants("family", family) + FAMILY_EXTRA_FORMS.get(family, [])
+        if any(re.search(rf"\b{re.escape(name)}{'' if name.endswith('s') else '(e|s|es|er|en|em)?'}\b", text)
+               for name in names):
             answers["profil"] = family
             break
     else:
-        # Un ingrédient cité (« vanille », « mangue », « lavande ») désigne une famille s'il
-        # n'appartient qu'à des références de la même famille.
-        words = set(re.findall(r"[a-z]{5,}", text))
-        families = {p["family"] for p in pool
-                    if words & set(re.findall(r"[a-z]{5,}", plain(f"{p['name']} {p['profile']}")))}
+        # Un ingrédient cité (« vanille », « mango », « Lavendel ») désigne une famille s'il
+        # n'appartient qu'à des références de la même famille (profils des trois langues).
+        families = {p["family"] for p in pool if p["product_id"] in ingredient_matches(brief)}
         if len(families) == 1:
             answers["profil"] = families.pop()
     return {"universe": universe, "application": application, "answers": answers}
+
+
+@lru_cache(maxsize=1)
+def _ingredients() -> dict[str, set[str]]:
+    """Mots du nom et du profil de chaque produit, dans les trois langues (5 lettres et plus).
+
+    En composition, l'allemand perd souvent le « e » final (« Erdbeere » -> « Erdbeeraroma ») :
+    la forme sans « e » est ajoutée.
+    """
+    result = {}
+    for p in products().values():
+        if is_complement(p):
+            continue
+        profiles = [p["name"], p["profile"]] + [
+            _translations()["profile"][p["product_id"]][lang] for lang in ("en", "de")]
+        words = set(re.findall(r"[a-z]{5,}", plain(" ".join(profiles))))
+        result[p["product_id"]] = words | {w[:-1] for w in words if w.endswith("e") and len(w) >= 7}
+    return result
+
+
+def ingredient_matches(brief: str) -> set[str]:
+    """Produits dont le nom ou le profil contient un ingrédient cité par le brief (fr, en, de).
+
+    Mot identique, ou mot composé allemand qui commence par l'ingrédient suivi d'un autre
+    mot (« Vanille|aroma ») ; « frais|e » n'est pas un mot composé.
+    """
+    words = set(re.findall(r"[a-z]{5,}", plain(brief)))
+    return {pid for pid, stems in _ingredients().items()
+            if any(word == stem or (word.startswith(stem) and len(word) - len(stem) >= 4)
+                   for word in words for stem in stems)}
 
 
 def answer_errors(universe: str | None, application: str | None, answers: dict[str, str]) -> list[str]:
     """Réponses impossibles (clé ou valeur inconnue) : erreur claire plutôt qu'un faux « expert »."""
     if universe not in UNIVERSE_LABELS:
         return [] if not answers else ["Précisez « universe » (flavor ou fragrance) avant de donner des réponses."]
-    ctx = {"universe": universe, "application": application or ""}
+    ctx = {"universe": universe, "application": application or "", "lang": "fr"}
     pool = [p for p in products().values() if p["universe"] == universe and not is_complement(p)]
     errors = []
     for key, value in answers.items():

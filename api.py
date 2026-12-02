@@ -765,6 +765,10 @@ class AgentRequest(BaseModel):
         description="Réponses déjà données : clé de la question (« key ») -> valeur de l'option (« value »).",
         examples=[{"profil": "Gourmand", "procede": "chaleur"}],
     )
+    lang: Literal["fr", "en", "de"] = Field(
+        default="fr",
+        description="Langue des textes (questions, options, explications). Les clés et valeurs ne changent pas.",
+    )
 
 
 @app.post("/agent/next", tags=["Agent"])
@@ -774,13 +778,13 @@ def agent_next(request: AgentRequest) -> dict:
     errors = agent.answer_errors(request.universe, request.application, request.answers)
     if errors:
         raise HTTPException(status_code=422, detail=errors)
-    return agent.step(request.universe, request.application, request.answers, request.brief)
+    return agent.step(request.universe, request.application, request.answers, request.brief, request.lang)
 
 
 @app.get("/agent/precompile", tags=["Agent"])
 def agent_precompile() -> dict:
-    """L'agent complet précompilé (toutes les questions et tous les résultats), à parcourir
-    sans appel réseau : voir docs/AGENT.md."""
+    """L'agent complet précompilé (toutes les questions et tous les résultats, en français,
+    anglais et allemand), à parcourir sans appel réseau : voir docs/AGENT.md."""
     if not AGENT_PRECOMPILE_PATH.exists():
         raise HTTPException(status_code=404, detail="Lancer python precompile_agent.py.")
     return json.loads(AGENT_PRECOMPILE_PATH.read_text(encoding="utf-8"))

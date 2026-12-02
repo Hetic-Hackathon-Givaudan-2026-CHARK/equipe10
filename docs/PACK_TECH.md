@@ -1,6 +1,6 @@
 # Pack de données pour l'application (`chark_data_pack.json`)
 
-**Fichier :** [`data/export/chark_data_pack.json`](../data/export/chark_data_pack.json), environ 4 Mo, généré par
+**Fichier :** [`data/export/chark_data_pack.json`](../data/export/chark_data_pack.json), environ 8,7 Mo, généré par
 [`export_tech_pack.py`](../export_tech_pack.py) avec la version complète de notre IA.
 
 **But :** l'application garde notre IA même si notre service (ngrok) ne répond pas le jour de
@@ -12,10 +12,10 @@ questions et les contrôles.
 
 | Clé | Contenu | Où s'en servir dans `hackathon-app` |
 |---|---|---|
-| `search_cache` | 194 briefs et, pour chacun, la réponse de notre `POST /search` (embeddings `qwen3-embedding:4b` + reclassement, `top_k` 10), **au format exact de `/search`** : `document_type`, `text`, `metadata.product_id`, `metadata.client_id`… | `api/src/data.ts`, `searchData` : dans le `catch`, au lieu de `return []` |
+| `search_cache` | 362 briefs en **français, anglais et allemand**, et pour chacun la réponse de notre `POST /search` (embeddings `qwen3-embedding:4b` + reclassement, `top_k` 10), **au format de `/search`** : `document_type`, `text` (coupé à 400 caractères), `metadata.product_id`, `metadata.client_id`… | `api/src/data.ts`, `searchData` : dans le `catch`, au lieu de `return []` |
 | `keyword_rule` | la règle de rapprochement d'un brief avec le cache (mots, mots vides, seuil) | idem |
-| `conversation` | les questions précises (par univers et produit fini), leur « pourquoi », le nombre de références par réponse, puis les recommandations vérifiées ou l'orientation expert | le chat de l'étape « Votre idée » (`web/src/main.ts`), à la place des 4 questions génériques |
-| `catalogue` | les 30 fiches enrichies : familles de l'app, codes d'allergènes UE, plage de pH, tenue à la chaleur et à la cuisson, compatibilité édulcorants, certifications, part naturelle, statut | `api/src/compatibility.ts` (contrôles), cartes de propositions |
+| `conversation` | les questions précises (par univers et produit fini), leur « pourquoi », le nombre de références par réponse, puis les recommandations vérifiées ou l'orientation expert, **en français (`nodes`), anglais et allemand (`translations`)** | le chat de l'étape « Votre idée » (`web/src/main.ts`), à la place des 4 questions génériques |
+| `catalogue` | les 30 fiches enrichies : familles de l'app, codes d'allergènes UE, plage de pH, tenue à la chaleur et à la cuisson, compatibilité édulcorants, certifications, part naturelle, statut, **profil sensoriel et positions du radar** (`radar` : `warmth`, `sweetness`, `intensity`, `naturalness`, échelle 0 / 50 / 100 de `lexicon.ts`), **textes traduits** (`translations.en`, `translations.de`) | `api/src/compatibility.ts` (contrôles), `sensory.ts` (radar et curseurs, au lieu de deviner les positions à partir des mots), cartes de propositions |
 | `references` | familles de produit fini de l'app ↔ applications du catalogue ; allergènes réglementaires UE (14 alimentaires, 26 parfumants) | contrôles et libellés |
 
 Mêmes identifiants que le seed (`PR-…`, `CL-…`) : aucune correspondance à faire.
@@ -25,7 +25,8 @@ Mêmes identifiants que le seed (`PR-…`, `CL-…`) : aucune correspondance à 
 - les **scénarios de démo** de l'application : parcours 1 (Léa) « Un arôme vanille-caramel sans sucre ajouté pour ma boisson protéinée, vendue en France », parcours 2 (Marc) « Un parfum d'ambiance pour nos bougies, sans allergène à déclarer », et les 6 briefs des projets de démo ;
 - nos **10 questions de recommandation** de test (30 cas de référence et 10 inédits) ;
 - **chaque produit pour chacune de ses applications** (« Un arôme fraise des bois pour yaourt ») ;
-- **chaque profil pour chaque application** (« Un arôme fruité pour yaourt ») et pour chaque famille de l'app (« Un parfum solaire pour savon ou gel douche »).
+- **chaque profil pour chaque application** (« Un arôme fruité pour yaourt ») et pour chaque famille de l'app (« Un parfum solaire pour savon ou gel douche ») ;
+- **en anglais et en allemand** : les deux parcours de démo, et chaque produit pour chacune de ses applications (« A ripe strawberry flavour for yogurt », « Ein Aroma mit reife Erdbeere für Joghurt »).
 
 ## Repli de la recherche (`data.ts`)
 
@@ -56,7 +57,7 @@ function cachedSearch(brief: string, domain: string): unknown[] {
 }
 ```
 
-L'implémentation de référence est `lookup()` dans `export_tech_pack.py`. Elle est testée sur 11 briefs **écrits autrement** que ceux du cache : chaque fois, la bonne fiche arrive en tête. Exemples : « arôme fraise pour yaourt » donne Fraise des Bois, « parfum coco pour crème solaire » donne Coco Monoï, « un arôme pour des chips au barbecue » donne Fumé Barbecue. Un brief sans rapport ne déclenche pas de repli.
+L'implémentation de référence est `lookup()` dans `export_tech_pack.py`. Elle est testée sur 15 briefs **écrits autrement** que ceux du cache, en français, anglais et allemand : chaque fois, la bonne fiche arrive en tête. Exemples : « arôme fraise pour yaourt » donne Fraise des Bois, « parfum coco pour crème solaire » donne Coco Monoï, « un arôme pour des chips au barbecue » donne Fumé Barbecue. Un brief sans rapport ne déclenche pas de repli.
 
 ## Questions (`conversation`)
 
@@ -77,11 +78,12 @@ conversation, catalogue, format `/search`, repli.
 
 ## Qualité de la recherche embarquée
 
-Le pack est calculé avec le reclassement **V2.3**, qui ajoute une règle : une fiche prévue pour
-le produit fini et le profil cités par le brief passe devant. Recherche seule :
+Le pack est calculé avec le reclassement **V2.3**. Il ajoute une règle : une fiche prévue pour
+le produit fini cité passe devant, ainsi que celles du profil cité et celles dont le profil contient
+l'ingrédient cité, en français, anglais ou allemand. Recherche seule :
 
 | Jeu | Avant (V2.2) | Après (V2.3) |
 |---|---|---|
 | 30 cas de référence : MRR | 0,964 | **1,000** |
 | 10 cas inédits : MRR | 0,944 | **1,000** |
-| Version légère sans IA : MRR | 0,869 | 0,881 |
+| Version légère sans IA : MRR | 0,869 | **0,917** |

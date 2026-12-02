@@ -17,7 +17,9 @@ et explicables :
 3. Règles du catalogue : si un brief nomme un produit fini (« gel douche »,
    « yaourt ») hors suivi de projet, de commande ou d'échantillon, les fiches
    produit prévues pour ce produit fini passent devant ; si le brief nomme
-   aussi un profil (« solaire », « vanille »), celles de ce profil aussi.
+   aussi un profil (« solaire », « vanille »), celles de ce profil aussi, et
+   celles dont le profil contient l'ingrédient cité (« fraise », « strawberry »,
+   « Erdbeere » : les fiches sont traduites en anglais et en allemand).
    La recherche comprend le sens des mots ; cette règle lui apprend ce que
    le catalogue sait (applications validées de chaque fiche).
 
@@ -36,6 +38,7 @@ REFERENCE_BONUS = 0.5
 TYPE_BONUS = 0.1
 APPLICATION_BONUS = 0.15
 PROFILE_BONUS = 0.1
+INGREDIENT_BONUS = 0.05
 # Nombre de caractères du début du document où une référence est « principale ».
 HEADER_LENGTH = 80
 
@@ -96,6 +99,8 @@ def rerank(question: str, candidates: list[dict], top_k: int) -> list[dict]:
                 bonus += APPLICATION_BONUS
                 if product_id in catalogue["profile"]:
                     bonus += PROFILE_BONUS
+                if product_id in catalogue["ingredient"]:
+                    bonus += INGREDIENT_BONUS
         return candidate["score"] + bonus
 
     ranked = [dict(c, rank_score=round(boosted(c), 4)) for c in candidates]
@@ -120,4 +125,5 @@ def catalogue_match(question: str, references: set[str], intents: set[str]) -> d
     return {
         "application": {p["product_id"] for p in candidates},
         "profile": {p["product_id"] for p in candidates if p["family"] == profile},
+        "ingredient": agent.ingredient_matches(question),
     }
