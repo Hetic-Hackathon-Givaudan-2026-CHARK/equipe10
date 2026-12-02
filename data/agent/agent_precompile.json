@@ -1,5 +1,5 @@
 {
- "format_version": "1.0",
+ "format_version": "1.1",
  "generated_on": "2026-12-02",
  "description": "Agent de qualification du brief, précompilé : partir de « root » (ou d'une entrée par univers et produit fini), afficher la question, suivre « next » de l'option choisie, jusqu'à un nœud de type « result » (recommandations) ou « expert ». Données synthétiques ; allergènes : réglementation UE réelle.",
  "languages": [

@@ -30,7 +30,8 @@ import agent_i18n
 import app_applications
 
 OUTPUT = Path(__file__).resolve().parent / "data" / "agent" / "agent_precompile.json"
-FORMAT_VERSION = "1.0"
+# 1.1 : textes en anglais et en allemand (translations), question de sucrosité, profil sensoriel.
+FORMAT_VERSION = "1.1"
 
 
 def _node_id(universe, application, answers) -> str:

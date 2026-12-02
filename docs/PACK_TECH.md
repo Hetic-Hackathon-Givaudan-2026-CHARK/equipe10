@@ -8,6 +8,15 @@ la présentation. Les résultats de notre IA sont **précalculés** et embarqué
 Rien ne change quand le service répond : le pack ne sert que de repli, et de source pour les
 questions et les contrôles.
 
+## Versions
+
+| Version | Contenu |
+|---|---|
+| 1.0 | Première livraison : 194 briefs en français, questions, catalogue enrichi, référentiels. |
+| **1.1** | Trois langues : `conversation.translations.en` / `.de`, `catalogue[...].translations`, 362 briefs en français, anglais et allemand. Profil sensoriel : `catalogue[...].sensory` et `catalogue[...].radar`. Question de sucrosité. Recherche V2.3. `search_cache` non filtré par client : à passer par `keepForClient`. Texte des sources coupé à 400 caractères. |
+
+`pack_version` et `changelog` sont dans le fichier. Toute modification du pack change son numéro de version.
+
 ## Contenu
 
 | Clé | Contenu | Où s'en servir dans `hackathon-app` |
