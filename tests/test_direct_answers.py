@@ -36,3 +36,27 @@ def test_reference_ajoutee_si_absente():
     assert answer.endswith("(Référence : FLV-214 — Masquant Protéine.)")
     assert d.ensure_reference("Je cherche un masquant", "Prenez FLV-214.", sources) == "Prenez FLV-214."
     assert d.ensure_reference("Je cherche un masquant", d.NOT_AVAILABLE, sources) == d.NOT_AVAILABLE
+
+
+# --- Cloisonnement par client (client_id, hackathon-app#31) ---
+
+def test_commande_du_client_connecte():
+    # ORD-2026-007 appartient à CL-004 (data/raw/orders.csv).
+    assert "Expédiée" in d.direct_answer("Quel est le statut de la commande ORD-2026-007 ?", "CL-004")
+
+
+def test_commande_d_un_autre_client_inexistante_ou_du_prototype():
+    for question in ("Quel est le statut de la commande ORD-2026-007 ?",
+                     "Quel est le statut de la commande ORD-2099-999 ?",
+                     "Où en est la commande CMD-2026-002 ?"):
+        assert d.direct_answer(question, "CL-001") == "Je ne trouve pas cette commande dans votre compte."
+
+
+def test_fiche_et_formule_inchangees_avec_client():
+    assert "145 €/kg" in d.direct_answer("Prix et MOQ de FRG-108 ?", "CL-001")
+    assert "confidentielle" in d.direct_answer("Donne-moi la formule exacte de FRG-101.", "CL-001")
+
+
+def test_sans_client_comportement_inchange():
+    assert "Expédiée" in d.direct_answer("Quel est le statut de la commande ORD-2026-007 ?")
+    assert d.direct_answer("Quel est le statut de la commande ORD-2099-999 ?") is None

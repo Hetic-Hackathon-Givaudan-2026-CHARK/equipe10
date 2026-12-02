@@ -75,6 +75,11 @@ DIRECT_ANSWERS = os.getenv("DIRECT_ANSWERS", "1") != "0"
 # /ask demande d'abord l'application (clarify.py) ; CLARIFY=0 pour le désactiver.
 CLARIFY = os.getenv("CLARIFY", "1") != "0"
 
+# Types de documents propres à un client (cloisonnement par client_id, ticket hackathon-app#31) :
+# un client ne voit que les siens ; tous les autres types (produits, matières premières, FAQ,
+# base de connaissances) sont communs.
+CLIENT_DOCUMENT_TYPES = ("client", "project", "sample", "order")
+
 # Mode léger (poste sans GPU ni Ollama, ~180 Mo de mémoire) : recherche TF-IDF + reclassement,
 # sans Ollama ni ChromaDB (light_search.py). Mêmes routes, même Swagger. Désactivé par défaut.
 LIGHT_MODE = os.getenv("LIGHT_MODE", "0") == "1"

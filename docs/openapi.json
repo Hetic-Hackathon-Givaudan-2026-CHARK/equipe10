@@ -3,7 +3,7 @@
   "info": {
     "title": "Intelligent Ordering Platform RAG API",
     "description": "API RAG de démonstration pour les fragrances et les arômes alimentaires : catalogue, projets de création, échantillons et rectifications, commandes et suivi. Données 100 % fictives. Contrat détaillé : docs/API.md.",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "paths": {
     "/health": {
@@ -576,6 +576,22 @@
             "title": "Top K",
             "description": "Nombre maximal de documents pertinents à rechercher.",
             "default": 4
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^CL-\\d{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id",
+            "description": "Client connecté (facultatif). Les documents propres à un client (client, project, sample, order) ne sont gardés que s'ils appartiennent à ce client ; les documents communs (produits, matières premières, FAQ…) ne changent pas. Le filtre s'applique avant top_k. Sans client_id : aucun filtre, comportement inchangé.",
+            "examples": [
+              "CL-001"
+            ]
           }
         },
         "type": "object",

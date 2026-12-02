@@ -21,6 +21,9 @@ import config
 import rerank
 
 NOT_AVAILABLE = "Information non disponible dans les données fournies."
+# Même phrase pour une commande d'un autre client et pour une commande inexistante :
+# la réponse ne doit pas révéler qu'une commande existe.
+ORDER_NOT_IN_ACCOUNT = "Je ne trouve pas cette commande dans votre compte."
 
 CONFIDENTIAL_RE = re.compile(
     r"\b(formule|formulation exacte|composition|recette|pourcentage de chaque|"
@@ -96,8 +99,20 @@ def order_status(order: dict) -> str:
     return " ".join(parts)
 
 
-def direct_answer(question: str) -> str | None:
-    """Réponse construite depuis les données, ou None s'il faut passer par le LLM."""
+@lru_cache(maxsize=1)
+def _order_owners() -> dict[str, str]:
+    """Client propriétaire de chaque commande du dataset (data/raw/orders.csv)."""
+    rows = _read(config.BASE_DIR / "data" / "raw" / "orders.csv")
+    return {row["order_id"].upper(): row["client_id"] for row in rows}
+
+
+def direct_answer(question: str, client_id: str | None = None) -> str | None:
+    """Réponse construite depuis les données, ou None s'il faut passer par le LLM.
+
+    Avec `client_id`, le statut d'une commande n'est donné que si elle appartient à ce
+    client ; sinon (autre client, commande inexistante ou commande du prototype), la
+    réponse est ORDER_NOT_IN_ACCOUNT. Sans `client_id`, comportement inchangé.
+    """
     normalized = rerank.normalize(question)
     if CONFIDENTIAL_RE.search(normalized):
         return (f"{NOT_AVAILABLE} La composition détaillée des formules est confidentielle "
@@ -105,6 +120,11 @@ def direct_answer(question: str) -> str | None:
 
     orders = {ref.upper() for ref in ORDER_REF_RE.findall(question)}
     products = {ref.upper() for ref in PRODUCT_REF_RE.findall(question)}
+
+    if client_id is not None and orders:
+        owners = _order_owners()
+        if any(owners.get(order) != client_id for order in orders):
+            return ORDER_NOT_IN_ACCOUNT
 
     if len(orders) == 1 and not products:
         order = _orders().get(orders.pop())
