@@ -97,10 +97,21 @@ class Api:
         if pulled:
             models_volume.commit()
 
-        # Indexation au premier démarrage seulement ; ensuite l'index est relu du volume.
+        # Indexation au premier démarrage, puis seulement si les données ou le modèle
+        # d'embeddings ont changé (empreinte rangée à côté de l'index) ; sinon l'index
+        # est relu du volume.
+        import hashlib
+
         import chromadb
 
         import config
+
+        digest = hashlib.sha256(config.EMBED_MODEL.encode())
+        for path in (config.DATASET_PATH, config.KNOWLEDGE_BASE_PATH,
+                     config.BASE_DIR / "data" / "rag" / "documents.jsonl"):
+            digest.update(path.read_bytes())
+        fingerprint = digest.hexdigest()
+        fingerprint_path = Path(config.CHROMA_DIR).parent / "index_fingerprint.txt"
 
         try:
             count = chromadb.PersistentClient(path=str(config.CHROMA_DIR)).get_collection(
@@ -108,9 +119,11 @@ class Api:
             ).count()
         except Exception:
             count = 0
-        if count == 0:
+        stored = fingerprint_path.read_text().strip() if fingerprint_path.exists() else None
+        if count == 0 or stored != fingerprint:
             subprocess.run([sys.executable, "clean.py"], check=True)
             subprocess.run([sys.executable, "ingest.py"], check=True)
+            fingerprint_path.write_text(fingerprint)
             index_volume.commit()
 
     @modal.asgi_app()

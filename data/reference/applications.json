@@ -1,0 +1,259 @@
+{
+  "source": "hackathon-app api/src/compatibility.ts (APPLICATIONS), relu le 2026-12-02",
+  "description": "Chaque famille de produit fini proposée par l'application, avec les applications du catalogue Data qu'elle couvre et les produits correspondants. « sans_famille » liste les applications du catalogue qu'aucune famille de l'app ne couvre.",
+  "universes": {
+    "flavor": {
+      "families": [
+        {
+          "label": "Boisson protéinée",
+          "catalogue_applications": [
+            "barre protéinée",
+            "boisson protéinée",
+            "shake protéiné"
+          ],
+          "product_ids": [
+            "PR-001",
+            "PR-006",
+            "PR-007",
+            "PR-014"
+          ]
+        },
+        {
+          "label": "Boisson sans sucre",
+          "catalogue_applications": [
+            "boisson fonctionnelle",
+            "boisson sans sucre",
+            "boisson énergétique",
+            "eau aromatisée",
+            "eau pétillante",
+            "kombucha",
+            "soda"
+          ],
+          "product_ids": [
+            "PR-002",
+            "PR-005",
+            "PR-012",
+            "PR-013"
+          ]
+        },
+        {
+          "label": "Produit laitier",
+          "catalogue_applications": [
+            "boisson lactée",
+            "crème dessert",
+            "glace",
+            "thé glacé",
+            "yaourt"
+          ],
+          "product_ids": [
+            "PR-001",
+            "PR-003",
+            "PR-004",
+            "PR-008",
+            "PR-009",
+            "PR-011",
+            "PR-013"
+          ]
+        },
+        {
+          "label": "Biscuit ou confiserie",
+          "catalogue_applications": [
+            "barre céréalière",
+            "barre protéinée",
+            "biscuit",
+            "chewing-gum",
+            "confiserie"
+          ],
+          "product_ids": [
+            "PR-004",
+            "PR-006",
+            "PR-009",
+            "PR-010",
+            "PR-014"
+          ]
+        }
+      ],
+      "sans_famille": [
+        {
+          "application": "boisson",
+          "product_ids": [
+            "PR-010"
+          ]
+        },
+        {
+          "application": "boisson végétale",
+          "product_ids": [
+            "PR-011",
+            "PR-015"
+          ]
+        },
+        {
+          "application": "café prêt-à-boire",
+          "product_ids": [
+            "PR-009"
+          ]
+        },
+        {
+          "application": "chips",
+          "product_ids": [
+            "PR-016"
+          ]
+        },
+        {
+          "application": "compote",
+          "product_ids": [
+            "PR-008"
+          ]
+        },
+        {
+          "application": "latte prêt-à-boire",
+          "product_ids": [
+            "PR-015"
+          ]
+        },
+        {
+          "application": "plat préparé",
+          "product_ids": [
+            "PR-016"
+          ]
+        },
+        {
+          "application": "sauce",
+          "product_ids": [
+            "PR-016"
+          ]
+        },
+        {
+          "application": "smoothie",
+          "product_ids": [
+            "PR-001",
+            "PR-011"
+          ]
+        }
+      ]
+    },
+    "fragrance": {
+      "families": [
+        {
+          "label": "Savon ou gel douche",
+          "catalogue_applications": [
+            "gel douche",
+            "savon",
+            "savon premium"
+          ],
+          "product_ids": [
+            "PR-017",
+            "PR-018",
+            "PR-019",
+            "PR-020",
+            "PR-022",
+            "PR-023",
+            "PR-028",
+            "PR-030"
+          ]
+        },
+        {
+          "label": "Lessive ou entretien",
+          "catalogue_applications": [
+            "adoucissant",
+            "lessive",
+            "lessive liquide",
+            "liquide vaisselle",
+            "nettoyant cuisine",
+            "nettoyant multi-surfaces",
+            "nettoyant ménager écologique"
+          ],
+          "product_ids": [
+            "PR-021",
+            "PR-022",
+            "PR-023",
+            "PR-027",
+            "PR-030"
+          ]
+        },
+        {
+          "label": "Bougie ou parfum d’ambiance",
+          "catalogue_applications": [
+            "bougie",
+            "parfum d'ambiance"
+          ],
+          "product_ids": [
+            "PR-018",
+            "PR-023",
+            "PR-025",
+            "PR-029"
+          ]
+        },
+        {
+          "label": "Soin du visage",
+          "catalogue_applications": [
+            "crème visage",
+            "lingettes bébé",
+            "soins peaux sensibles"
+          ],
+          "product_ids": [
+            "PR-026"
+          ]
+        }
+      ],
+      "sans_famille": [
+        {
+          "application": "brume corps",
+          "product_ids": [
+            "PR-024"
+          ]
+        },
+        {
+          "application": "crème corps",
+          "product_ids": [
+            "PR-017"
+          ]
+        },
+        {
+          "application": "crème solaire",
+          "product_ids": [
+            "PR-028"
+          ]
+        },
+        {
+          "application": "déodorant",
+          "product_ids": [
+            "PR-019"
+          ]
+        },
+        {
+          "application": "huile corps",
+          "product_ids": [
+            "PR-028"
+          ]
+        },
+        {
+          "application": "lait corps",
+          "product_ids": [
+            "PR-020"
+          ]
+        },
+        {
+          "application": "parfum fin",
+          "product_ids": [
+            "PR-024",
+            "PR-029"
+          ]
+        },
+        {
+          "application": "parfum fin masculin",
+          "product_ids": [
+            "PR-025"
+          ]
+        },
+        {
+          "application": "shampooing",
+          "product_ids": [
+            "PR-019",
+            "PR-030"
+          ]
+        }
+      ]
+    }
+  }
+}

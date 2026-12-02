@@ -14,6 +14,12 @@ et explicables :
    l'échantillon » → échantillon, « statut de la commande » → commande).
    Le bonus est faible : il départage des documents proches sans écraser
    la similarité.
+3. Règles du catalogue : si un brief nomme un produit fini (« gel douche »,
+   « yaourt ») hors suivi de projet, de commande ou d'échantillon, les fiches
+   produit prévues pour ce produit fini passent devant ; si le brief nomme
+   aussi un profil (« solaire », « vanille »), celles de ce profil aussi.
+   La recherche comprend le sens des mots ; cette règle lui apprend ce que
+   le catalogue sait (applications validées de chaque fiche).
 
 Les règles sont génériques et n'ont pas été réglées cas par cas ; leur effet
 est mesuré sur les 30 cas de référence ET sur 10 cas inédits.
@@ -28,6 +34,8 @@ import unicodedata
 CANDIDATE_FACTOR = 5
 REFERENCE_BONUS = 0.5
 TYPE_BONUS = 0.1
+APPLICATION_BONUS = 0.15
+PROFILE_BONUS = 0.1
 # Nombre de caractères du début du document où une référence est « principale ».
 HEADER_LENGTH = 80
 
@@ -73,6 +81,7 @@ def rerank(question: str, candidates: list[dict], top_k: int) -> list[dict]:
     """
     references = question_references(question)
     intents = question_intents(question)
+    catalogue = catalogue_match(question, references, intents)
 
     def boosted(candidate: dict) -> float:
         bonus = 0.0
@@ -81,7 +90,34 @@ def rerank(question: str, candidates: list[dict], top_k: int) -> list[dict]:
             bonus += REFERENCE_BONUS
         if candidate.get("document_type") in intents:
             bonus += TYPE_BONUS
+        if catalogue and candidate.get("document_type") == "product":
+            product_id = candidate.get("doc_id", "").removeprefix("product_")
+            if product_id in catalogue["application"]:
+                bonus += APPLICATION_BONUS
+                if product_id in catalogue["profile"]:
+                    bonus += PROFILE_BONUS
         return candidate["score"] + bonus
 
     ranked = [dict(c, rank_score=round(boosted(c), 4)) for c in candidates]
     return sorted(ranked, key=lambda c: c["rank_score"], reverse=True)[:top_k]
+
+
+def catalogue_match(question: str, references: set[str], intents: set[str]) -> dict | None:
+    """Fiches prévues pour le produit fini (et le profil) nommés par un brief, ou None.
+
+    Ne s'applique ni à une référence exacte ni à un suivi (projet, échantillon,
+    commande) ni à une règle générale : seulement à une demande de produit.
+    """
+    if references or intents & {"project", "sample", "order", "faq"}:
+        return None
+    import agent  # import tardif : le catalogue n'est lu que si besoin
+
+    parsed = agent.parse_brief(question)
+    if not parsed["application"]:
+        return None
+    candidates = agent.candidates_for(parsed["universe"], parsed["application"])
+    profile = parsed["answers"].get("profil")
+    return {
+        "application": {p["product_id"] for p in candidates},
+        "profile": {p["product_id"] for p in candidates if p["family"] == profile},
+    }
