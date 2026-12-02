@@ -42,17 +42,18 @@ mise en veille désactivée, deux terminaux ouverts.
 Côté application Tech : `DATA_API_URL=https://overture-eccentric-finicky.ngrok-free.dev` et
 l'en-tête `ngrok-skip-browser-warning: true` sur chaque appel.
 
-## Version légère
+## Version légère (secours)
 
-Sans GPU ni Ollama, par exemple pour que l'équipe Tech fasse tourner notre API chez elle :
+Sans Ollama, par exemple si les modèles ne démarrent pas le jour de la démo : la recherche
+continue de fonctionner (TF-IDF + reclassement), avec les mêmes routes et le même Swagger.
+Mêmes dépendances que la version complète (`requirements.txt`).
 
-```bash
-pip install -r requirements-light.txt
-LIGHT_MODE=1 uvicorn api:app --port 8000
+```powershell
+$env:LIGHT_MODE = "1"
+.venv313\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-La CI (`.github/workflows/tests.yml`, job `mode-leger`) installe exactement
-`requirements-light.txt` et vérifie que l'API démarre et répond.
+Le mode léger est couvert par les tests (`tests/test_light_mode.py`).
 
 ## Sécurité (si l'API est exposée)
 
@@ -70,6 +71,6 @@ pseudonymisés avant tout calcul ([ANALYTICS.md](ANALYTICS.md)).
 
 ## Modal (abandonné)
 
-`modal_app.py` reste dans le dépôt : le crédit gratuit mensuel s'est épuisé et le service
-s'est arrêté (sans aucune facturation, aucune carte n'étant enregistrée). L'index s'y
-reconstruit automatiquement si les données ou le modèle d'embeddings changent.
+Le service a d'abord été hébergé sur Modal. Le crédit gratuit mensuel s'est épuisé et le service
+s'est arrêté, sans aucune facturation puisqu'aucune carte n'était enregistrée. Le fichier de
+déploiement (`modal_app.py`) a été retiré du dépôt le 2 décembre ; il reste dans l'historique Git.

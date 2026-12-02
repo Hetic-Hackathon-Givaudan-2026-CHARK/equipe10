@@ -216,7 +216,6 @@ sans IA, comme plancher. Deux modèles d'embeddings comparés pour la V2 :
 ├── export_openapi.py        # exporte le contrat d'API -> docs/openapi.json
 ├── rag.py, config.py        # briques communes et paramètres (surchargeables par variables d'env.)
 ├── list.py, clean.py        # inspecter / vider la base vectorielle
-├── sample_questions.py      # questions de démo
 ├── givaudan_data.txt        # corpus généré, prêt à ingérer
 ├── data/
 │   ├── raw/                 # tables CSV du dataset (clients, produits, projets, échantillons, commandes…)
