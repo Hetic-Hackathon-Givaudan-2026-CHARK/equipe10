@@ -1,0 +1,4 @@
+# Les CSV du dataset sont écrits par generate_dataset.py (module csv : fins de ligne CRLF sur
+# tous les systèmes). Git ne doit pas les convertir, sinon la CI (régénération + git diff)
+# voit une différence entre Windows et Linux.
+data/raw/*.csv -text
