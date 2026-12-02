@@ -120,18 +120,30 @@ def clarification(question: str, domain: str = "all") -> str | None:
         return None
 
     universe = _universe(q, domain)
-    if universe == "flavor":
-        return (
-            "Pour vous proposer le bon arôme, à quel produit fini est-il destiné ? "
-            f"Par exemple : {_examples('flavor')}… "
-            f"({catalog['counts']['flavor']} applications au catalogue)."
-        )
-    if universe == "fragrance":
-        return (
-            "Pour vous proposer la bonne fragrance, à quel produit fini est-elle destinée ? "
-            f"Par exemple : {_examples('fragrance')}… "
-            f"({catalog['counts']['fragrance']} applications au catalogue)."
-        )
+    return agent_question(universe)
+
+
+def agent_question(universe: str | None) -> str:
+    """La question de l'agent de qualification (agent.py), mise en phrase pour /ask.
+
+    Même logique que l'application : arôme ou fragrance, puis le produit fini, avec le
+    nombre de références du catalogue pour chaque choix et la raison de la question.
+    """
+    import agent
+
+    if universe in agent.UNIVERSE_LABELS:
+        node = agent.step(universe)
+        choices = []
+        for option in node["options"]:
+            if option["value"] == agent.OTHER:
+                others = ", ".join(agent.other_applications(universe)[:4])
+                choices.append(f"un autre produit ({others}…)")
+            else:
+                plural = "s" if option["count"] > 1 else ""
+                choices.append(f"{option['label'].lower()} ({option['count']} référence{plural})")
+        intro = "Pour vous proposer le bon arôme" if universe == "flavor" else "Pour vous proposer la bonne fragrance"
+        return (f"{intro} : {node['question'][0].lower()}{node['question'][1:]} "
+                f"Par exemple : {', '.join(choices)}. {node['why']}")
     return (
         "Pour vous proposer la bonne référence, pouvez-vous préciser le produit fini ? "
         f"Un arôme pour un produit alimentaire ({_examples('flavor')}…) "

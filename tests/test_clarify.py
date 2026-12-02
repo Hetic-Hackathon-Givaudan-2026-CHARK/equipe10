@@ -59,13 +59,18 @@ def test_le_domaine_choisi_fixe_l_univers():
     assert "le bon arôme" in clarify.clarification("Je cherche quelque chose de frais", "dairy_aroma")
 
 
-def test_exemples_tires_du_catalogue_sans_doublon_de_famille():
+def test_relance_construite_par_l_agent():
+    # Même question que l'agent de qualification : familles de l'application, nombre de
+    # références au catalogue pour chacune, et la raison de la question.
+    import agent
+
     answer = clarify.clarification("Je cherche un arôme frais")
-    examples = answer.split("Par exemple : ")[1].split("…")[0].split(", ")
-    assert len(examples) == clarify.EXAMPLES
-    assert len({e.split()[0] for e in examples}) == len(examples)
-    labels = set(clarify._catalog()["examples"]["flavor"])
-    assert set(examples) <= labels
+    node = agent.step("flavor")
+    for option in node["options"]:
+        if option["value"] != agent.OTHER:
+            assert f"{option['label'].lower()} ({option['count']} référence" in answer
+    assert node["why"] in answer
+    assert "un autre produit (" in answer
 
 
 def test_ask_brief_vague_sans_llm(client):

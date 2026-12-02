@@ -593,7 +593,8 @@ def step(universe: str | None = None, application: str | None = None,
     if not application:
         return {
             "type": "question", "key": "application", "step": 0, "max_steps": MAX_QUESTIONS,
-            "question": f"À quel produit fini votre {UNIVERSE_LABELS[universe]} est-il destiné ?",
+            "question": ("À quel produit fini votre arôme est-il destiné ?" if universe == "flavor"
+                         else "À quel produit fini votre fragrance est-elle destinée ?"),
             "why": "Le produit fini détermine les références possibles : chacune n'est validée que "
                    "pour certaines applications (fiche catalogue).",
             "options": [{**o, "expert": o["count"] == 0} for o in application_options(universe)],
@@ -828,6 +829,13 @@ def parse_brief(brief: str) -> dict:
             families = app_applications.families_of(found, u)
             application = families[0] if families else f"{OTHER}:{found}"
             break
+    if application is None:
+        # Sinon, les mots par lesquels l'application reconnaît chaque famille.
+        for u in universes:
+            label = next((label for label, rule in app_applications.APP_CLIENT_WORDS[u] if rule.search(text)), None)
+            if label:
+                universe, application = u, label
+                break
 
     answers: dict[str, str] = {}
     for allergen in ("lait", "fruits_a_coque", "gluten"):

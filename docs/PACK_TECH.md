@@ -1,0 +1,87 @@
+# Pack de données pour l'application (`chark_data_pack.json`)
+
+**Fichier :** [`data/export/chark_data_pack.json`](../data/export/chark_data_pack.json), environ 4 Mo, généré par
+[`export_tech_pack.py`](../export_tech_pack.py) avec la version complète de notre IA.
+
+**But :** l'application garde notre IA même si notre service (ngrok) ne répond pas le jour de
+la présentation. Les résultats de notre IA sont **précalculés** et embarqués dans l'application.
+Rien ne change quand le service répond : le pack ne sert que de repli, et de source pour les
+questions et les contrôles.
+
+## Contenu
+
+| Clé | Contenu | Où s'en servir dans `hackathon-app` |
+|---|---|---|
+| `search_cache` | 194 briefs et, pour chacun, la réponse de notre `POST /search` (embeddings `qwen3-embedding:4b` + reclassement, `top_k` 10), **au format exact de `/search`** : `document_type`, `text`, `metadata.product_id`, `metadata.client_id`… | `api/src/data.ts`, `searchData` : dans le `catch`, au lieu de `return []` |
+| `keyword_rule` | la règle de rapprochement d'un brief avec le cache (mots, mots vides, seuil) | idem |
+| `conversation` | les questions précises (par univers et produit fini), leur « pourquoi », le nombre de références par réponse, puis les recommandations vérifiées ou l'orientation expert | le chat de l'étape « Votre idée » (`web/src/main.ts`), à la place des 4 questions génériques |
+| `catalogue` | les 30 fiches enrichies : familles de l'app, codes d'allergènes UE, plage de pH, tenue à la chaleur et à la cuisson, compatibilité édulcorants, certifications, part naturelle, statut | `api/src/compatibility.ts` (contrôles), cartes de propositions |
+| `references` | familles de produit fini de l'app ↔ applications du catalogue ; allergènes réglementaires UE (14 alimentaires, 26 parfumants) | contrôles et libellés |
+
+Mêmes identifiants que le seed (`PR-…`, `CL-…`) : aucune correspondance à faire.
+
+## Briefs précalculés
+
+- les **scénarios de démo** de l'application : parcours 1 (Léa) « Un arôme vanille-caramel sans sucre ajouté pour ma boisson protéinée, vendue en France », parcours 2 (Marc) « Un parfum d'ambiance pour nos bougies, sans allergène à déclarer », et les 6 briefs des projets de démo ;
+- nos **10 questions de recommandation** de test (30 cas de référence et 10 inédits) ;
+- **chaque produit pour chacune de ses applications** (« Un arôme fraise des bois pour yaourt ») ;
+- **chaque profil pour chaque application** (« Un arôme fruité pour yaourt ») et pour chaque famille de l'app (« Un parfum solaire pour savon ou gel douche »).
+
+## Repli de la recherche (`data.ts`)
+
+1. Mots-clés du brief, selon `keyword_rule` : minuscules sans accents, mots entiers de 4 lettres ou plus, sans le « s » ou « x » final, sans les mots vides de la liste.
+2. Parmi les entrées du **même `domain`** (`dairy_aroma` ou `fragrance`), garder celle dont les `keywords` recouvrent le mieux ceux du brief : indice de Jaccard = mots communs / mots réunis.
+3. Si l'indice vaut au moins `min_jaccard` (0,3), traiter ses `sources` **exactement comme la réponse de `/search`** : `keepForClient` puis le classement. Sinon, garder le comportement actuel (`[]`, classement par les mots du brief).
+
+```ts
+// À appeler dans le catch de searchData (pack chargé une fois au démarrage)
+const plain = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+function keywords(text: string): Set<string> {
+  const stop = new Set(pack.keyword_rule.stopwords);
+  return new Set((plain(text).match(/[a-z]{4,}/g) ?? [])
+    .filter((w) => !stop.has(w))
+    .map((w) => w.replace(/(?<=[a-z]{3})[sx]$/, '')));
+}
+function cachedSearch(brief: string, domain: string): unknown[] {
+  const wanted = keywords(brief);
+  let best: { sources: unknown[] } | undefined, bestScore = 0;
+  for (const entry of pack.search_cache) {
+    if (entry.domain !== domain) continue;
+    const cached = new Set<string>(entry.keywords);
+    const common = [...wanted].filter((w) => cached.has(w)).length;
+    const score = common / new Set([...wanted, ...cached]).size;
+    if (score > bestScore) { best = entry; bestScore = score; }
+  }
+  return best && bestScore >= pack.keyword_rule.min_jaccard ? best.sources : [];
+}
+```
+
+L'implémentation de référence est `lookup()` dans `export_tech_pack.py`. Elle est testée sur 11 briefs **écrits autrement** que ceux du cache : chaque fois, la bonne fiche arrive en tête. Exemples : « arôme fraise pour yaourt » donne Fraise des Bois, « parfum coco pour crème solaire » donne Coco Monoï, « un arôme pour des chips au barbecue » donne Fumé Barbecue. Un brief sans rapport ne déclenche pas de repli.
+
+## Questions (`conversation`)
+
+Format et parcours : voir [AGENT.md](AGENT.md), section « Version précompilée ». En bref, on part de
+`conversation.entries[univers].by_application[produit fini]` et on suit `option.next` jusqu'à un
+nœud `result` ou `expert`. Les textes sont rédigés et en français, il n'y a rien à inventer.
+
+## Mise à jour
+
+Côté Data, après un changement de données :
+
+```bash
+python precompile_agent.py && python export_tech_pack.py   # version complète : Ollama + index
+```
+
+Les tests `tests/test_tech_pack.py` vérifient que le pack est cohérent avec le code : briefs,
+conversation, catalogue, format `/search`, repli.
+
+## Qualité de la recherche embarquée
+
+Le pack est calculé avec le reclassement **V2.3**, qui ajoute une règle : une fiche prévue pour
+le produit fini et le profil cités par le brief passe devant. Recherche seule :
+
+| Jeu | Avant (V2.2) | Après (V2.3) |
+|---|---|---|
+| 30 cas de référence : MRR | 0,964 | **1,000** |
+| 10 cas inédits : MRR | 0,944 | **1,000** |
+| Version légère sans IA : MRR | 0,869 | 0,881 |
