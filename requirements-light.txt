@@ -1,4 +1,4 @@
-# Mode léger (LIGHT_MODE=1) pour l'hébergement gratuit (Render) : sans ChromaDB ni
+# Mode léger (LIGHT_MODE=1) : poste sans GPU ni Ollama, sans ChromaDB ni
 # modèles Ollama. Versions figées = celles testées localement (pas de mise à jour surprise).
 fastapi==0.165.0
 starlette==1.10.0

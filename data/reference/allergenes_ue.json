@@ -1,0 +1,55 @@
+{
+  "description": "Allergènes réglementaires de l'Union européenne (données réelles, publiques). Sert à reconnaître les contraintes d'un brief (« sans lactose » -> lait) et à vérifier que le catalogue synthétique respecte la réglementation.",
+  "alimentaires": {
+    "source": "Règlement (UE) n° 1169/2011 (INCO), annexe II : substances ou produits provoquant des allergies ou intolérances, à déclarer sur l'étiquette",
+    "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32011R1169",
+    "liste": [
+      {"id": "gluten", "label": "Céréales contenant du gluten", "synonymes": ["gluten", "blé", "seigle", "orge", "avoine", "épeautre", "kamut"]},
+      {"id": "crustaces", "label": "Crustacés", "synonymes": ["crustacé", "crevette", "crabe", "homard"]},
+      {"id": "oeufs", "label": "Œufs", "synonymes": ["œuf", "oeuf", "ovoproduit"]},
+      {"id": "poissons", "label": "Poissons", "synonymes": ["poisson"]},
+      {"id": "arachides", "label": "Arachides", "synonymes": ["arachide", "cacahuète", "cacahuete"]},
+      {"id": "soja", "label": "Soja", "synonymes": ["soja", "soya"]},
+      {"id": "lait", "label": "Lait (y compris le lactose)", "synonymes": ["lait", "lactose", "laitier", "lactosérum", "caséine", "whey", "beurre", "crème"]},
+      {"id": "fruits_a_coque", "label": "Fruits à coque", "synonymes": ["fruits à coque", "fruit à coque", "amande", "noisette", "noix", "pistache", "cajou", "pécan", "macadamia"]},
+      {"id": "celeri", "label": "Céleri", "synonymes": ["céleri"]},
+      {"id": "moutarde", "label": "Moutarde", "synonymes": ["moutarde"]},
+      {"id": "sesame", "label": "Graines de sésame", "synonymes": ["sésame"]},
+      {"id": "sulfites", "label": "Anhydride sulfureux et sulfites (> 10 mg/kg)", "synonymes": ["sulfite", "anhydride sulfureux"]},
+      {"id": "lupin", "label": "Lupin", "synonymes": ["lupin"]},
+      {"id": "mollusques", "label": "Mollusques", "synonymes": ["mollusque"]}
+    ]
+  },
+  "parfumants": {
+    "source": "Règlement (CE) n° 1223/2009 (cosmétiques), annexe III : 26 substances parfumantes à mentionner dans la liste des ingrédients au-delà de 0,001 % (produits sans rinçage) ou 0,01 % (produits rincés). Liste élargie par le règlement (UE) 2023/1545, avec une période de transition.",
+    "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32009R1223",
+    "liste": [
+      {"inci": "Amyl Cinnamal", "fr": "amyl cinnamal"},
+      {"inci": "Benzyl Alcohol", "fr": "alcool benzylique"},
+      {"inci": "Cinnamyl Alcohol", "fr": "alcool cinnamique"},
+      {"inci": "Citral", "fr": "citral"},
+      {"inci": "Eugenol", "fr": "eugénol"},
+      {"inci": "Hydroxycitronellal", "fr": "hydroxycitronellal"},
+      {"inci": "Isoeugenol", "fr": "isoeugénol"},
+      {"inci": "Amylcinnamyl Alcohol", "fr": "alcool amylcinnamique"},
+      {"inci": "Benzyl Salicylate", "fr": "benzyl salicylate"},
+      {"inci": "Cinnamal", "fr": "cinnamal"},
+      {"inci": "Coumarin", "fr": "coumarine"},
+      {"inci": "Geraniol", "fr": "géraniol"},
+      {"inci": "Hydroxyisohexyl 3-Cyclohexene Carboxaldehyde", "fr": "hydroxyisohexyl 3-cyclohexène carboxaldéhyde"},
+      {"inci": "Anise Alcohol", "fr": "alcool anisique"},
+      {"inci": "Benzyl Cinnamate", "fr": "benzyl cinnamate"},
+      {"inci": "Farnesol", "fr": "farnésol"},
+      {"inci": "Butylphenyl Methylpropional", "fr": "butylphényl méthylpropional"},
+      {"inci": "Linalool", "fr": "linalol"},
+      {"inci": "Benzyl Benzoate", "fr": "benzyl benzoate"},
+      {"inci": "Citronellol", "fr": "citronellol"},
+      {"inci": "Hexyl Cinnamal", "fr": "hexyl cinnamal"},
+      {"inci": "Limonene", "fr": "limonène"},
+      {"inci": "Methyl 2-Octynoate", "fr": "méthyl 2-octynoate"},
+      {"inci": "Alpha-Isomethyl Ionone", "fr": "alpha-isométhyl ionone"},
+      {"inci": "Evernia Prunastri Extract", "fr": "extrait de mousse de chêne"},
+      {"inci": "Evernia Furfuracea Extract", "fr": "extrait de mousse d'arbre"}
+    ]
+  }
+}

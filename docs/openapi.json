@@ -281,10 +281,138 @@
           }
         }
       }
+    },
+    "/agent/next": {
+      "post": {
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Agent Next",
+        "description": "Prochaine étape de la conversation : une question (avec le pourquoi et le nombre de\nréférences par option), ou le résultat (recommandations vérifiées, ou expert).",
+        "operationId": "agent_next_agent_next_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Agent Next Agent Next Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/precompile": {
+      "get": {
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Agent Precompile",
+        "description": "L'agent complet précompilé (toutes les questions et tous les résultats), à parcourir\nsans appel réseau : voir docs/AGENT.md.",
+        "operationId": "agent_precompile_agent_precompile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Agent Precompile Agent Precompile Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AgentRequest": {
+        "properties": {
+          "brief": {
+            "type": "string",
+            "title": "Brief",
+            "description": "Brief libre du client (facultatif) : il pré-remplit les réponses déjà données.",
+            "default": "",
+            "examples": [
+              "Je cherche un arôme vanille pour un yaourt bio"
+            ]
+          },
+          "universe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "flavor",
+                  "fragrance"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universe",
+            "description": "Univers, s'il est déjà connu (sinon l'agent le demande)."
+          },
+          "application": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application",
+            "description": "Produit fini : une famille de l'application (« Produit laitier », « Lessive ou entretien »…) ou « autre:<application du catalogue> » (« autre:chips »). Sinon l'agent le demande.",
+            "examples": [
+              "Produit laitier"
+            ]
+          },
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Answers",
+            "description": "Réponses déjà données : clé de la question (« key ») -> valeur de l'option (« value »).",
+            "examples": [
+              {
+                "procede": "chaleur",
+                "profil": "Gourmand"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "AgentRequest"
+      },
       "AnalyticsRefreshRequest": {
         "properties": {
           "contract_version": {

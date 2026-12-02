@@ -31,3 +31,8 @@ for path in ("/docs", "/openapi.json", "/orders/ORD-2026-007", "/evaluation", "/
 assert client.post("/analytics/refresh").status_code == 200
 
 print("Mode léger OK :", health["indexed_documents"], "documents,", health["embedding_model"])
+
+step = client.post("/agent/next", json={"brief": "Je cherche un arôme mangue pour une boisson protéinée"}).json()
+assert step["type"] == "question", step
+assert client.get("/agent/precompile").status_code == 200
+print("Agent OK :", step["question"])

@@ -1,8 +1,8 @@
-"""Recherche sans IA pour le mode léger (LIGHT_MODE=1).
+"""Recherche sans IA pour le mode léger (LIGHT_MODE=1), poste sans GPU ni Ollama.
 
 Même index que ingest.py (dataset synthétique + base de connaissances), mais en
 TF-IDF (scikit-learn) au lieu des embeddings Ollama : quelques Mo de mémoire au
-lieu de ~8 Go, ce qui tient sur un hébergement gratuit. Mesuré sur les 30 cas de
+lieu de ~8 Go. Mesuré sur les 30 cas de
 référence avec le reclassement (baseline_tfidf.py --rerank) : bon document dans
 le top 4 pour 96,4 % des questions, MRR 0,869 (0,964 avec qwen3-embedding:4b).
 

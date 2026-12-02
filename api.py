@@ -22,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+import agent
 import config
 import clarify
 import direct_answers
@@ -78,7 +79,7 @@ app.add_middleware(
 
 
 # Limite de requêtes par adresse IP (RATE_LIMIT_PER_MINUTE, désactivée si 0) : protège un
-# hébergement public des appels en rafale. Derrière un proxy (Render), l'adresse du
+# hébergement public des appels en rafale. Derrière un proxy (ngrok…), l'adresse du
 # client est la dernière de X-Forwarded-For : c'est celle qu'ajoute le proxy, les
 # précédentes peuvent être inventées par le client.
 _requests_by_client: dict[str, deque] = defaultdict(deque)
@@ -732,6 +733,57 @@ def analytics_snapshot() -> dict:
     if _analytics_snapshot is None:
         _analytics_snapshot = pipeline.run_pipeline()
     return _analytics_snapshot
+
+
+# ---------------------------------------------------------------------------
+# Agent de qualification du brief (agent.py) : questions précises, justifiées par les
+# données, jusqu'aux recommandations ou à un expert. Déterministe, sans LLM.
+# ---------------------------------------------------------------------------
+
+AGENT_PRECOMPILE_PATH = config.BASE_DIR / "data" / "agent" / "agent_precompile.json"
+
+
+class AgentRequest(BaseModel):
+    brief: str = Field(
+        default="",
+        description="Brief libre du client (facultatif) : il pré-remplit les réponses déjà données.",
+        examples=["Je cherche un arôme vanille pour un yaourt bio"],
+    )
+    universe: Literal["flavor", "fragrance"] | None = Field(
+        default=None, description="Univers, s'il est déjà connu (sinon l'agent le demande)."
+    )
+    application: str | None = Field(
+        default=None,
+        description=(
+            "Produit fini : une famille de l'application (« Produit laitier », « Lessive ou entretien »…) "
+            "ou « autre:<application du catalogue> » (« autre:chips »). Sinon l'agent le demande."
+        ),
+        examples=["Produit laitier"],
+    )
+    answers: dict[str, str] = Field(
+        default_factory=dict,
+        description="Réponses déjà données : clé de la question (« key ») -> valeur de l'option (« value »).",
+        examples=[{"profil": "Gourmand", "procede": "chaleur"}],
+    )
+
+
+@app.post("/agent/next", tags=["Agent"])
+def agent_next(request: AgentRequest) -> dict:
+    """Prochaine étape de la conversation : une question (avec le pourquoi et le nombre de
+    références par option), ou le résultat (recommandations vérifiées, ou expert)."""
+    errors = agent.answer_errors(request.universe, request.application, request.answers)
+    if errors:
+        raise HTTPException(status_code=422, detail=errors)
+    return agent.step(request.universe, request.application, request.answers, request.brief)
+
+
+@app.get("/agent/precompile", tags=["Agent"])
+def agent_precompile() -> dict:
+    """L'agent complet précompilé (toutes les questions et tous les résultats), à parcourir
+    sans appel réseau : voir docs/AGENT.md."""
+    if not AGENT_PRECOMPILE_PATH.exists():
+        raise HTTPException(status_code=404, detail="Lancer python precompile_agent.py.")
+    return json.loads(AGENT_PRECOMPILE_PATH.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

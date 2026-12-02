@@ -21,8 +21,8 @@ jobs:
       - name: Tests automatiques (sans Ollama)
         run: python -m pytest -q
 
-  # Même installation que Render (requirements-light.txt, sans ChromaDB ni Ollama) :
-  # vérifie que la version hébergée démarre et répond avant tout déploiement.
+  # Installation du mode léger (requirements-light.txt, sans ChromaDB ni Ollama) :
+  # vérifie que cette version démarre et répond.
   mode-leger:
     runs-on: ubuntu-latest
     steps:
