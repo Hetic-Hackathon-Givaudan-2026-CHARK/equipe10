@@ -64,7 +64,7 @@ app = FastAPI(
         "catalogue, projets de création, échantillons et rectifications, commandes "
         "et suivi. Données 100 % fictives. Contrat détaillé : docs/API.md."
     ),
-    version="2.0.0",
+    version="2.1.0",
 )
 
 # Autorise les interfaces web (React, Streamlit…) servies depuis une autre
@@ -128,7 +128,21 @@ class AskRequest(BaseModel):
         le=20,
         description="Nombre maximal de documents pertinents à rechercher.",
     )
+    client_id: str | None = Field(
+        default=None,
+        pattern=r"^CL-\d{3}$",
+        description=(
+            "Client connecté (facultatif). Les documents propres à un client (client, project, "
+            "sample, order) ne sont gardés que s'ils appartiennent à ce client ; les documents "
+            "communs (produits, matières premières, FAQ…) ne changent pas. Le filtre s'applique "
+            "avant top_k. Sans client_id : aucun filtre, comportement inchangé."
+        ),
+        examples=["CL-001"],
+    )
 
+
+# Types de documents propres à un client : filtrés par client_id (voir AskRequest).
+CLIENT_DOCUMENT_TYPES = config.CLIENT_DOCUMENT_TYPES
 
 # Métadonnées internes à l'indexation, non renvoyées dans Source.metadata.
 TECHNICAL_METADATA = {"section_index", "chunk_index", "dataset_title"}
@@ -181,8 +195,12 @@ class AskResponse(BaseModel):
     )
 
 
-def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
-    """Recherche les documents les plus pertinents (ChromaDB, ou TF-IDF en mode léger)."""
+def retrieve(question: str, top_k: int, domain: str = "all", client_id: str | None = None) -> list[Source]:
+    """Recherche les documents les plus pertinents (ChromaDB, ou TF-IDF en mode léger).
+
+    Avec `client_id`, les documents propres à un autre client sont écartés avant le
+    top_k et avant le reclassement : toutes les sources renvoyées sont autorisées.
+    """
     # Avec le reclassement, on examine plus de candidats que top_k puis on
     # garde les meilleurs après rerank.py (références exactes, type de question).
     n_candidates = top_k * rerank.CANDIDATE_FACTOR if config.RERANK else top_k
@@ -190,9 +208,9 @@ def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
     if config.LIGHT_MODE:
         import light_search
 
-        hits = light_search.query(question, n_candidates, domain)
+        hits = light_search.query(question, n_candidates, domain, client_id)
     else:
-        hits = _chroma_hits(question, n_candidates, domain)
+        hits = _chroma_hits(question, n_candidates, domain, client_id)
 
     sources = [
         Source(
@@ -217,7 +235,9 @@ def retrieve(question: str, top_k: int, domain: str = "all") -> list[Source]:
     return [Source(**source) for source in ranked]
 
 
-def _chroma_hits(question: str, n_candidates: int, domain: str) -> list[tuple[str, dict, float]]:
+def _chroma_hits(
+    question: str, n_candidates: int, domain: str, client_id: str | None = None
+) -> list[tuple[str, dict, float]]:
     """(texte, métadonnées, similarité) des documents les plus proches dans ChromaDB."""
     collection = rag.get_collection()
 
@@ -236,15 +256,29 @@ def _chroma_hits(question: str, n_candidates: int, domain: str) -> list[tuple[st
         "include": ["documents", "metadatas", "distances"],
     }
 
+    conditions = []
     # Les contenus généraux (shared) restent accessibles pour les deux domaines :
     # processus de commande, FAQ, règles de réponse, etc.
     if domain != "all":
-        query_arguments["where"] = {
+        conditions.append({
             "$or": [
                 {"domain": domain},
                 {"domain": "shared"},
             ]
-        }
+        })
+    # Cloisonnement par client : un document propre à un client n'est gardé que s'il
+    # appartient au client de la requête ; les documents communs passent toujours.
+    if client_id is not None:
+        conditions.append({
+            "$or": [
+                {"document_type": {"$nin": list(CLIENT_DOCUMENT_TYPES)}},
+                {"client_id": client_id},
+            ]
+        })
+    if len(conditions) == 1:
+        query_arguments["where"] = conditions[0]
+    elif conditions:
+        query_arguments["where"] = {"$and": conditions}
 
     result = collection.query(**query_arguments)
 
@@ -304,13 +338,13 @@ def demo_ping() -> dict:
 @app.post("/search", response_model=list[Source], tags=["Recherche"])
 def search(request: AskRequest) -> list[Source]:
     """Retourne les sources pertinentes sans appeler le LLM."""
-    return retrieve(request.question, request.top_k, request.domain)
+    return retrieve(request.question, request.top_k, request.domain, request.client_id)
 
 
 @app.post("/ask", response_model=AskResponse, tags=["RAG"])
 def ask(request: AskRequest) -> AskResponse:
     """Répond à une question à partir des documents récupérés."""
-    sources = retrieve(request.question, request.top_k, request.domain)
+    sources = retrieve(request.question, request.top_k, request.domain, request.client_id)
 
     if not sources:
         raise HTTPException(
@@ -320,7 +354,7 @@ def ask(request: AskRequest) -> AskResponse:
 
     # Référence précise ou demande confidentielle : réponse directe, sans LLM.
     if config.DIRECT_ANSWERS:
-        direct = direct_answers.direct_answer(request.question)
+        direct = direct_answers.direct_answer(request.question, request.client_id)
         if direct is not None:
             return AskResponse(
                 question=request.question,
