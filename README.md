@@ -122,6 +122,7 @@ modification (workflow « Tests »). Évaluation complète relançable depuis l'
 | **V2.1** | jeudi 12 novembre (soir) | Corrections issues de l'analyse des erreurs de la V2 (fiches produit, prompt), choix du LLM `qwen2.5:3b` sur mesures : 96 % de réponses exactes, 100 % de refus corrects | branche `main` |
 | **V2.2** | jeudi 12 novembre (soir) | Réponses directes depuis les données pour les questions citant une commande ou un produit, refus d'office des demandes de formule, référence produit garantie : même exactitude, latence réduite d'un tiers | branche `main` |
 | Livrables finaux | vendredi 13 novembre | Comparaison mesurée V1 / V2, procédure de reproduction, analyse des limites et biais, résultats exposés par l'API (`GET /evaluation`) et intégrés au parcours de démo, notebook fiabilisé (relance, ngrok) | branche `main` |
+| **API 2.1.0** | mercredi 2 décembre | Cloisonnement par client : champ facultatif `client_id` sur `/search` et `/ask`, appliqué avant `top_k` ; statut d'une commande réservé à son client (ticket `hackathon-app#31`, voir [`docs/API.md`](docs/API.md)) | branche `main` |
 
 **Ce que la V2 corrige par rapport à la V1** (visible sur les captures de la démo V1) : chaque
 fiche du dataset était mal découpée — toutes les sources avaient la section « Introduction »

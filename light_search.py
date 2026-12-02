@@ -46,14 +46,23 @@ def count() -> int:
     return len(_index()[2])
 
 
-def query(question: str, n_results: int, domain: str = "all") -> list[tuple[str, dict, float]]:
-    """(texte, métadonnées, score) des n meilleurs documents, filtre de domaine compris."""
+def query(
+    question: str, n_results: int, domain: str = "all", client_id: str | None = None
+) -> list[tuple[str, dict, float]]:
+    """(texte, métadonnées, score) des n meilleurs documents, filtres de domaine et de client compris.
+
+    Avec `client_id`, un document propre à un client (config.CLIENT_DOCUMENT_TYPES) n'est
+    gardé que s'il appartient à ce client ; le filtre s'applique avant de compter les résultats.
+    """
     vectorizer, matrix, documents, metadatas = _index()
     scores = linear_kernel(vectorizer.transform([question]), matrix)[0]
     allowed = None if domain == "all" else {domain, "shared"}
     results = []
     for i in scores.argsort()[::-1]:
         if allowed is not None and metadatas[i].get("domain") not in allowed:
+            continue
+        if (client_id is not None and metadatas[i].get("document_type") in config.CLIENT_DOCUMENT_TYPES
+                and metadatas[i].get("client_id") != client_id):
             continue
         results.append((documents[i], metadatas[i], float(scores[i])))
         if len(results) == n_results:

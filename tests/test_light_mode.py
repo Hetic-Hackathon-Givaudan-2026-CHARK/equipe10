@@ -105,3 +105,15 @@ def test_limite_de_requetes(client, monkeypatch):
     spoofed = {"X-Forwarded-For": "198.51.100.1, 203.0.113.7"}
     assert client.get("/demo/ping", headers=spoofed).status_code == 429
     api._requests_by_client.clear()
+
+
+@pytest.mark.parametrize("client_id", ["CL-001", "CL-002"])
+def test_cloisonnement_par_client_mode_leger(light, client_id):
+    for question, top_k in (("Quel est le statut de la commande ORD-2026-007 ?", 4),
+                            ("commandes échantillons projets clients livraison retour", 20)):
+        sources = light.post("/search", json={"question": question, "top_k": top_k, "client_id": client_id}).json()
+        assert sources
+        assert not [s for s in sources if s["document_type"] in {"client", "project", "sample", "order"}
+                    and s["metadata"].get("client_id") != client_id]
+    hits = light_search.query("commandes livraison", 40, "all", client_id)
+    assert len(hits) == 40
