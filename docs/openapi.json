@@ -332,7 +332,7 @@
           "Agent"
         ],
         "summary": "Agent Precompile",
-        "description": "L'agent complet précompilé (toutes les questions et tous les résultats), à parcourir\nsans appel réseau : voir docs/AGENT.md.",
+        "description": "L'agent complet précompilé (toutes les questions et tous les résultats, en français,\nanglais et allemand), à parcourir sans appel réseau : voir docs/AGENT.md.",
         "operationId": "agent_precompile_agent_precompile_get",
         "responses": {
           "200": {
@@ -408,6 +408,17 @@
                 "profil": "Gourmand"
               }
             ]
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "de"
+            ],
+            "title": "Lang",
+            "description": "Langue des textes (questions, options, explications). Les clés et valeurs ne changent pas.",
+            "default": "fr"
           }
         },
         "type": "object",

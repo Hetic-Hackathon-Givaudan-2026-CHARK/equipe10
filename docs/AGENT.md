@@ -25,8 +25,9 @@ Sur 17 échantillons envoyés (16 avec un retour), **9 sont revenus « à modifi
 
 | Cause | Retouches | Retours clients | Question de l'agent |
 |---|---|---|---|
-| Profil | 4 | « Trop boisé, manque de rondeur crémeuse », « note musquée trop dominante », « trop sucré : le miel écrase le néroli », « le yuzu est trop amer » | `profil` |
+| Profil | 3 | « Trop boisé, manque de rondeur crémeuse », « note musquée trop dominante », « le yuzu est trop amer » | `profil` |
 | Intensité / tenue | 3 | « la mangue manque d'intensité », « presque plus rien sur le linge sec », « parfum trop discret » | `intensite` |
+| Sucrosité | 1 | « trop sucré : la note miel écrase le néroli » | `sucrosite` |
 | Procédé | 2 | « trop acide en bouche », « l'arôme s'affaiblit après la cuisson à 190 °C » | `procede` |
 | Arrière-goût de protéine | 1 | « arrière-goût de protéine encore perceptible » | `masquant` |
 
@@ -45,6 +46,7 @@ Le classement est dans `REWORK_CAUSES` (`agent.py`). Un test vérifie que **chaq
 | `procede` | selon le produit : pasteurisation/UHT, pH acide, édulcorants, cuisson au four ≥ 180 °C | base alcaline (lessive, savon), douce (gel douche, crème), alcool ou cire | contrainte |
 | `allergenes` | sans lait, sans fruits à coque, sans gluten | aucun allergène parfumant à déclarer | contrainte |
 | `certification` | vegan, halal, casher, bio | vegan, Ecolabel | contrainte |
+| `sucrosite` | peu sucré, modérément sucré, sucré (profil sensoriel) | sèche, légèrement douce, douce et sucrée | préférence |
 | `intensite` | légère, équilibrée, intense | discrète, équilibrée, longue tenue | préférence |
 | `naturalite` | « 100 % naturel », « naturel » | au moins 50 % ou 25 % d'origine naturelle | contrainte |
 | `marche` | pays de lancement (marchés autorisés des références) | idem | contrainte |
@@ -81,7 +83,7 @@ Exemple : boisson protéinée, profil fruité, masquant, pasteurisation donne Ma
 
 ## Version précompilée (pour l'application)
 
-`data/agent/agent_precompile.json` contient **toutes les conversations possibles** : 891 étapes (263 questions, 338 résultats, 290 orientations expert), environ 1,2 Mo. L'application le parcourt sans appel réseau ni modèle d'IA.
+`data/agent/agent_precompile.json` contient **toutes les conversations possibles** : 891 étapes (263 questions, 338 résultats, 290 orientations expert), **en français (`nodes`), anglais et allemand (`translations.en`, `translations.de`)**, avec les mêmes identifiants et les mêmes valeurs dans les trois langues (environ 3,7 Mo). L'application le parcourt sans appel réseau ni modèle d'IA.
 
 ```text
 {
@@ -128,7 +130,37 @@ Régénérer après un changement de données : `python precompile_agent.py`. Le
 
 ## Réglages (curseurs) : ce qu'on peut défendre
 
-Le jury a demandé : « si j'augmente quelque part, ça réduit ailleurs ? ». Côté données, la réponse est **non**. Chaque réglage correspond à un attribut indépendant de la fiche, à 3 niveaux (intensité : faible / moyenne / forte ; naturalité ; famille). Ce n'est pas un pourcentage de formule : la formule est confidentielle, et l'assistant refuse de la donner. Il n'y a donc pas de total à 100 %.
+Le jury a demandé : « si j'augmente quelque part, ça réduit ailleurs ? ». Côté données, la réponse est **non**. Chaque réglage correspond à un attribut indépendant, mesuré pour chaque référence, à 3 niveaux. Ce n'est pas un pourcentage de formule : la formule est confidentielle, et l'assistant refuse de la donner. Il n'y a donc pas de total à 100 %.
+
+### Profil sensoriel : les données derrière chaque curseur
+
+Les curseurs et le radar de l'application (`lexicon.ts`) ont 4 axes, sur l'échelle 0 / 50 / 100. Jusqu'ici, l'application **devinait** leurs positions à partir des mots des fiches. Chaque référence a maintenant des valeurs mesurées, dans [`data/raw/sensory_profiles.csv`](../data/raw/sensory_profiles.csv) (table générée par `generate_dataset.py`, avec ses contrôles) :
+
+| Axe de l'application | Donnée | Source |
+|---|---|---|
+| `warmth` (Frais ↔ Gourmand / Chaud) | `fraicheur_chaleur` : 0 frais (agrumes, menthe, marine), 100 gourmand ou chaud (vanille, boisé) | profil sensoriel |
+| `sweetness` (Sucrosité perçue) | `sucrosite` : 0 peu sucré ou sec, 100 sucré ou doux | profil sensoriel |
+| `intensity` | intensité de la fiche : faible 0, moyenne 50, forte 100 | fiche produit |
+| `naturalness` | « 100 % naturel » 100, « naturel » 50, « nature-identique » 0 ; parfums : part d'origine naturelle | fiche produit |
+
+Pour les arômes, deux axes de plus : `acidite` et `amertume` (causes de retouche « trop acide », « trop amer »).
+
+Règles qui rendent ces données défendables :
+- chaque valeur est **justifiée par les mots du profil** de la fiche (colonne `justification`), par exemple PR-024 « néroli, fleur d'oranger, miel » donne une sucrosité de 100 ;
+- elles respectent les **positions par famille de l'application** (`FAMILY_POSITIONS` : gourmand = chaud et sucré, agrume = frais et peu sucré…) ; c'est vérifié à chaque génération du dataset ;
+- le masquant n'a pas de goût propre : ses valeurs sont vides.
+
+Le pack de données donne ces positions prêtes à l'emploi pour chaque fiche (`catalogue[...].radar`).
+
+## Langues
+
+L'application parle français, anglais et allemand. L'agent aussi :
+- **`POST /agent/next`** accepte `lang` (`fr`, `en`, `de`) ;
+- **le fichier précompilé** contient les trois langues ;
+- **les textes du catalogue** (profils, stabilité, applications, allergènes, pays, statuts, retours clients cités) sont traduits dans [`data/reference/i18n_catalogue.json`](../data/reference/i18n_catalogue.json) ; les noms de produits sont des noms de marque, non traduits ;
+- **un brief en anglais ou en allemand est compris** : « A vanilla flavour for an organic yogurt, lactose-free » et « Ein Vanillearoma für einen Bio-Joghurt, laktosefrei » donnent les mêmes réponses pré-remplies que le français (mots composés allemands compris).
+
+Les tests vérifient que chaque étape existe dans les trois langues avec les mêmes valeurs, et qu'aucun texte français ne reste dans les versions anglaise et allemande.
 
 ## Limites
 

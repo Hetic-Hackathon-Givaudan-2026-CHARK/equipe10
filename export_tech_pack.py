@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "data" / "export" / "chark_data_pack.json"
 PACK_VERSION = "1.0"
 TOP_K = 10  # comme l'application (api/src/data.ts : top_k 10)
+TEXT_LIMIT = 400
 DATA_DOMAINS = {"flavor": "dairy_aroma", "fragrance": "fragrance"}
 
 # Scénarios de démonstration de l'application (README et seed de hackathon-app, relus le
@@ -49,9 +50,16 @@ DEMO_BRIEFS = [
 ]
 
 STOPWORDS = {
+    # français
     "avec", "pour", "sans", "dans", "notre", "votre", "nous", "vous", "une", "des", "les", "est",
     "plus", "tres", "trop", "peu", "pas", "que", "qui", "sur", "aux", "cherche", "veux", "voudrais",
     "avez", "quel", "quelle", "proposez", "produit", "projet", "arome", "parfum", "fragrance",
+    # anglais
+    "with", "without", "from", "this", "that", "your", "flavour", "flavor", "scent", "looking",
+    "need", "want", "product",
+    # allemand
+    "fur", "mit", "ohne", "eine", "einen", "einem", "einer", "unser", "unsere", "unseren", "mein",
+    "meine", "meinen", "aroma", "duft", "produkt",
 }
 
 
@@ -78,6 +86,34 @@ def lookup(pack: dict, brief: str, domain: str) -> dict | None:
         if score > best_score:
             best, best_score = entry, score
     return best if best_score >= pack["keyword_rule"]["min_jaccard"] else None
+
+
+# Les scénarios de démo traduits : l'application accepte aussi l'anglais et l'allemand.
+DEMO_BRIEFS_TRANSLATED = [
+    ("flavor", "A vanilla-caramel flavour with no added sugar for my protein drink, sold in France", "parcours 1 (Léa), en"),
+    ("flavor", "Ein Vanille-Karamell-Aroma ohne Zuckerzusatz für mein Proteingetränk, verkauft in Frankreich", "parcours 1 (Léa), de"),
+    ("fragrance", "A room fragrance for our candles, with no allergen to declare", "parcours 2 (Marc), en"),
+    ("fragrance", "Ein Raumduft für unsere Kerzen, ohne deklarationspflichtige Allergene", "parcours 2 (Marc), de"),
+]
+
+
+def translated_briefs() -> list[dict]:
+    """Briefs en anglais et en allemand : démo, puis chaque produit pour chacune de ses
+    applications, rédigés avec les traductions du catalogue (data/reference/i18n_catalogue.json)."""
+    from agent_i18n import catalogue_text, product_text
+
+    items = [{"brief": b, "universe": u, "origin": o} for u, b, o in DEMO_BRIEFS_TRANSLATED]
+    words = {"en": {"flavor": "A {x} flavour for {app}", "fragrance": "A {x} fragrance for {app}"},
+             "de": {"flavor": "Ein Aroma mit {x} für {app}", "fragrance": "Ein Duft mit {x} für {app}"}}
+    for lang in ("en", "de"):
+        for product in agent.products().values():
+            main = product_text(lang, "profile", product).split(",")[0].strip()
+            for application in product["applications_list"]:
+                brief = words[lang][product["universe"]].format(
+                    x=main, app=catalogue_text(lang, "application", application))
+                items.append({"brief": brief, "universe": product["universe"],
+                              "origin": f"produit × application, {lang}"})
+    return items
 
 
 def briefs() -> list[dict]:
@@ -115,6 +151,7 @@ def briefs() -> list[dict]:
             for family in sorted({p["family"] for p in candidates}):
                 items.append({"brief": f"{word} {family.lower()} pour {label}", "universe": universe,
                               "origin": "produit fini × profil"})
+    items += translated_briefs()
     seen, unique = set(), []
     for item in items:
         key = (item["universe"], agent.plain(item["brief"]))
@@ -139,7 +176,8 @@ def search_cache() -> list[dict]:
             "domain": domain,
             "origin": item["origin"],
             "keywords": keywords(item["brief"]),
-            "sources": [source.model_dump() for source in sources],
+            # Texte coupé à TEXT_LIMIT caractères : l'application n'en lit que le début (historique : 220).
+            "sources": [{**source.model_dump(), "text": source.text[:TEXT_LIMIT]} for source in sources],
         })
         top = [s.doc_id for s in sources if s.document_type == "product"][:3]
         print(f"[{item['universe']}] {item['brief'][:60]:60} -> {', '.join(top)}")
@@ -198,7 +236,8 @@ def main() -> None:
         },
         "models": {"embeddings": config.EMBED_MODEL, "rerank": config.RERANK, "top_k": TOP_K},
         "search_cache": search_cache(),
-        "conversation": {k: conversation[k] for k in ("format_version", "root", "entries", "nodes", "evidence", "settings")},
+        "conversation": {k: conversation[k] for k in ("format_version", "languages", "root", "entries", "nodes",
+                                                       "translations", "evidence", "settings")},
         "catalogue": catalogue(),
         "references": {
             "applications": json.loads((ROOT / "data" / "reference" / "applications.json").read_text(encoding="utf-8")),
