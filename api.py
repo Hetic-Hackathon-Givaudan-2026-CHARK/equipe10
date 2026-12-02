@@ -809,7 +809,14 @@ class AgentRequest(BaseModel):
 def agent_next(request: AgentRequest) -> dict:
     """Prochaine étape de la conversation : une question (avec le pourquoi et le nombre de
     références par option), ou le résultat (recommandations vérifiées, ou expert)."""
-    errors = agent.answer_errors(request.universe, request.application, request.answers)
+    # Le brief peut déjà donner l'univers et le produit fini : on le lit avant de valider
+    # les réponses (sinon des réponses valides seraient refusées faute d'univers).
+    universe, application = request.universe, request.application
+    if request.brief:
+        parsed = agent.parse_brief(request.brief)
+        universe = universe or parsed["universe"]
+        application = application or parsed["application"]
+    errors = agent.answer_errors(universe, application, request.answers)
     if errors:
         raise HTTPException(status_code=422, detail=errors)
     return agent.step(request.universe, request.application, request.answers, request.brief, request.lang)
