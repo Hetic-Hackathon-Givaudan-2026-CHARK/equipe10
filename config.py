@@ -71,6 +71,22 @@ RERANK = os.getenv("RERANK", "1") != "0"
 # questions citant une référence ; DIRECT_ANSWERS=0 pour tout faire passer par le LLM.
 DIRECT_ANSWERS = os.getenv("DIRECT_ANSWERS", "1") != "0"
 
+# Demande de recommandation sans produit fini (« je cherche un arôme frais ») :
+# /ask demande d'abord l'application (clarify.py) ; CLARIFY=0 pour le désactiver.
+CLARIFY = os.getenv("CLARIFY", "1") != "0"
+
+# Mode léger (poste sans GPU ni Ollama, ~180 Mo de mémoire) : recherche TF-IDF + reclassement,
+# sans Ollama ni ChromaDB (light_search.py). Mêmes routes, même Swagger. Désactivé par défaut.
+LIGHT_MODE = os.getenv("LIGHT_MODE", "0") == "1"
+
+# Sécurité (désactivée si vide ou 0, pour ne rien changer en local) :
+# - jeton exigé dans l'en-tête X-Analytics-Token pour POST /analytics/refresh ;
+# - nombre maximal de requêtes par minute et par adresse IP ;
+# - nombre maximal de projets acceptés par POST /analytics/refresh.
+ANALYTICS_TOKEN = os.getenv("ANALYTICS_TOKEN", "")
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "0"))
+MAX_REFRESH_PROJECTS = int(os.getenv("MAX_REFRESH_PROJECTS", "5000"))
+
 # Origines web autorisées à appeler l'API (CORS), séparées par des virgules.
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 # -------------------------------------------------------------------

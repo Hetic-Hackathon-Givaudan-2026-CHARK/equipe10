@@ -163,3 +163,18 @@ réponses du modèle dans `results/eval_*.json`. Mesures sur processeur (GitHub 
 - 30 cas suffisent pour comparer des configurations, pas pour une garantie statistique.
 - Analyse complète des limites et des biais (données, évaluation, modèle, RGPD) :
   [LIMITES_BIAIS.md](LIMITES_BIAIS.md). Procédure de reproduction : [REPRODUCTION.md](REPRODUCTION.md).
+
+## V2.3 : règles du catalogue dans le reclassement (2 décembre)
+
+`rerank.py` ajoute une troisième règle : si un brief nomme un produit fini (« gel douche »,
+« yaourt »), hors suivi de projet, de commande ou d'échantillon, les fiches prévues pour ce
+produit fini gagnent +0,15, et celles du profil cité (« solaire », « vanille ») +0,10 de plus.
+Recherche seule, mêmes cas, aucun cas dégradé :
+
+| Jeu | V2.2 | V2.3 |
+|---|---|---|
+| 30 cas de référence : bon document dans le top 4 / MRR | 28/28 / 0,964 | 28/28 / **1,000** (Q03 et Q04 passent de la 2e à la 1re place) |
+| 10 cas inédits : MRR | 0,944 | **1,000** |
+| Baseline TF-IDF + reclassement (mode léger) : MRR | 0,869 | 0,881 |
+
+Les réponses rédigées (LLM) n'ont pas été remesurées : les chiffres d'exactitude restent ceux de la V2.2.
