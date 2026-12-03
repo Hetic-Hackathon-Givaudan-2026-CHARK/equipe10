@@ -231,6 +231,8 @@ def retrieve(question: str, top_k: int, domain: str = "all", client_id: str | No
         hits = light_search.query(question, n_candidates, domain, client_id)
     else:
         hits = _chroma_hits(question, n_candidates, domain, client_id)
+    if config.RERANK:
+        hits = hits + _catalogue_hits(question, hits, domain)
 
     sources = [
         Source(
@@ -253,6 +255,30 @@ def retrieve(question: str, top_k: int, domain: str = "all", client_id: str | No
 
     ranked = rerank.rerank(question, [source.model_dump() for source in sources], top_k)
     return [Source(**source) for source in ranked]
+
+
+def _catalogue_hits(question: str, hits: list, domain: str) -> list[tuple[str, dict, float]]:
+    """Fiches produit désignées par le catalogue (rerank.catalogue_targets) et absentes des
+    candidats : ajoutées avec le score le plus bas des candidats, le reclassement décide."""
+    targets = rerank.catalogue_targets(question)
+    present = {metadata.get("doc_id") for _, metadata, _ in hits}
+    missing = [f"product_{pid}" for pid in sorted(targets) if f"product_{pid}" not in present]
+    if not missing:
+        return []
+    floor = min((score for _, _, score in hits), default=0.0)
+    allowed = None if domain == "all" else {domain, "shared"}
+    found = []
+    if config.LIGHT_MODE:
+        import light_search
+
+        _, _, documents, metadatas = light_search._index()
+        found = [(d, m) for d, m in zip(documents, metadatas) if m.get("doc_id") in missing]
+    else:
+        result = rag.get_collection().get(
+            where={"doc_id": {"$in": missing}}, include=["documents", "metadatas"])
+        found = list(zip(result["documents"], result["metadatas"]))
+    return [(document, metadata, floor) for document, metadata in found
+            if allowed is None or metadata.get("domain") in allowed]
 
 
 def _chroma_hits(

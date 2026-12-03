@@ -32,7 +32,8 @@ import app_applications
 OUTPUT = Path(__file__).resolve().parent / "data" / "agent" / "agent_precompile.json"
 # 1.1 : textes en anglais et en allemand (translations), question de sucrosité, profil sensoriel.
 # 1.2 : brief_cues (règles qui pré-remplissent les réponses à partir du brief).
-FORMAT_VERSION = "1.2"
+# 1.3 : option « Je ne sais pas encore » à la question du masquant.
+FORMAT_VERSION = "1.3"
 
 
 def _node_id(universe, application, answers) -> str:

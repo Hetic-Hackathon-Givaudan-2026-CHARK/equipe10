@@ -17,6 +17,8 @@ questions et les contrôles.
 
 | **1.2** | `conversation.brief_cues` : règles qui pré-remplissent les réponses du pack à partir du brief (voir « Pré-remplir les réponses »). Lecture du masquant. |
 
+| **1.3** | Question du masquant avec « Je ne sais pas encore » ; masquant compris sans le mot ; un profil lu dans le brief qui n'existe pas pour le produit fini n'élimine plus tout ; `search_cache` recalculé avec la recherche V2.4 (voir [TESTS_COMPREHENSION.md](TESTS_COMPREHENSION.md)). |
+
 `pack_version` et `changelog` sont dans le fichier. Toute modification du pack change son numéro de version.
 
 ## Contenu
