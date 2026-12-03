@@ -106,6 +106,11 @@ async def rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"] = Field(description="Auteur du message : le client (user) ou l'assistant.")
+    content: str = Field(min_length=1, max_length=2000)
+
+
 class AskRequest(BaseModel):
     question: str = Field(
         ...,
@@ -127,6 +132,17 @@ class AskRequest(BaseModel):
         ge=1,
         le=20,
         description="Nombre maximal de documents pertinents à rechercher.",
+    )
+    history: list[ChatMessage] = Field(
+        default_factory=list,
+        max_length=20,
+        description=(
+            "Messages précédents de la conversation (facultatif, 20 au plus). Les messages du "
+            "client, puis la question, forment le brief (champ « brief » de la réponse) : "
+            "« un arôme fraise » puis « pour un yaourt » donnent « un arôme fraise pour un yaourt ». "
+            "Sans historique, le brief est la question."
+        ),
+        examples=[[{"role": "user", "content": "un arôme fraise"}]],
     )
     client_id: str | None = Field(
         default=None,
@@ -181,6 +197,10 @@ class Source(BaseModel):
 
 class AskResponse(BaseModel):
     question: str
+    brief: str = Field(
+        default="",
+        description="Brief utilisé pour la recherche : messages du client dans la conversation, puis la question.",
+    )
     domain: str
     answer: str
     model: str
@@ -343,8 +363,12 @@ def search(request: AskRequest) -> list[Source]:
 
 @app.post("/ask", response_model=AskResponse, tags=["RAG"])
 def ask(request: AskRequest) -> AskResponse:
-    """Répond à une question à partir des documents récupérés."""
-    sources = retrieve(request.question, request.top_k, request.domain, request.client_id)
+    """Répond à une question à partir des documents récupérés.
+
+    Avec `history`, la recherche porte sur le brief de toute la conversation.
+    """
+    brief = clarify.build_brief(request.question, [m.model_dump() for m in request.history])
+    sources = retrieve(brief, request.top_k, request.domain, request.client_id)
 
     if not sources:
         raise HTTPException(
@@ -358,6 +382,7 @@ def ask(request: AskRequest) -> AskResponse:
         if direct is not None:
             return AskResponse(
                 question=request.question,
+                brief=brief,
                 domain=request.domain,
                 answer=direct,
                 model="données structurées",
@@ -368,10 +393,11 @@ def ask(request: AskRequest) -> AskResponse:
     # Demande de recommandation sans produit fini : on demande l'application
     # (questions construites depuis le catalogue, clarify.py) au lieu de deviner.
     if config.CLARIFY:
-        question = clarify.clarification(request.question, request.domain)
+        question = clarify.clarification(brief, request.domain, last_answer=request.question)
         if question is not None:
             return AskResponse(
                 question=request.question,
+                brief=brief,
                 domain=request.domain,
                 answer=question,
                 model="données structurées",
@@ -384,6 +410,7 @@ def ask(request: AskRequest) -> AskResponse:
     if config.LIGHT_MODE:
         return AskResponse(
             question=request.question,
+            brief=brief,
             domain=request.domain,
             answer=_light_answer(sources),
             model="recherche sans IA (TF-IDF)",
@@ -406,7 +433,7 @@ def ask(request: AskRequest) -> AskResponse:
             "content": (
                 f"Domaine sélectionné : {request.domain}\n\n"
                 f"Contexte récupéré :\n\n{context}\n\n"
-                f"Question utilisateur : {request.question}"
+                f"Question utilisateur : {brief}"
             ),
         },
     ]
@@ -422,11 +449,12 @@ def ask(request: AskRequest) -> AskResponse:
     answer = answer.strip()
     if config.DIRECT_ANSWERS:
         answer = direct_answers.ensure_reference(
-            request.question, answer, [source.model_dump() for source in sources]
+            brief, answer, [source.model_dump() for source in sources]
         )
 
     return AskResponse(
         question=request.question,
+        brief=brief,
         domain=request.domain,
         answer=answer,
         model=config.LLM_MODEL,

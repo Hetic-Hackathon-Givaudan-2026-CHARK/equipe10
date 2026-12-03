@@ -117,3 +117,11 @@ def test_cloisonnement_par_client_mode_leger(light, client_id):
                     and s["metadata"].get("client_id") != client_id]
     hits = light_search.query("commandes livraison", 40, "all", client_id)
     assert len(hits) == 40
+
+
+def test_conversation_mode_leger(light):
+    # Cas donné par l'équipe Tech : le brief de la conversation retrouve Fraise des Bois en tête.
+    body = light.post("/ask", json={"question": "pour un yaourt",
+                                    "history": [{"role": "user", "content": "un arôme fraise"}]}).json()
+    assert body["brief"] == "un arôme fraise pour un yaourt"
+    assert body["sources"][0]["doc_id"] == "product_PR-004"
