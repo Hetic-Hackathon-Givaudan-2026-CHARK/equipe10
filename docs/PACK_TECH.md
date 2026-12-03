@@ -15,6 +15,8 @@ questions et les contrôles.
 | 1.0 | Première livraison : 194 briefs en français, questions, catalogue enrichi, référentiels. |
 | **1.1** | Trois langues : `conversation.translations.en` / `.de`, `catalogue[...].translations`, 362 briefs en français, anglais et allemand. Profil sensoriel : `catalogue[...].sensory` et `catalogue[...].radar`. Question de sucrosité. Recherche V2.3. `search_cache` non filtré par client : à passer par `keepForClient`. Texte des sources coupé à 400 caractères. |
 
+| **1.2** | `conversation.brief_cues` : règles qui pré-remplissent les réponses du pack à partir du brief (voir « Pré-remplir les réponses »). Lecture du masquant. |
+
 `pack_version` et `changelog` sont dans le fichier. Toute modification du pack change son numéro de version.
 
 ## Contenu
@@ -73,6 +75,26 @@ L'implémentation de référence est `lookup()` dans `export_tech_pack.py`. Elle
 Format et parcours : voir [AGENT.md](AGENT.md), section « Version précompilée ». En bref, on part de
 `conversation.entries[univers].by_application[produit fini]` et on suit `option.next` jusqu'à un
 nœud `result` ou `expert`. Les textes sont rédigés et en français, il n'y a rien à inventer.
+
+## Pré-remplir les réponses à partir du brief (`conversation.brief_cues`, 1.2)
+
+Sans cette étape, le chat repose des questions auxquelles le brief répond déjà. Exemple : « Je cherche un arôme fruité pour une boisson protéinée pasteurisée, avec un masquant pour l'arrière-goût de protéine » fait reposer la question du masquant.
+
+Avant de rejouer la conversation (`replay`), il faut calculer les réponses que le brief donne déjà.
+
+1. Mettre le texte en minuscules et sans accents.
+2. Parcourir `brief_cues.rules` dans l'ordre. Pour chaque `key`, la **première** règle qui s'applique donne la réponse :
+   - son `universes` doit contenir l'univers du projet (`unknown` sert quand l'univers n'est pas encore connu) ;
+   - son `pattern` (expression régulière compatible JavaScript) doit trouver une correspondance.
+3. Si aucune règle n'a donné `profil`, utiliser `brief_cues.ingredients[univers]` :
+   - chaque mot du brief de 5 lettres ou plus désigne les familles d'un ingrédient s'il lui est égal, ou s'il commence par cet ingrédient suivi de 4 lettres au moins (mots composés allemands : « Erdbeeraroma ») ;
+   - le profil n'est retenu que si une seule famille est désignée.
+4. Ajouter ces réponses à `packAnswers` **sans écraser** celles que le client a données dans le chat.
+5. Pendant le `replay`, ignorer une réponse pré-remplie qui n'est pas une option de la question (par exemple `edulcorants` pour une boisson protéinée) : poser alors la question normalement.
+
+Résultat sur l'exemple : `{"masquant": "oui", "procede": "chaleur", "profil": "Fruité"}`. Le chat passe directement aux questions restantes.
+
+L'implémentation de référence est `apply_brief_cues()` dans `agent.py`. Notre propre lecture du brief (`parse_brief`) l'utilise : les deux donnent toujours le même résultat.
 
 ## Mise à jour
 
