@@ -48,10 +48,18 @@ const data = await res.json(); // { question, domain, answer, model, sources: [.
 | `question` | string | oui | texte libre, au moins 1 caractère |
 | `domain` | string | non (défaut `all`) | `fragrance`, `dairy_aroma` (arômes alimentaires) ou `all` |
 | `top_k` | int | non (défaut 4) | 1 à 20 : nombre de sources |
+| `history` | liste de `{role, content}` | non (défaut vide) | messages précédents de la conversation (`role` = `user` ou `assistant`, 20 au plus). Voir « Conversation » ci-dessous |
 | `client_id` | string | non (défaut aucun) | client connecté, format `CL-` + 3 chiffres (`CL-001`) ; un autre format donne une erreur 422 |
 
 Avec `domain` = `fragrance` ou `dairy_aroma`, les sources sont limitées à ce domaine plus
 les contenus communs (`shared` : FAQ, clients, processus).
+
+**Conversation (`history`).**
+- Les messages du client (`role: "user"`) de `history`, puis la question, forment le **brief**. La recherche, la relance et le LLM portent sur ce brief, et la réponse le renvoie dans le champ `brief`.
+- Exemple : `{"question": "pour un yaourt", "history": [{"role": "user", "content": "un arôme fraise"}]}` donne le brief « un arôme fraise pour un yaourt », avec FLV-204 Fraise des Bois en tête des sources.
+- Un brief court (« un arôme fraise », « a strawberry flavour ») qui ne nomme pas de produit fini reçoit la question du produit fini, avec le nombre de références par famille.
+- Si le client répond « autre » (« other », « andere ») à cette question, l'assistant lui demande **son produit précis**, avec les produits finis du catalogue hors familles principales : chips, sauce, smoothie, shampooing, parfum fin… La réponse « autre » n'entre pas dans le brief.
+- Sans `history`, le brief est la question : le comportement est inchangé.
 
 **Cloisonnement par client (`client_id`, API 2.1.0).**
 - Les documents de type `client`, `project`, `sample` et `order` sont propres à un client. Avec `client_id`, ils ne sont gardés que si leur `metadata.client_id` est celui de la requête. Un document de ces types sans `client_id` est écarté.

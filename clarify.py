@@ -103,24 +103,77 @@ def _examples(universe: str) -> str:
     return ", ".join(chosen)
 
 
-def clarification(question: str, domain: str = "all") -> str | None:
+# Un brief écrit comme un nom de produit (« un arôme fraise », « a strawberry flavour »),
+# typique d'un chat : c'est une demande de recommandation, même sans « je cherche ».
+BRIEF_RE = re.compile(
+    r"^(je (cherche|voudrais|veux) |nous cherchons |il (me|nous) faut )?(un|une|des) "
+    r"(arome|parfum|fragrance|senteur|odeur|note)\b"
+    r"|^(i (need|want|am looking for) )?(a|an|some) (\w+ )?(flavou?r|fragrance|scent|perfume)\b"
+    r"|^(ich (suche|brauche) )?(ein|eine|einen) (\w+)?(aroma|duft|parfum)"
+)
+
+# Réponse « autre produit » à la question du produit fini, dans les trois langues.
+OTHER_RE = re.compile(r"^\W*(un |une |an? |ein |eine )?(autre|other|andere)s?( produit| product| produkt)?\W*$")
+
+
+def is_other_answer(text: str) -> bool:
+    return bool(OTHER_RE.search(fold(text)))
+
+
+def build_brief(question: str, history: list[dict] | None = None) -> str:
+    """Le brief complet d'une conversation : les messages du client, dans l'ordre.
+
+    « un arôme fraise » puis « pour un yaourt » donnent « un arôme fraise pour un yaourt ».
+    Une réponse « autre » ne porte pas d'information sur le produit : elle n'entre pas dans le brief.
+    """
+    said = [m["content"].strip() for m in (history or []) if m.get("role") == "user"] + [question.strip()]
+    return " ".join(text for text in said if text and not is_other_answer(text))
+
+
+def clarification(question: str, domain: str = "all", last_answer: str | None = None) -> str | None:
     """Question de relance si la demande de recommandation ne cite aucun produit fini.
 
+    `question` est le brief (toute la conversation), `last_answer` le dernier message du
+    client : s'il a répondu « autre », on lui demande son produit précis.
     Renvoie None quand la question peut suivre le chemin habituel.
     """
+    import agent
+
     q = fold(question)
     if REFERENCE_RE.search(q):
         return None
-    if "product" not in rerank.question_intents(question) and not REQUEST_RE.search(q):
+    intents = rerank.question_intents(question)
+    if intents & {"project", "sample", "order", "faq"}:
+        return None
+    if "product" not in intents and not REQUEST_RE.search(q) and not BRIEF_RE.search(q) \
+            and not (last_answer and is_other_answer(last_answer)):
         return None
     catalog = _catalog()
     if any(name in q for name in catalog["names"]):
         return None
     if any(pattern.search(q) for pattern in catalog["pattern"].values()):
         return None
+    # Mêmes règles que l'agent et l'application pour reconnaître un produit fini.
+    if agent.parse_brief(question)["application"]:
+        return None
 
     universe = _universe(q, domain)
+    if last_answer and is_other_answer(last_answer) and universe:
+        return other_product_question(universe)
     return agent_question(universe)
+
+
+def other_product_question(universe: str) -> str:
+    """Après « autre produit » : la question de l'agent sur le produit précis, avec les
+    produits finis du catalogue hors des familles principales."""
+    import agent
+
+    node = agent.step(universe, agent.OTHER)
+    choices = []
+    for option in node["options"]:
+        plural = "s" if option["count"] > 1 else ""
+        choices.append(f"{option['label']} ({option['count']} référence{plural})")
+    return f"{node['question']} Par exemple : {', '.join(choices)}. {node['why']}"
 
 
 def agent_question(universe: str | None) -> str:
