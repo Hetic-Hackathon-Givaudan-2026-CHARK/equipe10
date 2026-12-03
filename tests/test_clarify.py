@@ -82,3 +82,37 @@ def test_ask_brief_vague_sans_llm(client):
 def test_ask_brief_precis_passe_par_le_llm(client):
     body = client.post("/ask", json={"question": "Je cherche un arôme frais pour un chewing-gum"}).json()
     assert body["answer_source"] == "llm"
+
+
+# --- Conversation (history) et réponse « autre produit » ---
+
+def test_brief_de_la_conversation():
+    history = [{"role": "user", "content": "un arôme fraise"}, {"role": "assistant", "content": "Pour quel produit ?"}]
+    assert clarify.build_brief("pour un yaourt", history) == "un arôme fraise pour un yaourt"
+    assert clarify.build_brief("Où en est ma commande ?") == "Où en est ma commande ?"
+    # « autre » n'apporte rien au brief.
+    assert clarify.build_brief("autre", history) == "un arôme fraise"
+
+
+def test_brief_court_relance_sur_le_produit_fini():
+    for brief in ("un arôme fraise", "a strawberry flavour", "ein Erdbeeraroma", "un parfum frais"):
+        assert "produit fini" in clarify.clarification(brief), brief
+
+
+def test_reponse_autre_demande_le_produit_precis():
+    for answer in ("autre", "Autre produit", "un autre", "other", "andere"):
+        question = clarify.clarification("un arôme fraise", last_answer=answer)
+        assert question.startswith("Quel est votre produit ?"), answer
+        assert "chips" in question and "sauce" in question
+    assert "shampooing" in clarify.clarification("un parfum frais", last_answer="autre")
+
+
+def test_api_conversation(client):
+    first = client.post("/ask", json={"question": "un arôme fraise"}).json()
+    assert first["brief"] == "un arôme fraise" and "produit fini" in first["answer"]
+    history = [{"role": "user", "content": "un arôme fraise"}, {"role": "assistant", "content": first["answer"]}]
+    other = client.post("/ask", json={"question": "autre", "history": history}).json()
+    assert other["answer"].startswith("Quel est votre produit ?")
+    second = client.post("/ask", json={"question": "pour un yaourt", "history": history}).json()
+    assert second["brief"] == "un arôme fraise pour un yaourt" and "produit fini" not in second["answer"]
+    assert client.post("/ask", json={"question": "x", "history": [{"role": "bot", "content": "x"}]}).status_code == 422
