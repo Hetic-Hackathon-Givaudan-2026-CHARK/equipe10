@@ -57,7 +57,7 @@ Règles qui rendent les questions spécifiques plutôt que génériques :
 - **Les préférences s'arrêtent à 3 références** : au-delà, le client choisit parmi les cartes. Les contraintes sont toujours vérifiées, pour savoir avant l'échantillon si elles sont tenues.
 - **Chaque option affiche le nombre de références restantes** (`count`). Une option à 0 (`expert: true`) mène à un expert, pas à un échantillon au hasard.
 - **Toujours une porte de sortie** : « peu importe », « je ne sais pas encore » ou « aucune contrainte ».
-- **Le brief libre pré-remplit les réponses** (`parse_brief`). « Arôme vanille pour un yaourt bio sans lactose » donne Produit laitier, profil Gourmand, bio, sans lait : l'agent ne repose pas ces questions.
+- **Le brief libre pré-remplit les réponses** (`parse_brief`, règles livrées à l'application dans `brief_cues`). « … avec un masquant pour l'arrière-goût de protéine » répond déjà à la question du masquant. « Arôme vanille pour un yaourt bio sans lactose » donne Produit laitier, profil Gourmand, bio, sans lait : l'agent ne repose pas ces questions.
 
 ## Résultats
 

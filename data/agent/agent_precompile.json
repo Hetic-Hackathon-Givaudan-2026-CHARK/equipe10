@@ -1,5 +1,5 @@
 {
- "format_version": "1.1",
+ "format_version": "1.2",
  "generated_on": "2026-12-02",
  "description": "Agent de qualification du brief, précompilé : partir de « root » (ou d'une entrée par univers et produit fini), afficher la question, suivre « next » de l'option choisie, jusqu'à un nœud de type « result » (recommandations) ou « expert ». Données synthétiques ; allergènes : réglementation UE réelle.",
  "languages": [
@@ -112045,6 +112045,1364 @@
      "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
     }
    }
+  }
+ },
+ "brief_cues": {
+  "normalize": "minuscules, sans accents (NFD puis suppression des diacritiques)",
+  "rules": [
+   {
+    "key": "masquant",
+    "value": "non",
+    "pattern": "sans masquant|pas de masquant|no mask|without mask|ohne maskier",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "masquant",
+    "value": "oui",
+    "pattern": "masquant|masquer|arriere[- ]gout|amertume des proteines|masking|\\bmask\\b|aftertaste|bitterness of (the )?protein|maskier|nachgeschmack",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "allergenes",
+    "value": "aucun_declare",
+    "pattern": "sans allergene|peaux? sensibles?|hypoallergen|bebe|allergen[- ]?free|no allergens?|sensitive skin|\\bbaby|allergenfrei|ohne allergene|empfindliche haut",
+    "universes": [
+     "fragrance"
+    ]
+   },
+   {
+    "key": "allergenes",
+    "value": "lait",
+    "pattern": "sans (lait|lactose)|lactose[- ]?free|dairy[- ]?free|milk[- ]?free|without (milk|lactose)|laktosefrei|milchfrei|ohne (milch|laktose)",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "allergenes",
+    "value": "fruits_a_coque",
+    "pattern": "sans (fruits? a coque|noisette|amande|noix)|nut[- ]?free|without nuts|nussfrei|ohne nusse",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "allergenes",
+    "value": "gluten",
+    "pattern": "sans gluten|gluten[- ]?free|glutenfrei|ohne gluten",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "certification",
+    "value": "vegan",
+    "pattern": "\\bvegan",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "certification",
+    "value": "halal",
+    "pattern": "\\bhalal\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "certification",
+    "value": "casher",
+    "pattern": "\\bcasher\\b|\\bkosher\\b|\\bkoscher\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "certification",
+    "value": "bio",
+    "pattern": "\\bbio\\b|\\borganic\\b|biologique",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "certification",
+    "value": "ecolabel",
+    "pattern": "ecolabel",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "procede",
+    "value": "cuisson",
+    "pattern": "cuisson|\\bcuit|four\\b|\\bbaked|\\bbaking|\\boven\\b|gebacken|\\bbacken|\\bofen\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "procede",
+    "value": "chaleur",
+    "pattern": "pasteuris|\\buht\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "procede",
+    "value": "edulcorants",
+    "pattern": "edulcorant|stevia|sucralose|sweetener|susstoff",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "naturalite",
+    "value": "100",
+    "pattern": "100 ?% (naturel|natural|naturlich)",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "naturalite",
+    "value": "50",
+    "pattern": "100 ?% (naturel|natural|naturlich)",
+    "universes": [
+     "fragrance"
+    ]
+   },
+   {
+    "key": "naturalite",
+    "value": "naturel",
+    "pattern": "\\bnaturel|\\bnatural\\b|\\bnaturlich",
+    "universes": [
+     "flavor"
+    ]
+   },
+   {
+    "key": "intensite",
+    "value": "forte",
+    "pattern": "longue tenue|remanen|intense|puissant|long[- ]lasting|\\bstrong\\b|langanhaltend|intensiv|kraftig",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "intensite",
+    "value": "faible",
+    "pattern": "discret|subtil|leger\\b|legere|\\bsubtle\\b|\\blight\\b|dezent|\\bleicht",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "marche",
+    "value": "Allemagne",
+    "pattern": "\\b(allemagne|germany|deutschland)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "marche",
+    "value": "Belgique",
+    "pattern": "\\b(belgique|belgium|belgien)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "marche",
+    "value": "Espagne",
+    "pattern": "\\b(espagne|spain|spanien)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "marche",
+    "value": "France",
+    "pattern": "\\b(france|france|frankreich)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "marche",
+    "value": "Italie",
+    "pattern": "\\b(italie|italy|italien)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "marche",
+    "value": "Pays-Bas",
+    "pattern": "\\b(pays\\-bas|netherlands|niederlande)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Agrume",
+    "pattern": "\\b(agrume(e|s|es|er|en|em)?|citrus|zitrus)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Aquatique",
+    "pattern": "\\b(aquatique(e|s|es|er|en|em)?|aquatic(e|s|es|er|en|em)?|aquatisch(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Aromatique",
+    "pattern": "\\b(aromatique(e|s|es|er|en|em)?|aromatic(e|s|es|er|en|em)?|aromatisch(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Boisé",
+    "pattern": "\\b(boise(e|s|es|er|en|em)?|woody(e|s|es|er|en|em)?|holzig(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Floral",
+    "pattern": "\\b(floral(e|s|es|er|en|em)?|floral(e|s|es|er|en|em)?|blumig(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Frais",
+    "pattern": "\\b(frais|fresh(e|s|es|er|en|em)?|frisch(e|s|es|er|en|em)?|fraiche(e|s|es|er|en|em)?|fraiches|fresh(e|s|es|er|en|em)?|frisch(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(fruite(e|s|es|er|en|em)?|fruity(e|s|es|er|en|em)?|fruchtig(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Gourmand",
+    "pattern": "\\b(gourmand(e|s|es|er|en|em)?|indulgent(e|s|es|er|en|em)?|genussvoll(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Hespéridé",
+    "pattern": "\\b(hesperide(e|s|es|er|en|em)?|hesperidic(e|s|es|er|en|em)?|hesperidisch(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Oriental",
+    "pattern": "\\b(oriental(e|s|es|er|en|em)?|oriental(e|s|es|er|en|em)?|orientalisch(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Propre",
+    "pattern": "\\b(propre(e|s|es|er|en|em)?|clean(e|s|es|er|en|em)?|sauber(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Salé",
+    "pattern": "\\b(sale(e|s|es|er|en|em)?|savoury(e|s|es|er|en|em)?|herzhaft(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Solaire",
+    "pattern": "\\b(solaire(e|s|es|er|en|em)?|solar(e|s|es|er|en|em)?|sonnig(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Tropical",
+    "pattern": "\\b(tropical(e|s|es|er|en|em)?|tropical(e|s|es|er|en|em)?|tropisch(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Végétal",
+    "pattern": "\\b(vegetal(e|s|es|er|en|em)?|plant\\-based(e|s|es|er|en|em)?|pflanzlich(e|s|es|er|en|em)?)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   }
+  ],
+  "ingredients": {
+   "flavor": {
+    "abricot": [
+     "Fruité"
+    ],
+    "almond": [
+     "Fruité",
+     "Gourmand"
+    ],
+    "amande": [
+     "Fruité",
+     "Gourmand"
+    ],
+    "amarena": [
+     "Fruité"
+    ],
+    "amere": [
+     "Fruité"
+    ],
+    "ananas": [
+     "Tropical"
+    ],
+    "apricot": [
+     "Fruité"
+    ],
+    "aprikos": [
+     "Fruité"
+    ],
+    "aprikose": [
+     "Fruité"
+    ],
+    "avoine": [
+     "Végétal"
+    ],
+    "barbecu": [
+     "Salé"
+    ],
+    "barbecue": [
+     "Salé"
+    ],
+    "based": [
+     "Végétal"
+    ],
+    "beech": [
+     "Salé"
+    ],
+    "beurre": [
+     "Gourmand"
+    ],
+    "biscuit": [
+     "Gourmand"
+    ],
+    "bitter": [
+     "Fruité"
+    ],
+    "bittermandel": [
+     "Fruité"
+    ],
+    "black": [
+     "Fruité"
+    ],
+    "blackcurrant": [
+     "Fruité"
+    ],
+    "blanch": [
+     "Fruité"
+    ],
+    "blanche": [
+     "Fruité"
+    ],
+    "boisee": [
+     "Gourmand"
+    ],
+    "bourbon": [
+     "Gourmand"
+    ],
+    "buchenrauch": [
+     "Salé"
+    ],
+    "butter": [
+     "Gourmand"
+    ],
+    "cacao": [
+     "Gourmand"
+    ],
+    "caramel": [
+     "Gourmand"
+    ],
+    "cassis": [
+     "Fruité"
+    ],
+    "cereal": [
+     "Végétal"
+    ],
+    "cereale": [
+     "Végétal"
+    ],
+    "cerise": [
+     "Fruité"
+    ],
+    "cherry": [
+     "Fruité"
+    ],
+    "chocolat": [
+     "Gourmand"
+    ],
+    "citron": [
+     "Agrume"
+    ],
+    "cocoa": [
+     "Gourmand"
+    ],
+    "coconut": [
+     "Tropical"
+    ],
+    "cooked": [
+     "Gourmand"
+    ],
+    "cream": [
+     "Gourmand"
+    ],
+    "creamy": [
+     "Gourmand"
+    ],
+    "creme": [
+     "Gourmand"
+    ],
+    "cremeus": [
+     "Gourmand"
+    ],
+    "cremeuse": [
+     "Gourmand"
+    ],
+    "cremig": [
+     "Gourmand"
+    ],
+    "cremige": [
+     "Gourmand"
+    ],
+    "dried": [
+     "Fruité"
+    ],
+    "erdbeer": [
+     "Fruité"
+    ],
+    "erdbeere": [
+     "Fruité"
+    ],
+    "eucalyptus": [
+     "Frais"
+    ],
+    "eukalyptus": [
+     "Frais"
+    ],
+    "fleur": [
+     "Gourmand"
+    ],
+    "fraich": [
+     "Gourmand"
+    ],
+    "fraiche": [
+     "Gourmand"
+    ],
+    "frais": [
+     "Agrume"
+    ],
+    "fraise": [
+     "Fruité"
+    ],
+    "frambois": [
+     "Fruité"
+    ],
+    "framboise": [
+     "Fruité"
+    ],
+    "fresh": [
+     "Agrume",
+     "Gourmand"
+    ],
+    "frisch": [
+     "Gourmand"
+    ],
+    "frische": [
+     "Gourmand"
+    ],
+    "frischer": [
+     "Agrume"
+    ],
+    "froid": [
+     "Frais"
+    ],
+    "fruit": [
+     "Fruité"
+    ],
+    "fruits": [
+     "Fruité"
+    ],
+    "fumee": [
+     "Salé"
+    ],
+    "gekochtes": [
+     "Gourmand"
+    ],
+    "gerostet": [
+     "Gourmand",
+     "Tropical"
+    ],
+    "gerostete": [
+     "Gourmand",
+     "Tropical"
+    ],
+    "gerosteter": [
+     "Gourmand"
+    ],
+    "getreidenot": [
+     "Végétal"
+    ],
+    "getreidenote": [
+     "Végétal"
+    ],
+    "getrocknet": [
+     "Fruité"
+    ],
+    "getrocknete": [
+     "Fruité"
+    ],
+    "gingembr": [
+     "Agrume"
+    ],
+    "gingembre": [
+     "Agrume"
+    ],
+    "ginger": [
+     "Agrume"
+    ],
+    "glacial": [
+     "Frais"
+    ],
+    "glaciale": [
+     "Frais"
+    ],
+    "grilled": [
+     "Salé"
+    ],
+    "grillnot": [
+     "Salé"
+    ],
+    "grillnote": [
+     "Salé"
+    ],
+    "haselnuss": [
+     "Gourmand"
+    ],
+    "hazelnut": [
+     "Gourmand"
+    ],
+    "hetre": [
+     "Salé"
+    ],
+    "himbeer": [
+     "Fruité"
+    ],
+    "himbeere": [
+     "Fruité"
+    ],
+    "holzig": [
+     "Gourmand"
+    ],
+    "holzige": [
+     "Gourmand"
+    ],
+    "honey": [
+     "Fruité"
+    ],
+    "honig": [
+     "Fruité"
+    ],
+    "ingwer": [
+     "Agrume"
+    ],
+    "johannisbeer": [
+     "Fruité"
+    ],
+    "johannisbeere": [
+     "Fruité"
+    ],
+    "kakao": [
+     "Gourmand"
+    ],
+    "karamell": [
+     "Gourmand"
+    ],
+    "kokosnuss": [
+     "Tropical"
+    ],
+    "kuhleffekt": [
+     "Frais"
+    ],
+    "lactee": [
+     "Végétal"
+    ],
+    "leger": [
+     "Agrume",
+     "Fruité"
+    ],
+    "leicht": [
+     "Gourmand"
+    ],
+    "lemon": [
+     "Agrume"
+    ],
+    "limett": [
+     "Agrume"
+    ],
+    "limette": [
+     "Agrume"
+    ],
+    "madagascar": [
+     "Gourmand"
+    ],
+    "madagaskar": [
+     "Gourmand"
+    ],
+    "mandel": [
+     "Gourmand"
+    ],
+    "mango": [
+     "Fruité"
+    ],
+    "mangue": [
+     "Fruité"
+    ],
+    "matcha": [
+     "Végétal"
+    ],
+    "meersalz": [
+     "Gourmand"
+    ],
+    "menthe": [
+     "Frais"
+    ],
+    "milchnot": [
+     "Végétal"
+    ],
+    "milchnote": [
+     "Végétal"
+    ],
+    "milde": [
+     "Végétal"
+    ],
+    "milky": [
+     "Végétal"
+    ],
+    "noire": [
+     "Fruité"
+    ],
+    "noisett": [
+     "Gourmand"
+    ],
+    "noisette": [
+     "Gourmand"
+    ],
+    "paprika": [
+     "Salé"
+    ],
+    "passion": [
+     "Fruité"
+    ],
+    "passionsfrucht": [
+     "Fruité"
+    ],
+    "peach": [
+     "Fruité"
+    ],
+    "peche": [
+     "Fruité"
+    ],
+    "peppermint": [
+     "Frais"
+    ],
+    "pfefferminz": [
+     "Frais"
+    ],
+    "pfefferminze": [
+     "Frais"
+    ],
+    "pfirsich": [
+     "Fruité"
+    ],
+    "pflanzlich": [
+     "Végétal"
+    ],
+    "pflanzliche": [
+     "Végétal"
+    ],
+    "pineappl": [
+     "Tropical"
+    ],
+    "pineapple": [
+     "Tropical"
+    ],
+    "plant": [
+     "Végétal"
+    ],
+    "poivre": [
+     "Frais"
+    ],
+    "poivree": [
+     "Frais"
+    ],
+    "pralin": [
+     "Gourmand"
+    ],
+    "praline": [
+     "Gourmand"
+    ],
+    "raspberry": [
+     "Fruité"
+    ],
+    "reife": [
+     "Fruité"
+    ],
+    "roasted": [
+     "Gourmand",
+     "Tropical"
+    ],
+    "rouges": [
+     "Fruité"
+    ],
+    "sahne": [
+     "Gourmand"
+    ],
+    "scharf": [
+     "Agrume"
+    ],
+    "scharfe": [
+     "Agrume"
+    ],
+    "schwarz": [
+     "Fruité"
+    ],
+    "schwarze": [
+     "Fruité"
+    ],
+    "schwarzkirsch": [
+     "Fruité"
+    ],
+    "schwarzkirsche": [
+     "Fruité"
+    ],
+    "smoke": [
+     "Salé"
+    ],
+    "strawberry": [
+     "Fruité"
+    ],
+    "sucre": [
+     "Agrume"
+    ],
+    "toasted": [
+     "Gourmand"
+    ],
+    "torrefi": [
+     "Gourmand"
+    ],
+    "torrefie": [
+     "Gourmand"
+    ],
+    "tropical": [
+     "Fruité"
+    ],
+    "tropicale": [
+     "Fruité"
+    ],
+    "tropisch": [
+     "Fruité"
+    ],
+    "tropische": [
+     "Fruité"
+    ],
+    "undergrowth": [
+     "Fruité"
+    ],
+    "vanill": [
+     "Gourmand"
+    ],
+    "vanilla": [
+     "Gourmand"
+    ],
+    "vanille": [
+     "Gourmand"
+    ],
+    "vegetal": [
+     "Végétal"
+    ],
+    "vegetale": [
+     "Végétal"
+    ],
+    "waldboden": [
+     "Fruité"
+    ],
+    "white": [
+     "Fruité"
+    ],
+    "woody": [
+     "Gourmand"
+    ],
+    "zeste": [
+     "Agrume"
+    ],
+    "zitronenschal": [
+     "Agrume"
+    ],
+    "zitronenschale": [
+     "Agrume"
+    ]
+   },
+   "fragrance": {
+    "agrumes": [
+     "Hespéridé"
+    ],
+    "aldehyd": [
+     "Propre"
+    ],
+    "aldehyde": [
+     "Propre"
+    ],
+    "aldehydes": [
+     "Propre"
+    ],
+    "algen": [
+     "Aquatique"
+    ],
+    "algue": [
+     "Aquatique"
+    ],
+    "almond": [
+     "Gourmand"
+    ],
+    "amande": [
+     "Gourmand"
+    ],
+    "amber": [
+     "Boisé",
+     "Oriental"
+    ],
+    "ambre": [
+     "Boisé",
+     "Oriental"
+    ],
+    "apfel": [
+     "Fruité"
+    ],
+    "apple": [
+     "Fruité"
+    ],
+    "baumwoll": [
+     "Propre"
+    ],
+    "baumwolle": [
+     "Propre"
+    ],
+    "bergamot": [
+     "Hespéridé"
+    ],
+    "bergamote": [
+     "Hespéridé"
+    ],
+    "bergamott": [
+     "Hespéridé"
+    ],
+    "bergamotte": [
+     "Hespéridé"
+    ],
+    "birne": [
+     "Fruité"
+    ],
+    "blanc": [
+     "Propre"
+    ],
+    "blatter": [
+     "Fruité"
+    ],
+    "blossom": [
+     "Floral"
+    ],
+    "blute": [
+     "Solaire"
+    ],
+    "brise": [
+     "Aquatique"
+    ],
+    "cachemir": [
+     "Oriental"
+    ],
+    "cachemire": [
+     "Oriental"
+    ],
+    "cashmer": [
+     "Oriental"
+    ],
+    "cashmere": [
+     "Oriental"
+    ],
+    "cedar": [
+     "Boisé"
+    ],
+    "cedre": [
+     "Boisé"
+    ],
+    "citron": [
+     "Hespéridé"
+    ],
+    "clair": [
+     "Boisé"
+    ],
+    "clean": [
+     "Frais",
+     "Propre"
+    ],
+    "coconut": [
+     "Solaire"
+    ],
+    "concombr": [
+     "Frais"
+    ],
+    "concombre": [
+     "Frais"
+    ],
+    "coton": [
+     "Propre"
+    ],
+    "cotton": [
+     "Propre"
+    ],
+    "croquant": [
+     "Fruité"
+    ],
+    "croquante": [
+     "Fruité"
+    ],
+    "cucumber": [
+     "Frais"
+    ],
+    "degraissant": [
+     "Hespéridé"
+    ],
+    "dried": [
+     "Aromatique"
+    ],
+    "driftwood": [
+     "Aquatique"
+    ],
+    "echter": [
+     "Aromatique"
+    ],
+    "eclat": [
+     "Hespéridé"
+    ],
+    "encens": [
+     "Boisé"
+    ],
+    "feuilles": [
+     "Fruité"
+    ],
+    "fleur": [
+     "Floral",
+     "Solaire"
+    ],
+    "floral": [
+     "Floral"
+    ],
+    "flotte": [
+     "Aquatique"
+    ],
+    "flower": [
+     "Solaire"
+    ],
+    "fraicheur": [
+     "Propre"
+    ],
+    "getrocknet": [
+     "Aromatique"
+    ],
+    "getrocknete": [
+     "Aromatique"
+    ],
+    "grapefruit": [
+     "Hespéridé"
+    ],
+    "green": [
+     "Frais",
+     "Fruité"
+    ],
+    "grune": [
+     "Fruité"
+    ],
+    "gruner": [
+     "Frais",
+     "Fruité"
+    ],
+    "gurke": [
+     "Frais"
+    ],
+    "herbes": [
+     "Aromatique"
+    ],
+    "herbs": [
+     "Aromatique"
+    ],
+    "honey": [
+     "Floral"
+    ],
+    "honig": [
+     "Floral"
+    ],
+    "hypoallergeniqu": [
+     "Frais"
+    ],
+    "hypoallergenique": [
+     "Frais"
+    ],
+    "incens": [
+     "Boisé"
+    ],
+    "incense": [
+     "Boisé"
+    ],
+    "kaschmirholz": [
+     "Oriental"
+    ],
+    "kokosnuss": [
+     "Solaire"
+    ],
+    "krauter": [
+     "Aromatique"
+    ],
+    "lavand": [
+     "Aromatique"
+    ],
+    "lavande": [
+     "Aromatique"
+    ],
+    "lavendel": [
+     "Aromatique"
+    ],
+    "lavender": [
+     "Aromatique"
+    ],
+    "leather": [
+     "Boisé"
+    ],
+    "leaves": [
+     "Fruité"
+    ],
+    "leder": [
+     "Boisé"
+    ],
+    "leger": [
+     "Boisé"
+    ],
+    "lemon": [
+     "Hespéridé"
+    ],
+    "limett": [
+     "Hespéridé"
+    ],
+    "limette": [
+     "Hespéridé"
+    ],
+    "linge": [
+     "Propre"
+    ],
+    "lumineus": [
+     "Floral"
+    ],
+    "lumineuse": [
+     "Floral"
+    ],
+    "maiglockchen": [
+     "Propre"
+    ],
+    "mandarin": [
+     "Hespéridé"
+    ],
+    "mandarine": [
+     "Hespéridé"
+    ],
+    "mandel": [
+     "Gourmand"
+    ],
+    "marine": [
+     "Aquatique"
+    ],
+    "marines": [
+     "Aquatique"
+    ],
+    "meeresnoten": [
+     "Aquatique"
+    ],
+    "menthe": [
+     "Hespéridé"
+    ],
+    "minze": [
+     "Hespéridé"
+    ],
+    "monoi": [
+     "Solaire"
+    ],
+    "moschus": [
+     "Floral",
+     "Frais",
+     "Propre"
+    ],
+    "muguet": [
+     "Propre"
+    ],
+    "neroli": [
+     "Floral"
+    ],
+    "orange": [
+     "Floral"
+    ],
+    "orangenblut": [
+     "Floral"
+    ],
+    "orangenblute": [
+     "Floral"
+    ],
+    "oranger": [
+     "Floral"
+    ],
+    "pamplemouss": [
+     "Hespéridé"
+    ],
+    "pamplemousse": [
+     "Hespéridé"
+    ],
+    "patchouli": [
+     "Oriental"
+    ],
+    "patschuli": [
+     "Oriental"
+    ],
+    "peony": [
+     "Floral"
+    ],
+    "pfingstros": [
+     "Floral"
+    ],
+    "pfingstrose": [
+     "Floral"
+    ],
+    "pivoin": [
+     "Floral"
+    ],
+    "pivoine": [
+     "Floral"
+    ],
+    "poire": [
+     "Fruité"
+    ],
+    "pomme": [
+     "Fruité"
+    ],
+    "propre": [
+     "Frais",
+     "Propre"
+    ],
+    "provenc": [
+     "Aromatique"
+    ],
+    "provence": [
+     "Aromatique"
+    ],
+    "reconfort": [
+     "Gourmand"
+    ],
+    "romarin": [
+     "Aromatique"
+    ],
+    "rosemary": [
+     "Aromatique"
+    ],
+    "rosmarin": [
+     "Aromatique"
+    ],
+    "sandalwood": [
+     "Boisé"
+    ],
+    "sandelholz": [
+     "Boisé"
+    ],
+    "santal": [
+     "Boisé"
+    ],
+    "sauber": [
+     "Propre"
+    ],
+    "saubere": [
+     "Propre"
+    ],
+    "sauberer": [
+     "Frais"
+    ],
+    "seaweed": [
+     "Aquatique"
+    ],
+    "seches": [
+     "Aromatique"
+    ],
+    "tiare": [
+     "Solaire"
+    ],
+    "tonka": [
+     "Gourmand"
+    ],
+    "tonkabohn": [
+     "Gourmand"
+    ],
+    "tonkabohne": [
+     "Gourmand"
+    ],
+    "treibholz": [
+     "Aquatique"
+    ],
+    "valley": [
+     "Propre"
+    ],
+    "vanill": [
+     "Gourmand",
+     "Oriental",
+     "Solaire"
+    ],
+    "vanilla": [
+     "Gourmand",
+     "Oriental",
+     "Solaire"
+    ],
+    "vanille": [
+     "Gourmand",
+     "Oriental",
+     "Solaire"
+    ],
+    "velours": [
+     "Floral"
+    ],
+    "verte": [
+     "Fruité"
+    ],
+    "vertes": [
+     "Fruité"
+    ],
+    "vetiver": [
+     "Boisé"
+    ],
+    "vraie": [
+     "Aromatique"
+    ],
+    "weicher": [
+     "Boisé",
+     "Floral"
+    ],
+    "weihrauch": [
+     "Boisé"
+    ],
+    "white": [
+     "Propre"
+    ],
+    "zeder": [
+     "Boisé"
+    ],
+    "zitron": [
+     "Hespéridé"
+    ],
+    "zitrone": [
+     "Hespéridé"
+    ]
+   }
+  },
+  "ingredient_rule": {
+   "min_length": 5,
+   "compound_min_rest": 4
   }
  },
  "products": {
