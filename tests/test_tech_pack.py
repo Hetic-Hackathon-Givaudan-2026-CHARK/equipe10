@@ -48,7 +48,7 @@ def test_produits_cites_presents_dans_le_catalogue():
 
 def test_conversation_identique_a_l_agent_precompile():
     fresh = precompile_agent.build()
-    for key in ("root", "entries", "nodes", "translations"):
+    for key in ("root", "entries", "nodes", "translations", "brief_cues"):
         assert PACK["conversation"][key] == json.loads(json.dumps(fresh[key])), \
             "Lancer python export_tech_pack.py (version complète)"
 
@@ -103,6 +103,6 @@ def test_brief_sans_rapport_sans_repli():
 
 
 def test_version_et_historique():
-    assert PACK["pack_version"] == export_tech_pack.PACK_VERSION == "1.1"
-    assert [entry["version"] for entry in PACK["changelog"]] == ["1.0", "1.1"]
-    assert PACK["conversation"]["format_version"] == "1.1"
+    assert PACK["pack_version"] == export_tech_pack.PACK_VERSION == "1.2"
+    assert [entry["version"] for entry in PACK["changelog"]] == ["1.0", "1.1", "1.2"]
+    assert PACK["conversation"]["format_version"] == "1.2"

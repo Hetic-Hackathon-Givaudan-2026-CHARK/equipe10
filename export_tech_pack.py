@@ -31,7 +31,7 @@ import precompile_agent
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "data" / "export" / "chark_data_pack.json"
-PACK_VERSION = "1.1"
+PACK_VERSION = "1.2"
 # Historique des versions du pack : l'application note la version qu'elle embarque.
 PACK_CHANGELOG = [
     {"version": "1.0", "date": "2026-12-02",
@@ -44,6 +44,12 @@ PACK_CHANGELOG = [
                 "sucrosité. Recherche V2.3 (produit fini, profil et ingrédient cités, dans les trois langues). "
                 "search_cache non filtré par client : à passer par keepForClient. Texte des sources coupé "
                 "à 400 caractères."},
+    {"version": "1.2", "date": "2026-12-03",
+     "changes": "conversation.brief_cues : règles qui pré-remplissent les réponses du pack à partir du brief "
+                "(masquant, procédé, allergènes, certification, naturalité, intensité, marché, profil, "
+                "ingrédients), en français, anglais et allemand ; l'application ne repose plus une question "
+                "à laquelle le brief répond déjà. Lecture du masquant (« avec un masquant », « arrière-goût ») "
+                "et mots descriptifs (« amertume ») exclus des ingrédients."},
 ]
 TOP_K = 10  # comme l'application (api/src/data.ts : top_k 10)
 TEXT_LIMIT = 400
@@ -251,7 +257,7 @@ def main() -> None:
         "models": {"embeddings": config.EMBED_MODEL, "rerank": config.RERANK, "top_k": TOP_K},
         "search_cache": search_cache(),
         "conversation": {k: conversation[k] for k in ("format_version", "languages", "root", "entries", "nodes",
-                                                       "translations", "evidence", "settings")},
+                                                       "translations", "brief_cues", "evidence", "settings")},
         "catalogue": catalogue(),
         "references": {
             "applications": json.loads((ROOT / "data" / "reference" / "applications.json").read_text(encoding="utf-8")),

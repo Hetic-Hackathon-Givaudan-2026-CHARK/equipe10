@@ -600,12 +600,12 @@ def step(universe: str | None = None, application: str | None = None,
     if lang not in LANGS:
         lang = "fr"
     answers = dict(answers or {})
+    prefilled: dict[str, str] = {}
     if brief:
         parsed = parse_brief(brief)
         universe = universe or parsed["universe"]
         application = application or parsed["application"]
-        for key, value in parsed["answers"].items():
-            answers.setdefault(key, value)
+        prefilled = {k: v for k, v in parsed["answers"].items() if k not in answers}
 
     if universe not in UNIVERSE_LABELS:
         return {
@@ -642,6 +642,13 @@ def step(universe: str | None = None, application: str | None = None,
         }
 
     ctx = {"universe": universe, "application": application, "lang": lang}
+    # Une réponse lue dans le brief n'est gardée que si c'est une option de la question
+    # pour ce produit ; sinon la question sera posée (pas d'orientation expert à tort).
+    pool = [p for p in products().values() if p["universe"] == universe and not is_complement(p)]
+    for key, value in prefilled.items():
+        question = QUESTION_BY_KEY.get(key)
+        if question and question.applies(ctx) and value in {o.value for o in question.options(pool, ctx)}:
+            answers[key] = value
     start = candidates_for(universe, application)
     candidates, blocking = _filter(start, answers, ctx)
     if not start or blocking:
@@ -872,6 +879,10 @@ PROCESS_WORDS = {
     "edulcorants": r"edulcorant|stevia|sucralose|sweetener|susstoff",
 }
 FAMILY_EXTRA_FORMS = {"Frais": ["fraiche", "fraiches", "fresh", "frisch"]}
+# Masquant d'arrière-goût de protéine : refus explicite d'abord, puis demande.
+MASKING_NO = r"sans masquant|pas de masquant|no mask|without mask|ohne maskier"
+MASKING_YES = (r"masquant|masquer|arriere[- ]gout|amertume des proteines|masking|\bmask\b|aftertaste"
+               r"|bitterness of (the )?protein|maskier|nachgeschmack")
 NATURAL_100 = r"100 ?% (naturel|natural|naturlich)"
 NATURAL = r"\bnaturel|\bnatural\b|\bnaturlich"
 INTENSE = r"longue tenue|remanen|intense|puissant|long[- ]lasting|\bstrong\b|langanhaltend|intensiv|kraftig"
@@ -923,49 +934,17 @@ def parse_brief(brief: str) -> dict:
                 universe, application = u, label
                 break
 
-    answers: dict[str, str] = {}
-    for allergen, pattern in FOOD_ALLERGEN_FREE.items():
-        if re.search(pattern, text):
-            answers["allergenes"] = allergen
-            break
-    if universe == "fragrance" and re.search(FRAGRANCE_ALLERGEN_FREE, text):
-        answers["allergenes"] = "aucun_declare"
-    for cert, pattern in CERTIFICATION_WORDS.items():
-        if re.search(pattern, text):
-            answers["certification"] = cert
-            break
-    for process, pattern in PROCESS_WORDS.items():
-        if re.search(pattern, text):
-            answers["procede"] = process
-            break
-    if re.search(NATURAL_100, text):
-        answers["naturalite"] = "100"
-    elif universe == "flavor" and re.search(NATURAL, text):
-        answers["naturalite"] = "naturel"
-    if re.search(INTENSE, text):
-        answers["intensite"] = "forte"
-    elif re.search(SUBTLE, text):
-        answers["intensite"] = "faible"
-    for country in sorted({m for p in products().values() for m in markets(p)}):
-        if any(re.search(rf"\b{re.escape(name)}\b", text) for name in _variants("country", country)):
-            answers["marche"] = country
-            break
-    pool = [p for p in products().values() if (not universe or p["universe"] == universe) and not is_complement(p)]
-    for family in sorted({p["family"] for p in pool}):
-        # Mot entier, accords admis (« florale », « fruchtiges ») ; un mot finissant par « s »
-        # n'en prend pas (« fraise » n'est pas « frais », dont le féminin est « fraîche »).
-        names = _variants("family", family) + FAMILY_EXTRA_FORMS.get(family, [])
-        if any(re.search(rf"\b{re.escape(name)}{'' if name.endswith('s') else '(e|s|es|er|en|em)?'}\b", text)
-               for name in names):
-            answers["profil"] = family
-            break
-    else:
-        # Un ingrédient cité (« vanille », « mango », « Lavendel ») désigne une famille s'il
-        # n'appartient qu'à des références de la même famille (profils des trois langues).
-        families = {p["family"] for p in pool if p["product_id"] in ingredient_matches(brief)}
-        if len(families) == 1:
-            answers["profil"] = families.pop()
+    answers = apply_brief_cues(brief, universe, brief_cues())
     return {"universe": universe, "application": application, "answers": answers}
+
+
+# Mots des profils qui décrivent une sensation, pas un ingrédient : « amertume » ne
+# désigne pas la famille Agrume parce que Citron Yuzu a une « amertume douce ».
+DESCRIPTOR_WORDS = {
+    "amertume", "acidite", "legere", "douce", "notes", "effet", "discret", "grillee", "piquant",
+    "bitterness", "acidity", "light", "gentle", "slight", "effect", "subtle", "spiciness", "cooling",
+    "bitterkeit", "saure", "leichte", "leichter", "leichtes", "sanfte", "dezenter", "schaerfe", "kuehleffekt",
+}
 
 
 @lru_cache(maxsize=1)
@@ -981,7 +960,7 @@ def _ingredients() -> dict[str, set[str]]:
             continue
         profiles = [p["name"], p["profile"]] + [
             _translations()["profile"][p["product_id"]][lang] for lang in ("en", "de")]
-        words = set(re.findall(r"[a-z]{5,}", plain(" ".join(profiles))))
+        words = set(re.findall(r"[a-z]{5,}", plain(" ".join(profiles)))) - DESCRIPTOR_WORDS
         result[p["product_id"]] = words | {w[:-1] for w in words if w.endswith("e") and len(w) >= 7}
     return result
 
@@ -1014,3 +993,99 @@ def answer_errors(universe: str | None, application: str | None, answers: dict[s
         if value not in values:
             errors.append(f"Réponse inconnue « {value} » pour « {key} » : {', '.join(values)}.")
     return errors
+
+
+# ---------------------------------------------------------------------------
+# Règles de lecture d'un brief, sous forme de données (livrées à l'application)
+# ---------------------------------------------------------------------------
+
+UNKNOWN = "unknown"
+
+
+@lru_cache(maxsize=1)
+def brief_cues() -> dict:
+    """Les règles qui pré-remplissent les réponses à partir d'un brief, en données.
+
+    parse_brief les applique ; le pack de données les livre à l'application pour qu'elle
+    ne repose pas une question à laquelle le brief répond déjà. Expressions régulières
+    compatibles JavaScript, appliquées au texte en minuscules sans accents.
+
+    - `rules` : pour chaque clé, la première règle de la liste qui s'applique à l'univers
+      du brief (`universes`, `unknown` = univers pas encore connu) et dont `pattern`
+      trouve une correspondance donne la réponse ; les règles suivantes de cette clé sont
+      ignorées.
+    - Une réponse pré-remplie qui n'est pas une option de la question pour le produit
+      choisi (« édulcorants » pour une boisson protéinée) est ignorée : la question est
+      alors posée normalement.
+    - `ingredients` : si aucune règle n'a donné le profil, chaque mot du brief (5 lettres
+      et plus) égal à un ingrédient, ou mot composé qui commence par lui suivi de 4 lettres
+      au moins, désigne ses familles ; le profil est retenu s'il n'y en a qu'une.
+    """
+    both = ["flavor", "fragrance", UNKNOWN]
+    rules = [{"key": "masquant", "value": "non", "pattern": MASKING_NO, "universes": ["flavor", UNKNOWN]},
+             {"key": "masquant", "value": "oui", "pattern": MASKING_YES, "universes": ["flavor", UNKNOWN]},
+             {"key": "allergenes", "value": "aucun_declare", "pattern": FRAGRANCE_ALLERGEN_FREE,
+              "universes": ["fragrance"]}]
+    rules += [{"key": "allergenes", "value": allergen, "pattern": pattern, "universes": ["flavor", UNKNOWN]}
+              for allergen, pattern in FOOD_ALLERGEN_FREE.items()]
+    # Chaque réponse n'existe que dans l'univers où la question la propose.
+    cert_universes = {"vegan": both, "ecolabel": ["fragrance", UNKNOWN]}
+    rules += [{"key": "certification", "value": cert, "pattern": pattern,
+               "universes": cert_universes.get(cert, ["flavor", UNKNOWN])}
+              for cert, pattern in CERTIFICATION_WORDS.items()]
+    rules += [{"key": "procede", "value": process, "pattern": pattern, "universes": ["flavor", UNKNOWN]}
+              for process, pattern in PROCESS_WORDS.items()]
+    # « 100 % naturel » : mention d'étiquette pour un arôme ; pour une fragrance, l'option
+    # la plus exigeante du catalogue est « au moins 50 % d'origine naturelle ».
+    rules += [{"key": "naturalite", "value": "100", "pattern": NATURAL_100, "universes": ["flavor", UNKNOWN]},
+              {"key": "naturalite", "value": "50", "pattern": NATURAL_100, "universes": ["fragrance"]},
+              {"key": "naturalite", "value": "naturel", "pattern": NATURAL, "universes": ["flavor"]},
+              {"key": "intensite", "value": "forte", "pattern": INTENSE, "universes": both},
+              {"key": "intensite", "value": "faible", "pattern": SUBTLE, "universes": both}]
+    for country in sorted({m for p in products().values() for m in markets(p)}):
+        names = "|".join(re.escape(name) for name in _variants("country", country))
+        rules.append({"key": "marche", "value": country, "pattern": rf"\b({names})\b", "universes": both})
+    pool = [p for p in products().values() if not is_complement(p)]
+    for family in sorted({p["family"] for p in pool}):
+        universes = sorted({p["universe"] for p in pool if p["family"] == family}) + [UNKNOWN]
+        names = _variants("family", family) + FAMILY_EXTRA_FORMS.get(family, [])
+        alternatives = "|".join(
+            rf"{re.escape(name)}{'' if name.endswith('s') else '(e|s|es|er|en|em)?'}" for name in names)
+        rules.append({"key": "profil", "value": family, "pattern": rf"\b({alternatives})\b",
+                      "universes": universes})
+    ingredients: dict[str, dict[str, list[str]]] = {"flavor": {}, "fragrance": {}}
+    for pid, stems in _ingredients().items():
+        product = products()[pid]
+        for stem in stems:
+            families = ingredients[product["universe"]].setdefault(stem, [])
+            if product["family"] not in families:
+                families.append(product["family"])
+    return {
+        "normalize": "minuscules, sans accents (NFD puis suppression des diacritiques)",
+        "rules": rules,
+        "ingredients": {u: {stem: sorted(f) for stem, f in sorted(m.items())} for u, m in ingredients.items()},
+        "ingredient_rule": {"min_length": 5, "compound_min_rest": 4},
+    }
+
+
+def apply_brief_cues(brief: str, universe: str | None, cues: dict) -> dict[str, str]:
+    """Implémentation de référence des règles `brief_cues` (l'application fait de même)."""
+    text = plain(brief)
+    scope = universe or UNKNOWN
+    answers: dict[str, str] = {}
+    for rule in cues["rules"]:
+        if rule["key"] in answers or scope not in rule["universes"]:
+            continue
+        if re.search(rule["pattern"], text):
+            answers[rule["key"]] = rule["value"]
+    if "profil" not in answers:
+        minimum, rest = cues["ingredient_rule"]["min_length"], cues["ingredient_rule"]["compound_min_rest"]
+        words = set(re.findall(rf"[a-z]{{{minimum},}}", text))
+        families: set[str] = set()
+        for u in ([universe] if universe else ["flavor", "fragrance"]):
+            for stem, stem_families in cues["ingredients"][u].items():
+                if any(word == stem or (word.startswith(stem) and len(word) - len(stem) >= rest) for word in words):
+                    families.update(stem_families)
+        if len(families) == 1:
+            answers["profil"] = families.pop()
+    return answers

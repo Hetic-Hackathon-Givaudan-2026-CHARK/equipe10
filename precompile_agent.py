@@ -31,7 +31,8 @@ import app_applications
 
 OUTPUT = Path(__file__).resolve().parent / "data" / "agent" / "agent_precompile.json"
 # 1.1 : textes en anglais et en allemand (translations), question de sucrosité, profil sensoriel.
-FORMAT_VERSION = "1.1"
+# 1.2 : brief_cues (règles qui pré-remplissent les réponses à partir du brief).
+FORMAT_VERSION = "1.2"
 
 
 def _node_id(universe, application, answers) -> str:
@@ -191,6 +192,7 @@ def build(llm: bool = False, previous: dict | None = None) -> dict:
         "entries": entries,
         "nodes": nodes,
         "translations": translations,
+        "brief_cues": agent.brief_cues(),
         "products": sheets,
         "evidence": {
             "samples_sent": stats["sent"],

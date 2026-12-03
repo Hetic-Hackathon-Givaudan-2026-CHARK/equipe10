@@ -309,3 +309,55 @@ def test_api_brief_et_reponses_ensemble(client):
     body = {"brief": "Je cherche un arôme mangue pour une boisson protéinée", "answers": {"masquant": "oui"}}
     response = client.post("/agent/next", json=body)
     assert response.status_code == 200 and response.json()["type"] in {"question", "result", "expert"}
+
+
+# --- Règles de lecture du brief livrées à l'application (brief_cues) ---
+
+BRIEF_MASQUANT = "Je cherche un arôme fruité pour une boisson protéinée pasteurisée, avec un masquant pour l'arrière-goût de protéine"
+
+
+def test_brief_avec_masquant_ne_repose_pas_la_question():
+    parsed = agent.parse_brief(BRIEF_MASQUANT)
+    assert parsed["answers"] == {"masquant": "oui", "procede": "chaleur", "profil": "Fruité"}
+    node = agent.step(brief=BRIEF_MASQUANT)
+    assert node.get("key") != "masquant"
+    assert agent.parse_brief("A mango protein shake, no masking agent needed")["answers"]["masquant"] == "non"
+    assert agent.parse_brief("Ein Proteinshake mit Maskierer gegen Nachgeschmack")["answers"]["masquant"] == "oui"
+
+
+def test_amertume_n_est_pas_un_ingredient():
+    answers = agent.parse_brief("Quel arôme utiliser pour masquer l'amertume des protéines dans un shake ?")["answers"]
+    assert "profil" not in answers
+
+
+def test_regles_compatibles_javascript():
+    cues = agent.brief_cues()
+    for rule in cues["rules"]:
+        re.compile(rule["pattern"])
+        # Ni groupe nommé Python, ni syntaxe propre à Python.
+        assert "(?P" not in rule["pattern"] and "(?#" not in rule["pattern"], rule
+        assert rule["universes"] and set(rule["universes"]) <= {"flavor", "fragrance", "unknown"}
+
+
+def test_regles_donnent_les_reponses_du_pack():
+    # Chaque valeur pré-remplie est une option qui existe dans le pack pour cette question.
+    pool = {u: [p for p in agent.products().values() if p["universe"] == u and not agent.is_complement(p)]
+            for u in ("flavor", "fragrance")}
+    for rule in agent.brief_cues()["rules"]:
+        question = agent.QUESTION_BY_KEY[rule["key"]]
+        for universe in rule["universes"]:
+            if universe == "unknown":
+                continue
+            # Options de la question pour au moins un produit fini de cet univers.
+            values = set()
+            for application in [o["value"] for o in agent.application_options(universe)] + ["autre:chips"]:
+                ctx = {"universe": universe, "application": application, "lang": "fr"}
+                values |= {o.value for o in question.options(pool[universe], ctx)}
+            assert rule["value"] in values, (rule["key"], rule["value"], universe)
+
+
+def test_reponse_du_brief_invalide_pour_le_produit_ignoree():
+    # « stévia » donne procede=edulcorants, qui n'est pas une option pour une boisson protéinée :
+    # la question est posée normalement, pas d'orientation expert à tort.
+    node = agent.step(brief="Une boisson protéinée à la mangue avec stévia")
+    assert node["type"] != "expert"
