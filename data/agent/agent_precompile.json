@@ -115460,9 +115460,270 @@
    {
     "key": "marche",
     "value": "Pays-Bas",
-    "pattern": "\\b(pays\\-bas|netherlands|niederlande)\\b",
+    "pattern": "\\b(pays-bas|netherlands|niederlande)\\b",
     "universes": [
      "flavor",
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(flv-201|pr-001|mangue passion)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Agrume",
+    "pattern": "\\b(flv-202|pr-002|citron gingembre)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Gourmand",
+    "pattern": "\\b(flv-203|pr-003|vanille bourbon creme)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(flv-204|pr-004|fraise des bois)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(flv-205|pr-005|fruits rouges vifs)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Gourmand",
+    "pattern": "\\b(flv-206|pr-006|chocolat noisette)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Gourmand",
+    "pattern": "\\b(flv-207|pr-007|vanille amande)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(flv-208|pr-008|peche abricot)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Gourmand",
+    "pattern": "\\b(flv-209|pr-009|caramel beurre sale)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Frais",
+    "pattern": "\\b(flv-210|pr-010|menthe glaciale)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Tropical",
+    "pattern": "\\b(flv-211|pr-011|coco ananas)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Agrume",
+    "pattern": "\\b(flv-212|pr-012|citron yuzu zero sucre)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(flv-213|pr-013|cerise amarena)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Végétal",
+    "pattern": "\\b(flv-215|pr-015|matcha lait d'avoine)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Salé",
+    "pattern": "\\b(flv-216|pr-016|fume barbecue)\\b",
+    "universes": [
+     "flavor",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Floral",
+    "pattern": "\\b(frg-101|pr-017|velours floral)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Boisé",
+    "pattern": "\\b(frg-102|pr-018|bois santal clair)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Hespéridé",
+    "pattern": "\\b(frg-103|pr-019|eclat agrumes)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Gourmand",
+    "pattern": "\\b(frg-104|pr-020|amande reconfort)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Propre",
+    "pattern": "\\b(frg-105|pr-021|fraicheur linge pur)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Aquatique",
+    "pattern": "\\b(frg-106|pr-022|brise marine)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Aromatique",
+    "pattern": "\\b(frg-107|pr-023|lavande de provence)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Floral",
+    "pattern": "\\b(frg-108|pr-024|fleur d'oranger lumineuse)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Boisé",
+    "pattern": "\\b(frg-109|pr-025|vetiver fume)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Frais",
+    "pattern": "\\b(frg-110|pr-026|the vert hypoallergenique)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Hespéridé",
+    "pattern": "\\b(frg-111|pr-027|citron vert degraissant)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Solaire",
+    "pattern": "\\b(frg-112|pr-028|coco monoi)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Oriental",
+    "pattern": "\\b(frg-113|pr-029|ambre cachemire)\\b",
+    "universes": [
+     "fragrance",
+     "unknown"
+    ]
+   },
+   {
+    "key": "profil",
+    "value": "Fruité",
+    "pattern": "\\b(frg-114|pr-030|pomme verte croquante)\\b",
+    "universes": [
      "fragrance",
      "unknown"
     ]
@@ -115599,7 +115860,7 @@
    {
     "key": "profil",
     "value": "Végétal",
-    "pattern": "\\b(vegetal(e|s|es|er|en|em)?|plant\\-based(e|s|es|er|en|em)?|pflanzlich(e|s|es|er|en|em)?)\\b",
+    "pattern": "\\b(vegetal(e|s|es|er|en|em)?|plant-based(e|s|es|er|en|em)?|pflanzlich(e|s|es|er|en|em)?)\\b",
     "universes": [
      "flavor",
      "unknown"

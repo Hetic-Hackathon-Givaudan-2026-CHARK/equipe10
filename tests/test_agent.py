@@ -361,3 +361,9 @@ def test_reponse_du_brief_invalide_pour_le_produit_ignoree():
     # la question est posée normalement, pas d'orientation expert à tort.
     node = agent.step(brief="Une boisson protéinée à la mangue avec stévia")
     assert node["type"] != "expert"
+
+
+def test_regles_compatibles_javascript_mode_unicode():
+    # Avec le drapeau « u » de JavaScript, « \- », « \  » ou « \' » sont des erreurs.
+    for rule in agent.brief_cues()["rules"]:
+        assert not re.search(r"\[- ']", rule["pattern"]), rule["pattern"]

@@ -110,3 +110,28 @@ def test_6b_lessive_propre(search):
 def test_masquant_accepte_peu_importe():
     node = agent.step("flavor", "Boisson protéinée")
     assert node["key"] == "masquant" and agent.ANY in [o["value"] for o in node["options"]]
+
+
+# --- Produit cité (capture du 3 décembre : « proche de Pêche Abricot FLV-208 ») ---
+
+PROCHE = "Je cherche quelque chose de proche de Pêche Abricot FLV-208."
+
+
+def test_produit_cite_donne_le_profil_et_l_univers():
+    parsed = agent.parse_brief(PROCHE)
+    assert parsed["universe"] == "flavor" and parsed["answers"]["profil"] == "Fruité"
+    assert any("flv-208" in r["pattern"] and r["value"] == "Fruité" for r in agent.brief_cues()["rules"])
+
+
+def test_produit_cite_pas_de_question_de_profil():
+    for application, first in (("Biscuit ou confiserie", "FLV-204"), ("Produit laitier", "FLV-208")):
+        answers, asked = {}, []
+        while True:
+            node = agent.step("flavor", application, answers, brief=PROCHE)
+            if node["type"] != "question":
+                break
+            asked.append(node["key"])
+            answers[node["key"]] = agent.ANY
+        assert "profil" not in asked, application
+        # Le produit cité d'abord s'il convient, sinon le plus proche au goût.
+        assert node["recommendations"][0]["reference"] == first, application
