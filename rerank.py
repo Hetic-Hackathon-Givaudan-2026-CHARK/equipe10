@@ -39,6 +39,8 @@ TYPE_BONUS = 0.1
 APPLICATION_BONUS = 0.15
 PROFILE_BONUS = 0.1
 INGREDIENT_BONUS = 0.05
+COMPLEMENT_BONUS = 0.1       # masquant demandé : il remonte, derrière l'arôme principal
+INCOMPATIBLE_PENALTY = 0.4   # fiche qui ne tient pas une contrainte du brief, s'il existe une alternative conforme
 # Nombre de caractères du début du document où une référence est « principale ».
 HEADER_LENGTH = 80
 
@@ -101,6 +103,10 @@ def rerank(question: str, candidates: list[dict], top_k: int) -> list[dict]:
                     bonus += PROFILE_BONUS
                 if product_id in catalogue["ingredient"]:
                     bonus += INGREDIENT_BONUS
+            if product_id in catalogue["complement"]:
+                bonus += COMPLEMENT_BONUS
+            if product_id in catalogue["incompatible"]:
+                bonus -= INCOMPATIBLE_PENALTY
         return candidate["score"] + bonus
 
     ranked = [dict(c, rank_score=round(boosted(c), 4)) for c in candidates]
@@ -120,10 +126,42 @@ def catalogue_match(question: str, references: set[str], intents: set[str]) -> d
     parsed = agent.parse_brief(question)
     if not parsed["application"]:
         return None
-    candidates = agent.candidates_for(parsed["universe"], parsed["application"])
-    profile = parsed["answers"].get("profil")
+    universe, answers = parsed["universe"], parsed["answers"]
+    candidates = agent.candidates_for(universe, parsed["application"])
+    profile = answers.get("profil")
+    ctx = {"universe": universe, "application": parsed["application"], "lang": "fr"}
+    pool = [p for p in agent.products().values() if p["universe"] == universe]
+    # Contraintes explicites du brief : une fiche qui ne les tient pas descend.
+    incompatible = set()
+    for key in ("allergenes", "certification"):
+        constraint = agent.QUESTION_BY_KEY[key]
+        option = next((o for o in constraint.options(pool, ctx) if o.value == answers.get(key)), None)
+        if option is not None and option.match is not None:
+            incompatible |= {p["product_id"] for p in pool if not option.match(p)}
+    # Une fiche incompatible ne descend que s'il existe une alternative conforme pour ce
+    # produit fini ; sinon (aucune bougie sans allergène, par exemple) le classement ne change
+    # pas : l'application signale la non-conformité et propose l'expert.
+    application_ids = {p["product_id"] for p in candidates}
+    if not application_ids - incompatible:
+        incompatible = set()
+    complement = ({p["product_id"] for p in pool if agent.is_complement(p)}
+                  if answers.get("masquant") == "oui" else set())
     return {
         "application": {p["product_id"] for p in candidates},
         "profile": {p["product_id"] for p in candidates if p["family"] == profile},
         "ingredient": agent.ingredient_matches(question),
+        "complement": complement,
+        "incompatible": incompatible,
     }
+
+
+def catalogue_targets(question: str) -> set[str]:
+    """Fiches que la recherche doit examiner même si la similarité ne les a pas retenues :
+    celles du produit fini et du profil cités (ou du produit fini seul s'il y en a peu),
+    et le masquant demandé. Ainsi un brief en anglais ou en allemand, ou une recherche sans
+    IA (mode léger), retrouve quand même les fiches que le catalogue désigne."""
+    catalogue = catalogue_match(question, question_references(question), question_intents(question))
+    if not catalogue:
+        return set()
+    targets = catalogue["profile"] or (catalogue["application"] if len(catalogue["application"]) <= 5 else set())
+    return (targets | catalogue["complement"]) - catalogue["incompatible"]

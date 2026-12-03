@@ -31,7 +31,7 @@ import precompile_agent
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "data" / "export" / "chark_data_pack.json"
-PACK_VERSION = "1.2"
+PACK_VERSION = "1.3"
 # Historique des versions du pack : l'application note la version qu'elle embarque.
 PACK_CHANGELOG = [
     {"version": "1.0", "date": "2026-12-02",
@@ -50,6 +50,12 @@ PACK_CHANGELOG = [
                 "ingrédients), en français, anglais et allemand ; l'application ne repose plus une question "
                 "à laquelle le brief répond déjà. Lecture du masquant (« avec un masquant », « arrière-goût ») "
                 "et mots descriptifs (« amertume ») exclus des ingrédients."},
+    {"version": "1.3", "date": "2026-12-03",
+     "changes": "Rapport de tests du 3 décembre : question du masquant avec « Je ne sais pas encore » ; "
+                "masquant compris sans le mot (« qui cache le goût de la protéine ») ; un profil lu dans le "
+                "brief qui n'existe pas pour le produit fini (« fraîche » pour une lessive) n'élimine plus tout. "
+                "search_cache recalculé avec la recherche V2.4 (fiches du catalogue ajoutées aux candidats, "
+                "masquant remonté, fiche incompatible avec une contrainte du brief jamais en tête)."},
 ]
 TOP_K = 10  # comme l'application (api/src/data.ts : top_k 10)
 TEXT_LIMIT = 400

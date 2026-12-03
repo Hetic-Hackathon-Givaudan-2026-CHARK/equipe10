@@ -426,7 +426,8 @@ def _sweetness_why(ctx: dict) -> str:
 
 def _masking_options(candidates: list[dict], ctx: dict) -> list[Option]:
     return [Option("oui", t(ctx["lang"], "opt_masquant_oui"), None),
-            Option("non", t(ctx["lang"], "opt_masquant_non"), None)]
+            Option("non", t(ctx["lang"], "opt_masquant_non"), None),
+            Option(ANY, t(ctx["lang"], "opt_masquant_any"), None)]
 
 
 QUESTIONS: list[Question] = [
@@ -601,8 +602,10 @@ def step(universe: str | None = None, application: str | None = None,
         lang = "fr"
     answers = dict(answers or {})
     prefilled: dict[str, str] = {}
+    brief_profile = None
     if brief:
         parsed = parse_brief(brief)
+        brief_profile = parsed["answers"].get("profil")
         universe = universe or parsed["universe"]
         application = application or parsed["application"]
         prefilled = {k: v for k, v in parsed["answers"].items() if k not in answers}
@@ -645,11 +648,24 @@ def step(universe: str | None = None, application: str | None = None,
     # Une réponse lue dans le brief n'est gardée que si c'est une option de la question
     # pour ce produit ; sinon la question sera posée (pas d'orientation expert à tort).
     pool = [p for p in products().values() if p["universe"] == universe and not is_complement(p)]
+    start = candidates_for(universe, application)
+    # « frais » sans famille Frais pour ce produit fini : on garde l'intention et on présente
+    # d'abord les références à la senteur fraîche (profil sensoriel), même si le client répond
+    # ensuite « peu importe » à la question du profil.
+    if brief_profile == "Frais" and not any(p["family"] == "Frais" for p in start):
+        ctx["prefer_fresh"] = True
     for key, value in prefilled.items():
         question = QUESTION_BY_KEY.get(key)
-        if question and question.applies(ctx) and value in {o.value for o in question.options(pool, ctx)}:
+        if not question or not question.applies(ctx):
+            continue
+        # Une contrainte (allergène, certification…) se vérifie sur tout l'univers : si aucune
+        # référence ne la tient, c'est un vrai besoin non couvert (expert). Une préférence
+        # (« fraîche », « intense »…) doit exister pour ce produit fini ; sinon on pose la
+        # question au lieu de tout éliminer.
+        scope = start if question.kind == "preference" else pool
+        if value in {o.value for o in question.options(scope, ctx)}:
             answers[key] = value
-    start = candidates_for(universe, application)
+
     candidates, blocking = _filter(start, answers, ctx)
     if not start or blocking:
         return _expert(ctx, start, answers)
@@ -732,9 +748,13 @@ def _lower_first(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
-def _rank(candidates: list[dict]) -> list[dict]:
+def _rank(candidates: list[dict], ctx: dict | None = None) -> list[dict]:
     order = {"disponible": 0, "restreint": 1, "developpement": 2}
-    return sorted(candidates, key=lambda p: (order[status_code(p)], p["lead_time_days"], p["moq_kg"], p["product_id"]))
+    fresh_first = bool(ctx and ctx.get("prefer_fresh"))
+    return sorted(candidates, key=lambda p: (
+        order[status_code(p)],
+        fresh_first and p["sensory"]["fraicheur_chaleur"] != 0,
+        p["lead_time_days"], p["moq_kg"], p["product_id"]))
 
 
 def _covered(key: str, answers: dict[str, str], recommended: list[dict], ctx: dict) -> bool:
@@ -774,7 +794,7 @@ def _qualification(answers: dict[str, str], recommended: list[dict], ctx: dict) 
 
 
 def _result(candidates: list[dict], answers: dict[str, str], ctx: dict, start_count: int) -> dict:
-    ranked = _rank(candidates)[:MAX_RESULTS]
+    ranked = _rank(candidates, ctx)[:MAX_RESULTS]
     qualification = _qualification(answers, ranked, ctx)
     result = {
         "type": "result",
@@ -882,7 +902,10 @@ FAMILY_EXTRA_FORMS = {"Frais": ["fraiche", "fraiches", "fresh", "frisch"]}
 # Masquant d'arrière-goût de protéine : refus explicite d'abord, puis demande.
 MASKING_NO = r"sans masquant|pas de masquant|no mask|without mask|ohne maskier"
 MASKING_YES = (r"masquant|masquer|arriere[- ]gout|amertume des proteines|masking|\bmask\b|aftertaste"
-               r"|bitterness of (the )?protein|maskier|nachgeschmack")
+               r"|bitterness of (the )?protein|maskier|nachgeschmack"
+               r"|(cache|couvre|neutralise|attenue)\w* (le |la |l')?(gout|amertume|note)s? (de |des |du )?(la |l')?protein"
+               r"|(hide|cover|neutrali[sz]e)\w* (the )?protein (taste|flavou?r|bitterness)"
+               r"|proteingeschmack (uberdeck|kaschier|neutralisier)")
 NATURAL_100 = r"100 ?% (naturel|natural|naturlich)"
 NATURAL = r"\bnaturel|\bnatural\b|\bnaturlich"
 INTENSE = r"longue tenue|remanen|intense|puissant|long[- ]lasting|\bstrong\b|langanhaltend|intensiv|kraftig"

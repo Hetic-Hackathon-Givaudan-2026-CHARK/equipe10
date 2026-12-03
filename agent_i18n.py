@@ -116,6 +116,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "de": "Ja: dem Muster einen Maskierer hinzufügen",
     },
     "opt_masquant_non": {"fr": "Non", "en": "No", "de": "Nein"},
+    "opt_masquant_any": {"fr": "Je ne sais pas encore", "en": "Not sure yet", "de": "Noch unklar"},
 
     # --- Procédé ---
     "q_procede_fragrance": {

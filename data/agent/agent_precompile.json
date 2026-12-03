@@ -1,5 +1,5 @@
 {
- "format_version": "1.2",
+ "format_version": "1.3",
  "generated_on": "2026-12-02",
  "description": "Agent de qualification du brief, précompilé : partir de « root » (ou d'une entrée par univers et produit fini), afficher la question, suivre « next » de l'option choisie, jusqu'à un nœud de type « result » (recommandations) ou « expert ». Données synthétiques ; allergènes : réglementation UE réelle.",
  "languages": [
@@ -139,6 +139,13 @@
      "count": 3,
      "expert": false,
      "next": "n83182c2d3a"
+    },
+    {
+     "value": "peu_importe",
+     "label": "Je ne sais pas encore",
+     "count": 3,
+     "expert": false,
+     "next": "n56004dfb41"
     }
    ],
    "remaining": 3
@@ -2220,6 +2227,1061 @@
    }
   },
   "n996d33aff1": {
+   "type": "result",
+   "summary": "3 références sur 3 répondent à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-006",
+     "reference": "FLV-206",
+     "name": "Chocolat Noisette",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 50
+     },
+     "explanation": "Chocolat Noisette (FLV-206) : cacao torréfié, noisette grillée, praliné. Dosage conseillé : 0,30 à 0,50 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (37 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné, biscuit, barre céréalière"
+      }
+     ],
+     "warnings": [
+      "Allergène à déclarer : fruits à coque (noisette)."
+     ],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-007",
+     "reference": "FLV-207",
+     "name": "Vanille Amande",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 0
+     },
+     "explanation": "Vanille Amande (FLV-207) : vanille crémeuse, amande, biscuit. Dosage conseillé : 0,20 à 0,30 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (33 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné"
+      }
+     ],
+     "warnings": [
+      "Diffusion restreinte : vente limitée à la France et à la Belgique, revue réglementaire en cours pour les autres pays.",
+      "Allergène à déclarer : fruits à coque (amande)."
+     ],
+     "orderable": false
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [
+     {
+      "criterion": "intensite",
+      "reworks": 3
+     }
+    ],
+    "message": "Les critères à l'origine de 6 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n56004dfb41": {
+   "type": "question",
+   "key": "procede",
+   "step": 2,
+   "max_steps": 3,
+   "question": "Comment votre produit (boisson protéinée) est-il fabriqué et conservé ?",
+   "why": "Dans nos projets, 2 des 9 échantillons à retoucher l'ont été pour un problème de procédé (« Trop acide en bouche et arrière-goût de protéine encore perceptible » ; « Bon goût dans la pâte crue, mais l'arôme s'affaiblit nettement après la cuisson à 190 °C »). La stabilité de chaque arôme (pH, chaleur, cuisson) est indiquée sur sa fiche.",
+   "options": [
+    {
+     "value": "chaleur",
+     "label": "Traitement thermique (pasteurisation, UHT)",
+     "count": 2,
+     "expert": false,
+     "next": "n288a0d73c6"
+    },
+    {
+     "value": "acide",
+     "label": "Boisson acidifiée, pH 3,5 ou moins",
+     "count": 1,
+     "expert": false,
+     "next": "n74c8307f9d"
+    },
+    {
+     "value": "peu_importe",
+     "label": "Aucune contrainte de fabrication particulière",
+     "count": 3,
+     "expert": false,
+     "next": "n96de2bfa61"
+    }
+   ],
+   "remaining": 3
+  },
+  "n288a0d73c6": {
+   "type": "question",
+   "key": "allergenes",
+   "step": 3,
+   "max_steps": 3,
+   "question": "Votre produit doit-il être exempt d'un allergène ?",
+   "why": "14 allergènes doivent être déclarés (règlement UE 1169/2011, annexe II). Un arôme sur support lacté rend tout le produit incompatible avec une allégation « sans lactose ».",
+   "options": [
+    {
+     "value": "lait",
+     "label": "Sans lait ni lactose",
+     "count": 2,
+     "expert": false,
+     "next": "n2671d3915f"
+    },
+    {
+     "value": "fruits_a_coque",
+     "label": "Sans fruits à coque",
+     "count": 1,
+     "expert": false,
+     "next": "n295b47490b"
+    },
+    {
+     "value": "gluten",
+     "label": "Sans gluten",
+     "count": 2,
+     "expert": false,
+     "next": "n18b8f4584c"
+    },
+    {
+     "value": "peu_importe",
+     "label": "Pas d'exclusion d'allergène",
+     "count": 2,
+     "expert": false,
+     "next": "n1eea8b9870"
+    }
+   ],
+   "remaining": 2
+  },
+  "n2671d3915f": {
+   "type": "result",
+   "summary": "2 références sur 3 répondent à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : traitement thermique (pasteurisation, UHT), sans lait ni lactose. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans lait ni lactose",
+       "detail": "aucun"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-006",
+     "reference": "FLV-206",
+     "name": "Chocolat Noisette",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 50
+     },
+     "explanation": "Chocolat Noisette (FLV-206) : cacao torréfié, noisette grillée, praliné. Répond à vos critères : traitement thermique (pasteurisation, UHT), sans lait ni lactose. Dosage conseillé : 0,30 à 0,50 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (37 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné, biscuit, barre céréalière"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "résiste à la cuisson jusqu'à 180 °C"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans lait ni lactose",
+       "detail": "fruits à coque (noisette)"
+      }
+     ],
+     "warnings": [
+      "Allergène à déclarer : fruits à coque (noisette)."
+     ],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [
+     {
+      "criterion": "intensite",
+      "reworks": 3
+     }
+    ],
+    "message": "Les critères à l'origine de 6 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n295b47490b": {
+   "type": "result",
+   "summary": "1 référence sur 3 répond à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : traitement thermique (pasteurisation, UHT), sans fruits à coque. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans fruits à coque",
+       "detail": "aucun"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "intensite",
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [],
+    "message": "Les critères à l'origine de 9 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n18b8f4584c": {
+   "type": "result",
+   "summary": "2 références sur 3 répondent à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : traitement thermique (pasteurisation, UHT), sans gluten. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans gluten",
+       "detail": "aucun"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-006",
+     "reference": "FLV-206",
+     "name": "Chocolat Noisette",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 50
+     },
+     "explanation": "Chocolat Noisette (FLV-206) : cacao torréfié, noisette grillée, praliné. Répond à vos critères : traitement thermique (pasteurisation, UHT), sans gluten. Dosage conseillé : 0,30 à 0,50 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (37 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné, biscuit, barre céréalière"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "résiste à la cuisson jusqu'à 180 °C"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans gluten",
+       "detail": "fruits à coque (noisette)"
+      }
+     ],
+     "warnings": [
+      "Allergène à déclarer : fruits à coque (noisette)."
+     ],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [
+     {
+      "criterion": "intensite",
+      "reworks": 3
+     }
+    ],
+    "message": "Les critères à l'origine de 6 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n1eea8b9870": {
+   "type": "result",
+   "summary": "2 références sur 3 répondent à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : traitement thermique (pasteurisation, UHT). Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-006",
+     "reference": "FLV-206",
+     "name": "Chocolat Noisette",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 50
+     },
+     "explanation": "Chocolat Noisette (FLV-206) : cacao torréfié, noisette grillée, praliné. Répond à vos critères : traitement thermique (pasteurisation, UHT). Dosage conseillé : 0,30 à 0,50 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (37 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné, biscuit, barre céréalière"
+      },
+      {
+       "criterion": "procede",
+       "label": "Traitement thermique (pasteurisation, UHT)",
+       "detail": "résiste à la cuisson jusqu'à 180 °C"
+      }
+     ],
+     "warnings": [
+      "Allergène à déclarer : fruits à coque (noisette)."
+     ],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [
+     {
+      "criterion": "intensite",
+      "reworks": 3
+     }
+    ],
+    "message": "Les critères à l'origine de 6 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n74c8307f9d": {
+   "type": "question",
+   "key": "certification",
+   "step": 3,
+   "max_steps": 3,
+   "question": "Votre produit doit-il porter une certification ?",
+   "why": "10 des 12 projets de notre historique exigeaient une certification : une référence non certifiée ne peut pas être retenue, même si le goût convient.",
+   "options": [
+    {
+     "value": "vegan",
+     "label": "Vegan",
+     "count": 1,
+     "expert": false,
+     "next": "nc8cfd609eb"
+    },
+    {
+     "value": "halal",
+     "label": "Halal",
+     "count": 1,
+     "expert": false,
+     "next": "n9b03dcc4d1"
+    },
+    {
+     "value": "casher",
+     "label": "Casher",
+     "count": 0,
+     "expert": true,
+     "next": "nddbb4710ed"
+    },
+    {
+     "value": "bio",
+     "label": "Bio",
+     "count": 0,
+     "expert": true,
+     "next": "na4d86141f5"
+    },
+    {
+     "value": "peu_importe",
+     "label": "Aucune certification exigée",
+     "count": 1,
+     "expert": false,
+     "next": "n739df43354"
+    }
+   ],
+   "remaining": 1
+  },
+  "nc8cfd609eb": {
+   "type": "result",
+   "summary": "1 référence sur 3 répond à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : boisson acidifiée, pH 3,5 ou moins, vegan. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Boisson acidifiée, pH 3,5 ou moins",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      },
+      {
+       "criterion": "certification",
+       "label": "Vegan",
+       "detail": "vegan, halal"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "intensite",
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [],
+    "message": "Les critères à l'origine de 9 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n9b03dcc4d1": {
+   "type": "result",
+   "summary": "1 référence sur 3 répond à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : boisson acidifiée, pH 3,5 ou moins, halal. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Boisson acidifiée, pH 3,5 ou moins",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      },
+      {
+       "criterion": "certification",
+       "label": "Halal",
+       "detail": "vegan, halal"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "intensite",
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [],
+    "message": "Les critères à l'origine de 9 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "nddbb4710ed": {
+   "type": "expert",
+   "summary": "Aucune référence ne réunit tous vos critères (boisson acidifiée, pH 3,5 ou moins, casher).",
+   "message": "Un expert Givaudan peut étudier une création sur mesure : votre brief et vos réponses lui sont transmis, sans échantillon commandé à l'aveugle.",
+   "unmet_reason": "certification",
+   "alternatives": [
+    {
+     "without": "certification",
+     "without_label": "Casher",
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "text": "Sans le critère « Casher », Mangue Passion (FLV-201) conviendrait."
+    }
+   ]
+  },
+  "na4d86141f5": {
+   "type": "expert",
+   "summary": "Aucune référence ne réunit tous vos critères (boisson acidifiée, pH 3,5 ou moins, bio).",
+   "message": "Un expert Givaudan peut étudier une création sur mesure : votre brief et vos réponses lui sont transmis, sans échantillon commandé à l'aveugle.",
+   "unmet_reason": "certification",
+   "alternatives": [
+    {
+     "without": "certification",
+     "without_label": "Bio",
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "text": "Sans le critère « Bio », Mangue Passion (FLV-201) conviendrait."
+    }
+   ]
+  },
+  "n739df43354": {
+   "type": "result",
+   "summary": "1 référence sur 3 répond à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : boisson acidifiée, pH 3,5 ou moins. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "procede",
+       "label": "Boisson acidifiée, pH 3,5 ou moins",
+       "detail": "stable de pH 3 à 7, résiste à la pasteurisation"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "intensite",
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [],
+    "message": "Les critères à l'origine de 9 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n96de2bfa61": {
+   "type": "question",
+   "key": "allergenes",
+   "step": 3,
+   "max_steps": 3,
+   "question": "Votre produit doit-il être exempt d'un allergène ?",
+   "why": "14 allergènes doivent être déclarés (règlement UE 1169/2011, annexe II). Un arôme sur support lacté rend tout le produit incompatible avec une allégation « sans lactose ».",
+   "options": [
+    {
+     "value": "lait",
+     "label": "Sans lait ni lactose",
+     "count": 3,
+     "expert": false,
+     "next": "n649f725c36"
+    },
+    {
+     "value": "fruits_a_coque",
+     "label": "Sans fruits à coque",
+     "count": 1,
+     "expert": false,
+     "next": "nabd63ddb33"
+    },
+    {
+     "value": "gluten",
+     "label": "Sans gluten",
+     "count": 3,
+     "expert": false,
+     "next": "n071a6b905e"
+    },
+    {
+     "value": "peu_importe",
+     "label": "Pas d'exclusion d'allergène",
+     "count": 3,
+     "expert": false,
+     "next": "nedffdc0adb"
+    }
+   ],
+   "remaining": 3
+  },
+  "n649f725c36": {
+   "type": "result",
+   "summary": "3 références sur 3 répondent à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : sans lait ni lactose. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans lait ni lactose",
+       "detail": "aucun"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-006",
+     "reference": "FLV-206",
+     "name": "Chocolat Noisette",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 50
+     },
+     "explanation": "Chocolat Noisette (FLV-206) : cacao torréfié, noisette grillée, praliné. Répond à vos critères : sans lait ni lactose. Dosage conseillé : 0,30 à 0,50 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (37 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné, biscuit, barre céréalière"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans lait ni lactose",
+       "detail": "fruits à coque (noisette)"
+      }
+     ],
+     "warnings": [
+      "Allergène à déclarer : fruits à coque (noisette)."
+     ],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-007",
+     "reference": "FLV-207",
+     "name": "Vanille Amande",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 0
+     },
+     "explanation": "Vanille Amande (FLV-207) : vanille crémeuse, amande, biscuit. Répond à vos critères : sans lait ni lactose. Dosage conseillé : 0,20 à 0,30 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (33 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans lait ni lactose",
+       "detail": "fruits à coque (amande)"
+      }
+     ],
+     "warnings": [
+      "Diffusion restreinte : vente limitée à la France et à la Belgique, revue réglementaire en cours pour les autres pays.",
+      "Allergène à déclarer : fruits à coque (amande)."
+     ],
+     "orderable": false
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [
+     {
+      "criterion": "intensite",
+      "reworks": 3
+     }
+    ],
+    "message": "Les critères à l'origine de 6 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "nabd63ddb33": {
+   "type": "result",
+   "summary": "1 référence sur 3 répond à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : sans fruits à coque. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans fruits à coque",
+       "detail": "aucun"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "intensite",
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [],
+    "message": "Les critères à l'origine de 9 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "n071a6b905e": {
+   "type": "result",
+   "summary": "3 références sur 3 répondent à votre brief.",
+   "recommendations": [
+    {
+     "product_id": "PR-001",
+     "reference": "FLV-201",
+     "name": "Mangue Passion",
+     "family": "Fruité",
+     "family_label": "Fruité",
+     "sensory": {
+      "fraicheur_chaleur": 50,
+      "sucrosite": 100,
+      "acidite": 50,
+      "amertume": 0
+     },
+     "explanation": "Mangue Passion (FLV-201) : mangue mûre, fruit de la passion, note tropicale. Répond à vos critères : sans gluten. Dosage conseillé : 0,10 à 0,20 % ; fabrication en 15 jours ouvrés, à partir de 5 kg (48 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour boisson protéinée, smoothie, yaourt"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans gluten",
+       "detail": "aucun"
+      }
+     ],
+     "warnings": [],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-006",
+     "reference": "FLV-206",
+     "name": "Chocolat Noisette",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 50
+     },
+     "explanation": "Chocolat Noisette (FLV-206) : cacao torréfié, noisette grillée, praliné. Répond à vos critères : sans gluten. Dosage conseillé : 0,30 à 0,50 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (37 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné, biscuit, barre céréalière"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans gluten",
+       "detail": "fruits à coque (noisette)"
+      }
+     ],
+     "warnings": [
+      "Allergène à déclarer : fruits à coque (noisette)."
+     ],
+     "orderable": true
+    },
+    {
+     "product_id": "PR-007",
+     "reference": "FLV-207",
+     "name": "Vanille Amande",
+     "family": "Gourmand",
+     "family_label": "Gourmand",
+     "sensory": {
+      "fraicheur_chaleur": 100,
+      "sucrosite": 100,
+      "acidite": 0,
+      "amertume": 0
+     },
+     "explanation": "Vanille Amande (FLV-207) : vanille crémeuse, amande, biscuit. Répond à vos critères : sans gluten. Dosage conseillé : 0,20 à 0,30 % ; fabrication en 20 jours ouvrés, à partir de 10 kg (33 €/kg).",
+     "checks": [
+      {
+       "criterion": "application",
+       "label": "boisson protéinée",
+       "detail": "prévu pour shake protéiné"
+      },
+      {
+       "criterion": "allergenes",
+       "label": "Sans gluten",
+       "detail": "fruits à coque (amande)"
+      }
+     ],
+     "warnings": [
+      "Diffusion restreinte : vente limitée à la France et à la Belgique, revue réglementaire en cours pour les autres pays.",
+      "Allergène à déclarer : fruits à coque (amande)."
+     ],
+     "orderable": false
+    }
+   ],
+   "qualification": {
+    "qualified": true,
+    "covered_criteria": [
+     "masquant",
+     "procede",
+     "profil",
+     "sucrosite"
+    ],
+    "open_risks": [
+     {
+      "criterion": "intensite",
+      "reworks": 3
+     }
+    ],
+    "message": "Les critères à l'origine de 6 des 9 retouches d'échantillons observées dans nos projets sont vérifiés pour cette recommandation."
+   },
+   "sample": {
+    "advice": "Brief qualifié : un échantillon de 1 à 2 kg de la référence choisie suffit pour valider.",
+    "policy": "Échantillon gratuit jusqu'à 2 kg par version ; versions V1 à V3 incluses, 350 € par version à partir de la V4."
+   }
+  },
+  "nedffdc0adb": {
    "type": "result",
    "summary": "3 références sur 3 répondent à votre brief.",
    "recommendations": [
@@ -37473,6 +38535,13 @@
       "count": 3,
       "expert": false,
       "next": "n83182c2d3a"
+     },
+     {
+      "value": "peu_importe",
+      "label": "Not sure yet",
+      "count": 3,
+      "expert": false,
+      "next": "n56004dfb41"
      }
     ],
     "remaining": 3
@@ -39554,6 +40623,1061 @@
     }
    },
    "n996d33aff1": {
+    "type": "result",
+    "summary": "3 of 3 references match your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): roasted cocoa, toasted hazelnut, praline. Recommended dosage: 0.30 to 0.50%; made in 20 working days, from 10 kg (€37/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake, biscuit, cereal bar"
+       }
+      ],
+      "warnings": [
+       "Allergen to declare: tree nuts (hazelnut)."
+      ],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-007",
+      "reference": "FLV-207",
+      "name": "Vanille Amande",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 0
+      },
+      "explanation": "Vanille Amande (FLV-207): creamy vanilla, almond, biscuit. Recommended dosage: 0.20 to 0.30%; made in 20 working days, from 10 kg (€33/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake"
+       }
+      ],
+      "warnings": [
+       "Restricted distribution: sale limited to France and Belgium, regulatory review in progress for other countries.",
+       "Allergen to declare: tree nuts (almond)."
+      ],
+      "orderable": false
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "The criteria behind 6 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n56004dfb41": {
+    "type": "question",
+    "key": "procede",
+    "step": 2,
+    "max_steps": 3,
+    "question": "How is your product (protein drink) made and preserved?",
+    "why": "In our projects, 2 of the 9 reworked samples were sent back because of a processing issue (“Too acidic in the mouth and protein aftertaste still noticeable”; “Good taste in the raw dough, but the flavour fades markedly after baking at 190 °C”). Each flavour's stability (pH, heat, baking) is stated on its sheet.",
+    "options": [
+     {
+      "value": "chaleur",
+      "label": "Heat treatment (pasteurisation, UHT)",
+      "count": 2,
+      "expert": false,
+      "next": "n288a0d73c6"
+     },
+     {
+      "value": "acide",
+      "label": "Acidified drink, pH 3.5 or lower",
+      "count": 1,
+      "expert": false,
+      "next": "n74c8307f9d"
+     },
+     {
+      "value": "peu_importe",
+      "label": "No particular processing constraint",
+      "count": 3,
+      "expert": false,
+      "next": "n96de2bfa61"
+     }
+    ],
+    "remaining": 3
+   },
+   "n288a0d73c6": {
+    "type": "question",
+    "key": "allergenes",
+    "step": 3,
+    "max_steps": 3,
+    "question": "Must your product be free of an allergen?",
+    "why": "14 allergens must be declared (Regulation EU 1169/2011, Annex II). A flavour on a dairy carrier makes the whole product incompatible with a “lactose-free” claim.",
+    "options": [
+     {
+      "value": "lait",
+      "label": "Milk- and lactose-free",
+      "count": 2,
+      "expert": false,
+      "next": "n2671d3915f"
+     },
+     {
+      "value": "fruits_a_coque",
+      "label": "Tree-nut-free",
+      "count": 1,
+      "expert": false,
+      "next": "n295b47490b"
+     },
+     {
+      "value": "gluten",
+      "label": "Gluten-free",
+      "count": 2,
+      "expert": false,
+      "next": "n18b8f4584c"
+     },
+     {
+      "value": "peu_importe",
+      "label": "No allergen exclusion",
+      "count": 2,
+      "expert": false,
+      "next": "n1eea8b9870"
+     }
+    ],
+    "remaining": 2
+   },
+   "n2671d3915f": {
+    "type": "result",
+    "summary": "2 of 3 references match your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: heat treatment (pasteurisation, UHT), milk- and lactose-free. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Milk- and lactose-free",
+        "detail": "none"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): roasted cocoa, toasted hazelnut, praline. Meets your criteria: heat treatment (pasteurisation, UHT), milk- and lactose-free. Recommended dosage: 0.30 to 0.50%; made in 20 working days, from 10 kg (€37/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake, biscuit, cereal bar"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "withstands baking up to 180 °C"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Milk- and lactose-free",
+        "detail": "tree nuts (hazelnut)"
+       }
+      ],
+      "warnings": [
+       "Allergen to declare: tree nuts (hazelnut)."
+      ],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "The criteria behind 6 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n295b47490b": {
+    "type": "result",
+    "summary": "1 of 3 references matches your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: heat treatment (pasteurisation, UHT), tree-nut-free. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Tree-nut-free",
+        "detail": "none"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "The criteria behind 9 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n18b8f4584c": {
+    "type": "result",
+    "summary": "2 of 3 references match your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: heat treatment (pasteurisation, UHT), gluten-free. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Gluten-free",
+        "detail": "none"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): roasted cocoa, toasted hazelnut, praline. Meets your criteria: heat treatment (pasteurisation, UHT), gluten-free. Recommended dosage: 0.30 to 0.50%; made in 20 working days, from 10 kg (€37/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake, biscuit, cereal bar"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "withstands baking up to 180 °C"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Gluten-free",
+        "detail": "tree nuts (hazelnut)"
+       }
+      ],
+      "warnings": [
+       "Allergen to declare: tree nuts (hazelnut)."
+      ],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "The criteria behind 6 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n1eea8b9870": {
+    "type": "result",
+    "summary": "2 of 3 references match your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: heat treatment (pasteurisation, UHT). Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): roasted cocoa, toasted hazelnut, praline. Meets your criteria: heat treatment (pasteurisation, UHT). Recommended dosage: 0.30 to 0.50%; made in 20 working days, from 10 kg (€37/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake, biscuit, cereal bar"
+       },
+       {
+        "criterion": "procede",
+        "label": "Heat treatment (pasteurisation, UHT)",
+        "detail": "withstands baking up to 180 °C"
+       }
+      ],
+      "warnings": [
+       "Allergen to declare: tree nuts (hazelnut)."
+      ],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "The criteria behind 6 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n74c8307f9d": {
+    "type": "question",
+    "key": "certification",
+    "step": 3,
+    "max_steps": 3,
+    "question": "Does your product need a certification?",
+    "why": "10 of the 12 projects in our history required a certification: a non-certified reference cannot be selected, even if the taste is right.",
+    "options": [
+     {
+      "value": "vegan",
+      "label": "Vegan",
+      "count": 1,
+      "expert": false,
+      "next": "nc8cfd609eb"
+     },
+     {
+      "value": "halal",
+      "label": "Halal",
+      "count": 1,
+      "expert": false,
+      "next": "n9b03dcc4d1"
+     },
+     {
+      "value": "casher",
+      "label": "Kosher",
+      "count": 0,
+      "expert": true,
+      "next": "nddbb4710ed"
+     },
+     {
+      "value": "bio",
+      "label": "Organic",
+      "count": 0,
+      "expert": true,
+      "next": "na4d86141f5"
+     },
+     {
+      "value": "peu_importe",
+      "label": "No certification required",
+      "count": 1,
+      "expert": false,
+      "next": "n739df43354"
+     }
+    ],
+    "remaining": 1
+   },
+   "nc8cfd609eb": {
+    "type": "result",
+    "summary": "1 of 3 references matches your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: acidified drink, pH 3.5 or lower, vegan. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Acidified drink, pH 3.5 or lower",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       },
+       {
+        "criterion": "certification",
+        "label": "Vegan",
+        "detail": "vegan, halal"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "The criteria behind 9 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n9b03dcc4d1": {
+    "type": "result",
+    "summary": "1 of 3 references matches your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: acidified drink, pH 3.5 or lower, halal. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Acidified drink, pH 3.5 or lower",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       },
+       {
+        "criterion": "certification",
+        "label": "Halal",
+        "detail": "vegan, halal"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "The criteria behind 9 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "nddbb4710ed": {
+    "type": "expert",
+    "summary": "No reference meets all your criteria (acidified drink, pH 3.5 or lower, kosher).",
+    "message": "A Givaudan expert can study a tailor-made creation: your brief and answers are passed on to them, with no sample ordered blindly.",
+    "unmet_reason": "certification",
+    "alternatives": [
+     {
+      "without": "certification",
+      "without_label": "Kosher",
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "text": "Without the “Kosher” criterion, Mangue Passion (FLV-201) would fit."
+     }
+    ]
+   },
+   "na4d86141f5": {
+    "type": "expert",
+    "summary": "No reference meets all your criteria (acidified drink, pH 3.5 or lower, organic).",
+    "message": "A Givaudan expert can study a tailor-made creation: your brief and answers are passed on to them, with no sample ordered blindly.",
+    "unmet_reason": "certification",
+    "alternatives": [
+     {
+      "without": "certification",
+      "without_label": "Organic",
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "text": "Without the “Organic” criterion, Mangue Passion (FLV-201) would fit."
+     }
+    ]
+   },
+   "n739df43354": {
+    "type": "result",
+    "summary": "1 of 3 references matches your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: acidified drink, pH 3.5 or lower. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Acidified drink, pH 3.5 or lower",
+        "detail": "stable from pH 3 to 7, withstands pasteurisation"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "The criteria behind 9 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n96de2bfa61": {
+    "type": "question",
+    "key": "allergenes",
+    "step": 3,
+    "max_steps": 3,
+    "question": "Must your product be free of an allergen?",
+    "why": "14 allergens must be declared (Regulation EU 1169/2011, Annex II). A flavour on a dairy carrier makes the whole product incompatible with a “lactose-free” claim.",
+    "options": [
+     {
+      "value": "lait",
+      "label": "Milk- and lactose-free",
+      "count": 3,
+      "expert": false,
+      "next": "n649f725c36"
+     },
+     {
+      "value": "fruits_a_coque",
+      "label": "Tree-nut-free",
+      "count": 1,
+      "expert": false,
+      "next": "nabd63ddb33"
+     },
+     {
+      "value": "gluten",
+      "label": "Gluten-free",
+      "count": 3,
+      "expert": false,
+      "next": "n071a6b905e"
+     },
+     {
+      "value": "peu_importe",
+      "label": "No allergen exclusion",
+      "count": 3,
+      "expert": false,
+      "next": "nedffdc0adb"
+     }
+    ],
+    "remaining": 3
+   },
+   "n649f725c36": {
+    "type": "result",
+    "summary": "3 of 3 references match your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: milk- and lactose-free. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Milk- and lactose-free",
+        "detail": "none"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): roasted cocoa, toasted hazelnut, praline. Meets your criteria: milk- and lactose-free. Recommended dosage: 0.30 to 0.50%; made in 20 working days, from 10 kg (€37/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake, biscuit, cereal bar"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Milk- and lactose-free",
+        "detail": "tree nuts (hazelnut)"
+       }
+      ],
+      "warnings": [
+       "Allergen to declare: tree nuts (hazelnut)."
+      ],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-007",
+      "reference": "FLV-207",
+      "name": "Vanille Amande",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 0
+      },
+      "explanation": "Vanille Amande (FLV-207): creamy vanilla, almond, biscuit. Meets your criteria: milk- and lactose-free. Recommended dosage: 0.20 to 0.30%; made in 20 working days, from 10 kg (€33/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Milk- and lactose-free",
+        "detail": "tree nuts (almond)"
+       }
+      ],
+      "warnings": [
+       "Restricted distribution: sale limited to France and Belgium, regulatory review in progress for other countries.",
+       "Allergen to declare: tree nuts (almond)."
+      ],
+      "orderable": false
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "The criteria behind 6 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "nabd63ddb33": {
+    "type": "result",
+    "summary": "1 of 3 references matches your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: tree-nut-free. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Tree-nut-free",
+        "detail": "none"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "The criteria behind 9 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "n071a6b905e": {
+    "type": "result",
+    "summary": "3 of 3 references match your brief.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruity",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): ripe mango, passion fruit, tropical note. Meets your criteria: gluten-free. Recommended dosage: 0.10 to 0.20%; made in 15 working days, from 5 kg (€48/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein drink, smoothie, yogurt"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Gluten-free",
+        "detail": "none"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): roasted cocoa, toasted hazelnut, praline. Meets your criteria: gluten-free. Recommended dosage: 0.30 to 0.50%; made in 20 working days, from 10 kg (€37/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake, biscuit, cereal bar"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Gluten-free",
+        "detail": "tree nuts (hazelnut)"
+       }
+      ],
+      "warnings": [
+       "Allergen to declare: tree nuts (hazelnut)."
+      ],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-007",
+      "reference": "FLV-207",
+      "name": "Vanille Amande",
+      "family": "Gourmand",
+      "family_label": "Indulgent",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 0
+      },
+      "explanation": "Vanille Amande (FLV-207): creamy vanilla, almond, biscuit. Meets your criteria: gluten-free. Recommended dosage: 0.20 to 0.30%; made in 20 working days, from 10 kg (€33/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "protein drink",
+        "detail": "intended for protein shake"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Gluten-free",
+        "detail": "tree nuts (almond)"
+       }
+      ],
+      "warnings": [
+       "Restricted distribution: sale limited to France and Belgium, regulatory review in progress for other countries.",
+       "Allergen to declare: tree nuts (almond)."
+      ],
+      "orderable": false
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "The criteria behind 6 of the 9 sample reworks seen in our projects are checked for this recommendation."
+    },
+    "sample": {
+     "advice": "Qualified brief: a 1 to 2 kg sample of the chosen reference is enough to validate.",
+     "policy": "Free sample up to 2 kg per version; versions V1 to V3 included, €350 per version from V4."
+    }
+   },
+   "nedffdc0adb": {
     "type": "result",
     "summary": "3 of 3 references match your brief.",
     "recommendations": [
@@ -74806,6 +76930,13 @@
       "count": 3,
       "expert": false,
       "next": "n83182c2d3a"
+     },
+     {
+      "value": "peu_importe",
+      "label": "Noch unklar",
+      "count": 3,
+      "expert": false,
+      "next": "n56004dfb41"
      }
     ],
     "remaining": 3
@@ -76887,6 +79018,1061 @@
     }
    },
    "n996d33aff1": {
+    "type": "result",
+    "summary": "3 von 3 Referenzen passen zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): gerösteter Kakao, geröstete Haselnuss, Praliné. Empfohlene Dosierung: 0,30 bis 0,50 %; Herstellung in 20 Werktagen, ab 10 kg (37 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake, Keks, Müsliriegel"
+       }
+      ],
+      "warnings": [
+       "Anzugebendes Allergen: Schalenfrüchte (Haselnuss)."
+      ],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-007",
+      "reference": "FLV-207",
+      "name": "Vanille Amande",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 0
+      },
+      "explanation": "Vanille Amande (FLV-207): cremige Vanille, Mandel, Keks. Empfohlene Dosierung: 0,20 bis 0,30 %; Herstellung in 20 Werktagen, ab 10 kg (33 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake"
+       }
+      ],
+      "warnings": [
+       "Eingeschränkter Vertrieb: Verkauf auf Frankreich und Belgien beschränkt, regulatorische Prüfung für andere Länder läuft.",
+       "Anzugebendes Allergen: Schalenfrüchte (Mandel)."
+      ],
+      "orderable": false
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "Die Kriterien hinter 6 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n56004dfb41": {
+    "type": "question",
+    "key": "procede",
+    "step": 2,
+    "max_steps": 3,
+    "question": "Wie wird Ihr Produkt (Proteingetränk) hergestellt und haltbar gemacht?",
+    "why": "In unseren Projekten mussten 2 der 9 nachgebesserten Muster wegen eines Verarbeitungsproblems überarbeitet werden („Zu sauer im Mund, Proteinnachgeschmack noch wahrnehmbar“; „Guter Geschmack im rohen Teig, aber das Aroma lässt nach dem Backen bei 190 °C deutlich nach“). Die Stabilität jedes Aromas (pH, Hitze, Backen) steht auf seinem Datenblatt.",
+    "options": [
+     {
+      "value": "chaleur",
+      "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+      "count": 2,
+      "expert": false,
+      "next": "n288a0d73c6"
+     },
+     {
+      "value": "acide",
+      "label": "Gesäuertes Getränk, pH 3,5 oder niedriger",
+      "count": 1,
+      "expert": false,
+      "next": "n74c8307f9d"
+     },
+     {
+      "value": "peu_importe",
+      "label": "Keine besondere Verarbeitungsvorgabe",
+      "count": 3,
+      "expert": false,
+      "next": "n96de2bfa61"
+     }
+    ],
+    "remaining": 3
+   },
+   "n288a0d73c6": {
+    "type": "question",
+    "key": "allergenes",
+    "step": 3,
+    "max_steps": 3,
+    "question": "Muss Ihr Produkt frei von einem Allergen sein?",
+    "why": "14 Allergene müssen angegeben werden (Verordnung EU 1169/2011, Anhang II). Ein Aroma auf Milchträger macht das ganze Produkt unvereinbar mit der Angabe „laktosefrei“.",
+    "options": [
+     {
+      "value": "lait",
+      "label": "Ohne Milch und Laktose",
+      "count": 2,
+      "expert": false,
+      "next": "n2671d3915f"
+     },
+     {
+      "value": "fruits_a_coque",
+      "label": "Ohne Schalenfrüchte",
+      "count": 1,
+      "expert": false,
+      "next": "n295b47490b"
+     },
+     {
+      "value": "gluten",
+      "label": "Glutenfrei",
+      "count": 2,
+      "expert": false,
+      "next": "n18b8f4584c"
+     },
+     {
+      "value": "peu_importe",
+      "label": "Kein Allergen ausgeschlossen",
+      "count": 2,
+      "expert": false,
+      "next": "n1eea8b9870"
+     }
+    ],
+    "remaining": 2
+   },
+   "n2671d3915f": {
+    "type": "result",
+    "summary": "2 von 3 Referenzen passen zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT), Ohne Milch und Laktose. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Milch und Laktose",
+        "detail": "keine"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): gerösteter Kakao, geröstete Haselnuss, Praliné. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT), Ohne Milch und Laktose. Empfohlene Dosierung: 0,30 bis 0,50 %; Herstellung in 20 Werktagen, ab 10 kg (37 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake, Keks, Müsliriegel"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "backfest bis 180 °C"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Milch und Laktose",
+        "detail": "Schalenfrüchte (Haselnuss)"
+       }
+      ],
+      "warnings": [
+       "Anzugebendes Allergen: Schalenfrüchte (Haselnuss)."
+      ],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "Die Kriterien hinter 6 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n295b47490b": {
+    "type": "result",
+    "summary": "1 von 3 Referenzen passt zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT), Ohne Schalenfrüchte. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Schalenfrüchte",
+        "detail": "keine"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "Die Kriterien hinter 9 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n18b8f4584c": {
+    "type": "result",
+    "summary": "2 von 3 Referenzen passen zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT), Glutenfrei. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Glutenfrei",
+        "detail": "keine"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): gerösteter Kakao, geröstete Haselnuss, Praliné. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT), Glutenfrei. Empfohlene Dosierung: 0,30 bis 0,50 %; Herstellung in 20 Werktagen, ab 10 kg (37 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake, Keks, Müsliriegel"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "backfest bis 180 °C"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Glutenfrei",
+        "detail": "Schalenfrüchte (Haselnuss)"
+       }
+      ],
+      "warnings": [
+       "Anzugebendes Allergen: Schalenfrüchte (Haselnuss)."
+      ],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "Die Kriterien hinter 6 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n1eea8b9870": {
+    "type": "result",
+    "summary": "2 von 3 Referenzen passen zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT). Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): gerösteter Kakao, geröstete Haselnuss, Praliné. Erfüllt Ihre Kriterien: Wärmebehandlung (Pasteurisierung, UHT). Empfohlene Dosierung: 0,30 bis 0,50 %; Herstellung in 20 Werktagen, ab 10 kg (37 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake, Keks, Müsliriegel"
+       },
+       {
+        "criterion": "procede",
+        "label": "Wärmebehandlung (Pasteurisierung, UHT)",
+        "detail": "backfest bis 180 °C"
+       }
+      ],
+      "warnings": [
+       "Anzugebendes Allergen: Schalenfrüchte (Haselnuss)."
+      ],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "Die Kriterien hinter 6 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n74c8307f9d": {
+    "type": "question",
+    "key": "certification",
+    "step": 3,
+    "max_steps": 3,
+    "question": "Braucht Ihr Produkt eine Zertifizierung?",
+    "why": "10 der 12 Projekte in unserer Historie verlangten eine Zertifizierung: Eine nicht zertifizierte Referenz kommt nicht in Frage, auch wenn der Geschmack passt.",
+    "options": [
+     {
+      "value": "vegan",
+      "label": "Vegan",
+      "count": 1,
+      "expert": false,
+      "next": "nc8cfd609eb"
+     },
+     {
+      "value": "halal",
+      "label": "Halal",
+      "count": 1,
+      "expert": false,
+      "next": "n9b03dcc4d1"
+     },
+     {
+      "value": "casher",
+      "label": "Koscher",
+      "count": 0,
+      "expert": true,
+      "next": "nddbb4710ed"
+     },
+     {
+      "value": "bio",
+      "label": "Bio",
+      "count": 0,
+      "expert": true,
+      "next": "na4d86141f5"
+     },
+     {
+      "value": "peu_importe",
+      "label": "Keine Zertifizierung erforderlich",
+      "count": 1,
+      "expert": false,
+      "next": "n739df43354"
+     }
+    ],
+    "remaining": 1
+   },
+   "nc8cfd609eb": {
+    "type": "result",
+    "summary": "1 von 3 Referenzen passt zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Gesäuertes Getränk, pH 3,5 oder niedriger, Vegan. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Gesäuertes Getränk, pH 3,5 oder niedriger",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       },
+       {
+        "criterion": "certification",
+        "label": "Vegan",
+        "detail": "vegan, halal"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "Die Kriterien hinter 9 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n9b03dcc4d1": {
+    "type": "result",
+    "summary": "1 von 3 Referenzen passt zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Gesäuertes Getränk, pH 3,5 oder niedriger, Halal. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Gesäuertes Getränk, pH 3,5 oder niedriger",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       },
+       {
+        "criterion": "certification",
+        "label": "Halal",
+        "detail": "vegan, halal"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "Die Kriterien hinter 9 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "nddbb4710ed": {
+    "type": "expert",
+    "summary": "Keine Referenz erfüllt alle Ihre Kriterien (Gesäuertes Getränk, pH 3,5 oder niedriger, Koscher).",
+    "message": "Ein Givaudan-Experte kann eine maßgeschneiderte Kreation prüfen: Ihr Briefing und Ihre Antworten werden weitergeleitet, ohne blind ein Muster zu bestellen.",
+    "unmet_reason": "certification",
+    "alternatives": [
+     {
+      "without": "certification",
+      "without_label": "Koscher",
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "text": "Ohne das Kriterium „Koscher“ würde Mangue Passion (FLV-201) passen."
+     }
+    ]
+   },
+   "na4d86141f5": {
+    "type": "expert",
+    "summary": "Keine Referenz erfüllt alle Ihre Kriterien (Gesäuertes Getränk, pH 3,5 oder niedriger, Bio).",
+    "message": "Ein Givaudan-Experte kann eine maßgeschneiderte Kreation prüfen: Ihr Briefing und Ihre Antworten werden weitergeleitet, ohne blind ein Muster zu bestellen.",
+    "unmet_reason": "certification",
+    "alternatives": [
+     {
+      "without": "certification",
+      "without_label": "Bio",
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "text": "Ohne das Kriterium „Bio“ würde Mangue Passion (FLV-201) passen."
+     }
+    ]
+   },
+   "n739df43354": {
+    "type": "result",
+    "summary": "1 von 3 Referenzen passt zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Gesäuertes Getränk, pH 3,5 oder niedriger. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "procede",
+        "label": "Gesäuertes Getränk, pH 3,5 oder niedriger",
+        "detail": "stabil von pH 3 bis 7, pasteurisierfest"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "Die Kriterien hinter 9 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n96de2bfa61": {
+    "type": "question",
+    "key": "allergenes",
+    "step": 3,
+    "max_steps": 3,
+    "question": "Muss Ihr Produkt frei von einem Allergen sein?",
+    "why": "14 Allergene müssen angegeben werden (Verordnung EU 1169/2011, Anhang II). Ein Aroma auf Milchträger macht das ganze Produkt unvereinbar mit der Angabe „laktosefrei“.",
+    "options": [
+     {
+      "value": "lait",
+      "label": "Ohne Milch und Laktose",
+      "count": 3,
+      "expert": false,
+      "next": "n649f725c36"
+     },
+     {
+      "value": "fruits_a_coque",
+      "label": "Ohne Schalenfrüchte",
+      "count": 1,
+      "expert": false,
+      "next": "nabd63ddb33"
+     },
+     {
+      "value": "gluten",
+      "label": "Glutenfrei",
+      "count": 3,
+      "expert": false,
+      "next": "n071a6b905e"
+     },
+     {
+      "value": "peu_importe",
+      "label": "Kein Allergen ausgeschlossen",
+      "count": 3,
+      "expert": false,
+      "next": "nedffdc0adb"
+     }
+    ],
+    "remaining": 3
+   },
+   "n649f725c36": {
+    "type": "result",
+    "summary": "3 von 3 Referenzen passen zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Ohne Milch und Laktose. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Milch und Laktose",
+        "detail": "keine"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): gerösteter Kakao, geröstete Haselnuss, Praliné. Erfüllt Ihre Kriterien: Ohne Milch und Laktose. Empfohlene Dosierung: 0,30 bis 0,50 %; Herstellung in 20 Werktagen, ab 10 kg (37 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake, Keks, Müsliriegel"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Milch und Laktose",
+        "detail": "Schalenfrüchte (Haselnuss)"
+       }
+      ],
+      "warnings": [
+       "Anzugebendes Allergen: Schalenfrüchte (Haselnuss)."
+      ],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-007",
+      "reference": "FLV-207",
+      "name": "Vanille Amande",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 0
+      },
+      "explanation": "Vanille Amande (FLV-207): cremige Vanille, Mandel, Keks. Erfüllt Ihre Kriterien: Ohne Milch und Laktose. Empfohlene Dosierung: 0,20 bis 0,30 %; Herstellung in 20 Werktagen, ab 10 kg (33 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Milch und Laktose",
+        "detail": "Schalenfrüchte (Mandel)"
+       }
+      ],
+      "warnings": [
+       "Eingeschränkter Vertrieb: Verkauf auf Frankreich und Belgien beschränkt, regulatorische Prüfung für andere Länder läuft.",
+       "Anzugebendes Allergen: Schalenfrüchte (Mandel)."
+      ],
+      "orderable": false
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "Die Kriterien hinter 6 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "nabd63ddb33": {
+    "type": "result",
+    "summary": "1 von 3 Referenzen passt zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Ohne Schalenfrüchte. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Ohne Schalenfrüchte",
+        "detail": "keine"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "intensite",
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [],
+     "message": "Die Kriterien hinter 9 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "n071a6b905e": {
+    "type": "result",
+    "summary": "3 von 3 Referenzen passen zu Ihrem Briefing.",
+    "recommendations": [
+     {
+      "product_id": "PR-001",
+      "reference": "FLV-201",
+      "name": "Mangue Passion",
+      "family": "Fruité",
+      "family_label": "Fruchtig",
+      "sensory": {
+       "fraicheur_chaleur": 50,
+       "sucrosite": 100,
+       "acidite": 50,
+       "amertume": 0
+      },
+      "explanation": "Mangue Passion (FLV-201): reife Mango, Passionsfrucht, tropische Note. Erfüllt Ihre Kriterien: Glutenfrei. Empfohlene Dosierung: 0,10 bis 0,20 %; Herstellung in 15 Werktagen, ab 5 kg (48 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteingetränk, Smoothie, Joghurt"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Glutenfrei",
+        "detail": "keine"
+       }
+      ],
+      "warnings": [],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-006",
+      "reference": "FLV-206",
+      "name": "Chocolat Noisette",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 50
+      },
+      "explanation": "Chocolat Noisette (FLV-206): gerösteter Kakao, geröstete Haselnuss, Praliné. Erfüllt Ihre Kriterien: Glutenfrei. Empfohlene Dosierung: 0,30 bis 0,50 %; Herstellung in 20 Werktagen, ab 10 kg (37 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake, Keks, Müsliriegel"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Glutenfrei",
+        "detail": "Schalenfrüchte (Haselnuss)"
+       }
+      ],
+      "warnings": [
+       "Anzugebendes Allergen: Schalenfrüchte (Haselnuss)."
+      ],
+      "orderable": true
+     },
+     {
+      "product_id": "PR-007",
+      "reference": "FLV-207",
+      "name": "Vanille Amande",
+      "family": "Gourmand",
+      "family_label": "Genussvoll",
+      "sensory": {
+       "fraicheur_chaleur": 100,
+       "sucrosite": 100,
+       "acidite": 0,
+       "amertume": 0
+      },
+      "explanation": "Vanille Amande (FLV-207): cremige Vanille, Mandel, Keks. Erfüllt Ihre Kriterien: Glutenfrei. Empfohlene Dosierung: 0,20 bis 0,30 %; Herstellung in 20 Werktagen, ab 10 kg (33 €/kg).",
+      "checks": [
+       {
+        "criterion": "application",
+        "label": "Proteingetränk",
+        "detail": "vorgesehen für Proteinshake"
+       },
+       {
+        "criterion": "allergenes",
+        "label": "Glutenfrei",
+        "detail": "Schalenfrüchte (Mandel)"
+       }
+      ],
+      "warnings": [
+       "Eingeschränkter Vertrieb: Verkauf auf Frankreich und Belgien beschränkt, regulatorische Prüfung für andere Länder läuft.",
+       "Anzugebendes Allergen: Schalenfrüchte (Mandel)."
+      ],
+      "orderable": false
+     }
+    ],
+    "qualification": {
+     "qualified": true,
+     "covered_criteria": [
+      "masquant",
+      "procede",
+      "profil",
+      "sucrosite"
+     ],
+     "open_risks": [
+      {
+       "criterion": "intensite",
+       "reworks": 3
+      }
+     ],
+     "message": "Die Kriterien hinter 6 der 9 Musterüberarbeitungen in unseren Projekten sind für diese Empfehlung geprüft."
+    },
+    "sample": {
+     "advice": "Qualifiziertes Briefing: Ein Muster von 1 bis 2 kg der gewählten Referenz reicht zur Freigabe.",
+     "policy": "Kostenloses Muster bis 2 kg pro Version; Versionen V1 bis V3 inklusive, 350 € pro Version ab V4."
+    }
+   },
+   "nedffdc0adb": {
     "type": "result",
     "summary": "3 von 3 Referenzen passen zu Ihrem Briefing.",
     "recommendations": [
@@ -112062,7 +115248,7 @@
    {
     "key": "masquant",
     "value": "oui",
-    "pattern": "masquant|masquer|arriere[- ]gout|amertume des proteines|masking|\\bmask\\b|aftertaste|bitterness of (the )?protein|maskier|nachgeschmack",
+    "pattern": "masquant|masquer|arriere[- ]gout|amertume des proteines|masking|\\bmask\\b|aftertaste|bitterness of (the )?protein|maskier|nachgeschmack|(cache|couvre|neutralise|attenue)\\w* (le |la |l')?(gout|amertume|note)s? (de |des |du )?(la |l')?protein|(hide|cover|neutrali[sz]e)\\w* (the )?protein (taste|flavou?r|bitterness)|proteingeschmack (uberdeck|kaschier|neutralisier)",
     "universes": [
      "flavor",
      "unknown"

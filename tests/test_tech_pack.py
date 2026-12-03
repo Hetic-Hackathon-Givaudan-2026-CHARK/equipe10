@@ -103,6 +103,6 @@ def test_brief_sans_rapport_sans_repli():
 
 
 def test_version_et_historique():
-    assert PACK["pack_version"] == export_tech_pack.PACK_VERSION == "1.2"
-    assert [entry["version"] for entry in PACK["changelog"]] == ["1.0", "1.1", "1.2"]
-    assert PACK["conversation"]["format_version"] == "1.2"
+    assert PACK["pack_version"] == export_tech_pack.PACK_VERSION == "1.3"
+    assert [entry["version"] for entry in PACK["changelog"]] == ["1.0", "1.1", "1.2", "1.3"]
+    assert PACK["conversation"]["format_version"] == "1.3"

@@ -180,3 +180,17 @@ Recherche seule, mêmes cas, aucun cas dégradé :
 | Baseline TF-IDF + reclassement (mode léger) : bon document / MRR | 27/28 / 0,869 | **28/28 / 0,917** |
 
 Les réponses rédigées (LLM) n'ont pas été remesurées : les chiffres d'exactitude restent ceux de la V2.2.
+
+## V2.4 : catalogue dans les candidats, masquant, contraintes (3 décembre)
+
+Corrections issues des tests de compréhension ([TESTS_COMPREHENSION.md](TESTS_COMPREHENSION.md)) :
+- les fiches que le catalogue désigne pour le produit fini et le profil cités rejoignent les candidats ;
+- le masquant demandé remonte (+0,10) ;
+- une fiche qui ne tient pas une contrainte explicite du brief descend (-0,40), s'il existe une alternative conforme.
+
+| Jeu (recherche seule) | V2.3 | V2.4 |
+|---|---|---|
+| 30 cas de référence : bon document / MRR | 28/28 / 1,000 | 28/28 / 1,000 |
+| 10 cas inédits : MRR | 1,000 | 1,000 |
+| Baseline TF-IDF + reclassement (mode léger) : MRR | 0,917 | **0,940** |
+
