@@ -55,7 +55,9 @@ PACK_CHANGELOG = [
                 "masquant compris sans le mot (« qui cache le goût de la protéine ») ; un profil lu dans le "
                 "brief qui n'existe pas pour le produit fini (« fraîche » pour une lessive) n'élimine plus tout. "
                 "search_cache recalculé avec la recherche V2.4 (fiches du catalogue ajoutées aux candidats, "
-                "masquant remonté, fiche incompatible avec une contrainte du brief jamais en tête)."},
+                "masquant remonté, fiche incompatible avec une contrainte du brief jamais en tête). "
+                "brief_cues : un produit cité par sa référence ou son nom (« proche de Pêche Abricot "
+                "FLV-208 ») donne son profil, la question du profil n'est plus posée."},
 ]
 TOP_K = 10  # comme l'application (api/src/data.ts : top_k 10)
 TEXT_LIMIT = 400

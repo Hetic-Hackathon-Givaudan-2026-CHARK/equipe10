@@ -603,9 +603,11 @@ def step(universe: str | None = None, application: str | None = None,
     answers = dict(answers or {})
     prefilled: dict[str, str] = {}
     brief_profile = None
+    cited = None
     if brief:
         parsed = parse_brief(brief)
         brief_profile = parsed["answers"].get("profil")
+        cited = cited_product(brief)
         universe = universe or parsed["universe"]
         application = application or parsed["application"]
         prefilled = {k: v for k, v in parsed["answers"].items() if k not in answers}
@@ -654,6 +656,8 @@ def step(universe: str | None = None, application: str | None = None,
     # ensuite « peu importe » à la question du profil.
     if brief_profile == "Frais" and not any(p["family"] == "Frais" for p in start):
         ctx["prefer_fresh"] = True
+    if cited and cited["universe"] == universe:
+        ctx["similar_to"] = cited["product_id"]
     for key, value in prefilled.items():
         question = QUESTION_BY_KEY.get(key)
         if not question or not question.applies(ctx):
@@ -748,10 +752,19 @@ def _lower_first(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
+def sensory_distance(a: dict, b: dict) -> int:
+    """Écart de profil sensoriel entre deux produits (axes renseignés pour les deux)."""
+    return sum(abs(a["sensory"][axis] - b["sensory"][axis]) for axis in SENSORY_AXES
+               if a["sensory"][axis] is not None and b["sensory"][axis] is not None)
+
+
 def _rank(candidates: list[dict], ctx: dict | None = None) -> list[dict]:
     order = {"disponible": 0, "restreint": 1, "developpement": 2}
     fresh_first = bool(ctx and ctx.get("prefer_fresh"))
+    reference = products().get(ctx.get("similar_to")) if ctx and ctx.get("similar_to") else None
     return sorted(candidates, key=lambda p: (
+        # « Proche de FLV-208 » : le produit cité d'abord, puis les plus proches au goût.
+        (p["product_id"] != reference["product_id"], sensory_distance(p, reference)) if reference else (0, 0),
         order[status_code(p)],
         fresh_first and p["sensory"]["fraicheur_chaleur"] != 0,
         p["lead_time_days"], p["moq_kg"], p["product_id"]))
@@ -932,6 +945,10 @@ def parse_brief(brief: str) -> dict:
     text = plain(brief)
     flavor, fragrance = bool(FLAVOR_WORDS.search(text)), bool(FRAGRANCE_WORDS.search(text))
     universe = "flavor" if flavor and not fragrance else "fragrance" if fragrance and not flavor else None
+    if universe is None:
+        # « Quelque chose de proche de FLV-208 » : l'univers est celui du produit cité.
+        cited = cited_product(brief)
+        universe = cited["universe"] if cited else None
 
     application = None
     universes = [universe] if universe else list(UNIVERSE_LABELS)
@@ -1066,14 +1083,19 @@ def brief_cues() -> dict:
               {"key": "intensite", "value": "forte", "pattern": INTENSE, "universes": both},
               {"key": "intensite", "value": "faible", "pattern": SUBTLE, "universes": both}]
     for country in sorted({m for p in products().values() for m in markets(p)}):
-        names = "|".join(re.escape(name) for name in _variants("country", country))
+        names = "|".join(js_escape(name) for name in _variants("country", country))
         rules.append({"key": "marche", "value": country, "pattern": rf"\b({names})\b", "universes": both})
     pool = [p for p in products().values() if not is_complement(p)]
+    # Un produit cité par sa référence ou son nom (« proche de Pêche Abricot FLV-208 ») donne
+    # son profil : ces règles passent avant celles des familles.
+    for p in sorted(pool, key=lambda p: p["product_id"]):
+        rules.append({"key": "profil", "value": p["family"], "pattern": product_pattern(p),
+                      "universes": [p["universe"], UNKNOWN]})
     for family in sorted({p["family"] for p in pool}):
         universes = sorted({p["universe"] for p in pool if p["family"] == family}) + [UNKNOWN]
         names = _variants("family", family) + FAMILY_EXTRA_FORMS.get(family, [])
         alternatives = "|".join(
-            rf"{re.escape(name)}{'' if name.endswith('s') else '(e|s|es|er|en|em)?'}" for name in names)
+            rf"{js_escape(name)}{'' if name.endswith('s') else '(e|s|es|er|en|em)?'}" for name in names)
         rules.append({"key": "profil", "value": family, "pattern": rf"\b({alternatives})\b",
                       "universes": universes})
     ingredients: dict[str, dict[str, list[str]]] = {"flavor": {}, "fragrance": {}}
@@ -1112,3 +1134,28 @@ def apply_brief_cues(brief: str, universe: str | None, cues: dict) -> dict[str, 
         if len(families) == 1:
             answers["profil"] = families.pop()
     return answers
+
+
+REGEX_SPECIALS = set(r"\^$.|?*+()[]{}/")
+
+
+def js_escape(text: str) -> str:
+    """Échappe seulement les caractères spéciaux des expressions régulières : le motif reste
+    valide en Python et en JavaScript, y compris avec le drapeau « u » (ni tiret ni espace
+    échappés)."""
+    return "".join("\\" + char if char in REGEX_SPECIALS else char for char in text)
+
+
+def product_pattern(product: dict) -> str:
+    """Référence commerciale, identifiant interne ou nom du produit, en mot entier."""
+    names = [product["reference"], product["product_id"], product["name"]]
+    return r"\b(" + "|".join(js_escape(plain(n)) for n in names) + r")\b"
+
+
+def cited_product(brief: str) -> dict | None:
+    """Le produit du catalogue cité dans le brief (« proche de Pêche Abricot FLV-208 »), s'il y
+    en a un seul."""
+    text = plain(brief)
+    found = [p for p in products().values() if not is_complement(p) and re.search(product_pattern(p), text)]
+    return found[0] if len(found) == 1 else None
+
